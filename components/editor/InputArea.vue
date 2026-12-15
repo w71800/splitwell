@@ -13,7 +13,10 @@
       v-model.number="record.value"
       placeholder="金額"
     )
+    span.currency-label TWD
+    //- 幣值切換先停用，元件留著
     button.currency(
+      v-if="false"
       type="button"
       :class="{ active: isCurrencyListActive }"
       @click="isCurrencyListActive = !isCurrencyListActive"
@@ -72,9 +75,9 @@ const setCurrency = (currency: string) => {
 
 
 
-watch(() => record, (newRecord) => {
-  console.log(newRecord)
-})
+watch(record, (current) => {
+  if (current.currency !== 'TWD') current.currency = 'TWD'
+}, { immediate: true })
 </script>
 
 <style scoped lang="sass">
@@ -116,6 +119,12 @@ watch(() => record, (newRecord) => {
         flex: 1
         min-width: 0
         width: auto
+      .currency-label
+        margin-left: 12px
+        flex-shrink: 0
+        color: $color_muted
+        font-size: 0.95rem
+        font-weight: $font_weight_medium
       .currency
         position: relative
         display: inline-flex
