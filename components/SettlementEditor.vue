@@ -1,24 +1,28 @@
 <template lang="pug">
-.settlement-editor
-  .background
-  .editor
-    .editor__close-button(@click="toggleSettlementEditor") 關閉
-    .editor__title 結算設定
-    .editor__settlements-list
-      .editor__settlements-item(v-for="(settlement, index) in settlements" :key="settlement")
+.settlement-editor(@click.self="toggleSettlementEditor")
+  .panel
+    .panel__bar
+      button.icon-button(type="button" aria-label="關閉" @click="toggleSettlementEditor")
+        svg(viewBox="0 0 24 24" fill="none" aria-hidden="true")
+          path(d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="1.75" stroke-linecap="round")
+      h2 結算設定
+      button.icon-button(type="button" aria-label="確定" @click="handleClick")
+        svg(viewBox="0 0 24 24" fill="none" aria-hidden="true")
+          path(d="M5.5 12.4l4.2 4.2L18.6 7.6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round")
+    .settlements
+      .settlement(v-for="(settlement, index) in settlements" :key="index")
         .participants
-          .debtor(:class="{ 'is-user': isUser(settlement.debtor.id) }") {{ isUser(settlement.debtor.id) ? '你' : settlement.debtor.displayName }}
-          .arrow
-            img(src="/icons/right-arrow.png")
-          .creditor(:class="{ 'is-user': isUser(settlement.creditor.id) }") {{ isUser(settlement.creditor.id) ? '你' : settlement.creditor.displayName }}
-        .settlement-info
-          input.value(
+          span.person(:class="{ 'is-user': isUser(settlement.debtor.id) }") {{ isUser(settlement.debtor.id) ? '你' : settlement.debtor.displayName }}
+          svg.arrow(viewBox="0 0 24 24" fill="none" aria-hidden="true")
+            path(d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round")
+          span.person(:class="{ 'is-user': isUser(settlement.creditor.id) }") {{ isUser(settlement.creditor.id) ? '你' : settlement.creditor.displayName }}
+        .amount
+          input(
             type="number"
             :value="Math.abs(settlements[index].value)"
             @input="settlements[index].value = Math.abs($event.target.value)"
-            )
-          .currency {{ settlement.currency }}
-    Button.editor__button(@click="handleClick" themeColor="secondary") 確定
+          )
+          span.currency {{ settlement.currency }}
 </template>
 
 <script setup lang="ts">
@@ -26,7 +30,6 @@ import { useSettlementsStore, transformSettlement } from '@/store/settlements'
 import { useUserDataStore } from '@/store/userData'
 import { useRecordsStore } from '@/store/records';
 import { postRecord } from '@/utils/api';
-import Button from '@/components/Button.vue'
 
 const settlementsStore = useSettlementsStore()
 const { settlements } = storeToRefs(settlementsStore)
@@ -76,93 +79,98 @@ const handleClick = async () => {
 </script>
 
 <style scoped lang="sass">
-$color-simple: #929292
 .settlement-editor
-  +block_size(100vw, 100vh)
   position: fixed
-  top: 0
-  left: 0
-  z-index: 999
+  inset: 0
+  z-index: 1000
   display: flex
-  justify-content: center
   align-items: center
-
-.background
-  +block_size(100%)
-  position: absolute
-  left: 0
-  top: 0
-  background-color: rgba(white, 0.5)
+  justify-content: center
+  padding: 24px
+  background: rgba(18, 28, 24, 0.48)
   backdrop-filter: blur(8px)
   -webkit-backdrop-filter: blur(8px)
 
-.editor
-  $editor-width: 400px
-  width: $editor-width
-  min-width: $editor-width
-  padding: 20px 30px
-  border: 1px solid #D5D5D5
-  border-radius: 8px
-  box-shadow: 0 3px 10px 0 rgba(0, 0, 0, 0.1)
-  background-color: #fff
-  &__title
-    font-size: 1.4rem
-    font-weight: 600
-    color: $color-simple
-    text-align: center
-    margin-bottom: 30px
-    padding-bottom: 10px
-    border-bottom: 1px solid #D5D5D5
-  &__settlements-list
-    margin-bottom: 30px
-  &__settlements-item
-    display: flex
-    align-items: center
-    justify-content: space-between
-    margin-bottom: 20px
-  &__button
-    margin: 0 auto
-  &__close-button
-    position: absolute
-    top: 10px
-    right: 12px
-    cursor: pointer
-    font-size: .9rem
-    color: $color-simple
-    opacity: 0.5
-    &:hover
-      opacity: 1
-  
-  .participants
-    display: grid
-    grid-template-columns: 1fr 40px 1fr
-    *
-      color: $color-simple
-    .debtor
-      text-align: right
-    *.is-user
-      color: $color-primary
-      font-weight: 600
-  
-  
-  .arrow
-    +block_size(20px)
-    margin: 0 10px
-    img
-      +block_size(100%)
-      object-fit: cover
+.panel
+  width: min(520px, 100%)
+  max-height: min(640px, calc(100vh - 48px))
+  overflow: auto
+  background: #fff
+  border-radius: 22px
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.28)
+  padding: 8px 20px 24px
 
-  
-  .settlement-info
-    display: flex
-    align-items: center
-    justify-content: space-between
-    gap: 10px
-    *
-      color: $color-simple
-    input
-      border: 1px solid $color-simple
-      border-radius: 4px
-      padding: 4px 8px
-      width: 75px
+.panel__bar
+  display: flex
+  align-items: center
+  justify-content: space-between
+  min-height: 48px
+  margin-bottom: 8px
+  h2
+    font-size: 1.05rem
+    font-weight: $font_weight_semibold
+    color: $color_ink
+
+.icon-button
+  width: 32px
+  height: 32px
+  display: flex
+  align-items: center
+  justify-content: center
+  border: none
+  background: transparent
+  color: $color_primary
+  cursor: pointer
+  svg
+    width: 22px
+    height: 22px
+
+.settlement
+  display: flex
+  align-items: center
+  justify-content: space-between
+  gap: 16px
+  padding: 14px 0
+  border-bottom: 1px solid $color_line
+  &:last-child
+    border-bottom: none
+
+.participants
+  display: flex
+  align-items: center
+  gap: 8px
+  min-width: 0
+  .person
+    color: $color_ink
+    font-weight: $font_weight_medium
+    &.is-user
+      color: $color_primary
+      font-weight: $font_weight_semibold
+
+.arrow
+  width: 18px
+  height: 18px
+  flex-shrink: 0
+  color: $color_muted
+
+.amount
+  display: flex
+  align-items: center
+  gap: 10px
+  flex-shrink: 0
+  input
+    width: 88px
+    padding: 6px 0
+    border-bottom: 1px solid $color_line
+    color: $color_ink
+    font-size: 1.05rem
+    font-weight: $font_weight_semibold
+    text-align: right
+    &:focus
+      box-shadow: none
+      border-bottom-color: $color_primary
+  .currency
+    color: $color_muted
+    font-size: 0.95rem
+    font-weight: $font_weight_medium
 </style>
