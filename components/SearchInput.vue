@@ -7,7 +7,7 @@
 .search-input
   input(
     type="text"
-    placeholder="搜尋"
+    placeholder="搜尋帳目"
     v-model="searchTextModel"
   )
   .tags

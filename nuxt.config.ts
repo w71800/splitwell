@@ -34,6 +34,9 @@ export default defineNuxtConfig({
       }
     }
   },
+  routeRules: {
+    '/search': { redirect: '/records' }
+  },
   nitro: {
     externals: {
       external: ['@libsql/client']

@@ -7,24 +7,22 @@
   )
   Navbar
   Editor
-  main.search
+  main.records
     NuxtPage
 </template>
   
 <script setup lang="ts">
 import { ref, provide } from 'vue'
-import { useRoute } from 'vue-router'
 
-const activeTags = ref<string[]>([]) // 接收到 searchInput 的 activeTags 變化後被賦值
+const activeTags = ref<string[]>([])
 const isPageScrolled = ref(false)
-const pageRef = ref<HTMLElement | null>(null)
 const searchText = ref<string>('')
 
-provide('activeTags', activeTags) // 丟出 activeTags 給 search 的 index.vue 使用
-provide('searchText', searchText) // 丟出 searchText 給 search 的 index.vue 使用
+provide('activeTags', activeTags)
+provide('searchText', searchText)
 
 const handleScroll = () => {
-  isPageScrolled.value = window.scrollY > 0 ? true : false
+  isPageScrolled.value = window.scrollY > 0
 }
 
 onMounted(() => {

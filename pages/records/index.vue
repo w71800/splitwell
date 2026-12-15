@@ -1,5 +1,6 @@
 <template lang="pug">
 .page
+  h1.page-title 帳目總表
   .records(v-if="displayRecords.length > 0")
     Record(v-for="record in displayRecords" :key="record.id" :record="record")
   .no-records(v-else)
@@ -12,7 +13,7 @@ import { filterRecords } from '@/utils/utils'
 import { ref, provide, inject } from 'vue'
 
 definePageMeta({
-  layout: 'search'
+  layout: 'records'
 })
 
 const { records } = storeToRefs(useRecordsStore())

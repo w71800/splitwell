@@ -37,6 +37,13 @@ nav.navbar
               path(d="M36 46.5c1.2-8.2 5.6-12.5 12-12.5s10.8 4.3 12 12.5")
             circle(cx="32" cy="26" r="9")
             path(d="M14 58c2.2-11 8-17 18-17s15.8 6 18 17")
+          svg.nav-icon(v-else-if="item.path === '/records'" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true")
+            rect(x="8" y="12" width="12" height="8" rx="2")
+            rect(x="26" y="12" width="30" height="8" rx="2")
+            rect(x="8" y="28" width="12" height="8" rx="2")
+            rect(x="26" y="28" width="30" height="8" rx="2")
+            rect(x="8" y="44" width="12" height="8" rx="2")
+            rect(x="26" y="44" width="30" height="8" rx="2")
           img(
             v-else
             :src="isActive(item.path) ? item.icon.active : item.icon.inactive" 
@@ -82,12 +89,8 @@ const navItems = [
   },
   { spacer: true },
   { 
-    name: '搜尋', 
-    path: '/search', 
-    icon: {
-      active: '/icons/search_active.png',
-      inactive: '/icons/search_inactive.png'
-    }
+    name: '帳目總表', 
+    path: '/records',
   },
   { 
     name: '帳戶', 
@@ -135,6 +138,8 @@ const handleAdd = () => {
     
     .text
       color: $color_text
+      white-space: nowrap
+      font-size: 0.75rem
 
     a 
       display: block

@@ -41,7 +41,7 @@ const showNotification = useSideNotification()
 
 const { record: currentRecord, editorMode, isEditorShowing, isEditorScrolled } = storeToRefs(editorStore)
 const currentPath = ref(route.path)
-const previousPath = ref('/search')
+const previousPath = ref('/records')
 
 const pathList = computed(() => currentPath.value.split("/"))
 

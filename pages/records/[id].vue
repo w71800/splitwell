@@ -79,7 +79,7 @@ const handleDeleteRecord = async () => {
       isLoading.value = true
       await api.deleteRecord(recordId)
       await deleteRecord(recordId)
-      router.push('/search')
+      router.push('/records')
       
       setTimeout(() => {
         showNotification('success')
