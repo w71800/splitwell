@@ -50,8 +50,7 @@ const debtTrackers = computed(() => records.map(record => createDebtTracker(reco
   margin-bottom: 20px
 
 .settleup-button
-  position: relative
-  left: 16px
+  margin: 4px 20px 0
 
 
 </style>

@@ -8,6 +8,12 @@
 
 <template lang="pug">
 nav.navbar
+  NuxtLink.navbar__brand(to="/friends")
+    img(src="/auth/logo.png" alt="")
+    span 分帳
+  .navbar__add-button(@click="handleAddNewRecord")
+    span.plus +
+    span.label 新增帳目
   .container
     .navbar__item(
       v-for="item in navItems" 
@@ -26,8 +32,6 @@ nav.navbar
           )
         .text {{ item.name }}
         NuxtLink(:to="item.path")
-    .navbar__add-button(@click="handleAddNewRecord")
-      span +
 </template>
 
 <script setup lang="ts">
@@ -95,27 +99,25 @@ const handleAdd = () => {
 .navbar
   position: fixed
   bottom: 0
-  // right: 0
-  // left: 0
-  background-color: rgba(#fff, 1)
-  box-shadow: 0 -2px 10px 0 rgba(0, 0, 0, 0.1), 0px 0px 6px 4px rgba(black, .2)
+  background-color: rgba(#fff, 0.96)
+  box-shadow: 0 -1px 0 $color_line, 0 -12px 32px rgba(28, 48, 38, 0.06)
+  backdrop-filter: blur(12px)
+  -webkit-backdrop-filter: blur(12px)
   z-index: 100
-  // +debug()
+  padding-bottom: env(safe-area-inset-bottom)
+
+  &__brand
+    display: none
 
   &__item
     text-align: center
     flex: 1
     padding-top: 10px
-    // border-top: 1px solid #888
-    // border-right: 1px solid #888
     cursor: pointer
-
-    &:first-child
-      border-left: 1px solid #888
 
     &--spacer
       flex: 0
-      flex-basis: 100px
+      flex-basis: 92px
       border: none
       cursor: default
     
@@ -140,21 +142,32 @@ const handleAdd = () => {
 
 .navbar__add-button
   border-radius: 50%
-  +block_size(100px)
+  +block_size(78px)
   position: absolute
+  top: 0
   left: 50%
-  transform: translate(-50%, 25%)
+  z-index: 2
+  transform: translate(-50%, -42%)
   background-color: $color_primary
-  font-size: 6rem
   color: #fff
   display: flex
   align-items: center
   justify-content: center
   cursor: pointer
-  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.5)
+  box-shadow: 0 8px 20px rgba($color_primary, 0.38)
+  transition: filter 0.16s ease, transform 0.16s ease
 
-  span
-    transform: translateY(-11%)
+  .plus
+    font-size: 3.6rem
+    line-height: 1
+    font-weight: $font_weight_regular
+    transform: translateY(-6%)
+
+  .label
+    display: none
+
+  &:hover
+    filter: brightness(1.05)
   
 .img_wrapper
   +block_size(28px)
@@ -176,7 +189,7 @@ const handleAdd = () => {
     content: ''
     display: block
     width: 100%
-    height: 6px
+    height: 3px
     background-color: $color_primary
     position: absolute
     top: -1px
@@ -185,5 +198,100 @@ const handleAdd = () => {
   &.profile
     .img_wrapper
       border: 2px solid $color_primary
+
+@media screen and (min-width: $layout_desktop)
+  .navbar
+    top: 0
+    bottom: 0
+    left: 0
+    width: $sidebar_width
+    max-width: none
+    display: flex
+    flex-direction: column
+    padding: 24px 16px 20px
+    border-right: 1px solid $color_line
+    box-shadow: none
+    background: #fff
+
+  .navbar__brand
+    display: flex
+    align-items: center
+    gap: 10px
+    padding: 4px 12px 22px
+    img
+      +block_size(36px)
+      object-fit: cover
+      border-radius: 10px
+    span
+      font-size: 1.2rem
+      font-weight: $font_weight_bold
+      color: $color_ink
+      letter-spacing: 0.06em
+
+  .navbar__add-button
+    position: static
+    left: auto
+    transform: none
+    width: 100%
+    height: 46px
+    margin-bottom: 18px
+    border-radius: 12px
+    gap: 6px
+    box-shadow: none
+    .plus
+      font-size: 1.35rem
+      transform: none
+    .label
+      display: inline
+      font-size: 0.95rem
+      font-weight: $font_weight_semibold
+      letter-spacing: 0.04em
+
+  .container
+    flex: 1
+    flex-direction: column
+    align-items: stretch
+    gap: 4px
+
+  .navbar__item
+    display: flex
+    flex: none
+    flex-direction: row
+    align-items: center
+    gap: 12px
+    padding: 11px 12px
+    border-radius: 12px
+    text-align: left
+    transition: background-color 0.16s ease
+
+    .img_wrapper
+      position: static
+      left: auto
+      transform: none
+      margin: 0
+      +block_size(22px)
+
+    .text
+      font-size: 0.95rem
+
+    &--spacer
+      display: none
+
+    &.profile
+      .img_wrapper
+        +block_size(28px)
+
+    &:hover
+      background: rgba($color_primary, 0.06)
+
+    &.active
+      background: rgba($color_primary, 0.1)
+      &::before
+        width: 3px
+        height: 18px
+        top: 50%
+        left: 0
+        transform: translateY(-50%)
+        border-radius: 2px
 </style>
 

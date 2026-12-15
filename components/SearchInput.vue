@@ -48,34 +48,36 @@ const toggleTag = (tag: Tag) => {
 <style scoped lang="sass">
 $padding: 20px
 .search-input
-  width: 100vw
+  width: 100%
   position: sticky
   top: 0
   background-color: $color_primary
-  padding: 15px 0px
-  padding-top: 15px
+  padding: 16px 0px
   z-index: 2
   +max_width()
   input
     display: block
     margin: 0 auto
     width: calc( 100% - 2 * $padding )
-    height: 30px
-    border-radius: 20px
+    height: 40px
+    border-radius: 999px
     border: none
     outline: none
     background-color: #fff
     font-size: 1rem
-    margin-bottom: 15px
-    padding: 0 15px
+    margin-bottom: 14px
+    padding: 0 16px
     text-align: left
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06)
     &::placeholder
       text-align: left
+      color: #a3ada8
   .tags
     padding-left: $padding
+    padding-right: $padding
     display: flex
   .tags__hint
-    color: rgba(#fff, .9)
+    color: rgba(#fff, .92)
     display: inline-block
     font-weight: $font_weight_medium
     font-size: .8rem
@@ -87,24 +89,33 @@ $padding: 20px
   .tags__wrapper
     display: flex
     flex-wrap: wrap
-    margin-bottom: -10px // 抵消最後一行的底部邊距
+    margin-bottom: -8px
     
   .tag
-    opacity: 0.8
+    opacity: 0.9
     cursor: pointer
     color: $color_primary
     font-weight: $font_weight_medium
-    font-size: .7rem
+    font-size: .75rem
     background-color: #fff
-    padding: 3px 7px
-    border-radius: 5px
-    margin-right: 10px
-    margin-bottom: 10px // 增加底部邊距
+    padding: 4px 10px
+    border-radius: 999px
+    margin-right: 8px
+    margin-bottom: 8px
+    transition: background-color 0.16s ease, color 0.16s ease
     &.active
       opacity: 1
       background-color: $color_secondary
       color: #fff
 
 .search-input.box-shadow
-  box-shadow: 0 5px 8px 0 rgba(0, 0, 0, 0.1)
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08)
+
+@media screen and (min-width: $layout_desktop)
+  .search-input
+    width: #{"min(#{$content_max}, 100%)"}
+    max-width: none
+    margin-left: auto
+    margin-right: auto
+    border-radius: 20px 20px 0 0
 </style>

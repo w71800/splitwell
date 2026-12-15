@@ -23,15 +23,19 @@ const computedBackgroundColor = computed(() => {
 <style scoped lang="sass">
 .styled-button
   width: fit-content
-  padding: 6px 12px
-  border-radius: 6px
+  padding: 8px 16px
+  border-radius: 999px
   color: white
   cursor: pointer
   background-color: var(--theme-color)
-  // box-shadow: 0 3px 0px 0 darken(var(--theme-color), 13%)
-  transition: all 0.2s ease
+  font-weight: $font_weight_semibold
+  letter-spacing: 0.04em
+  box-shadow: 0 6px 16px rgba(36, 49, 44, 0.12)
+  transition: filter 0.16s ease, transform 0.16s ease
+  &:hover
+    filter: brightness(1.06)
   &:active
     box-shadow: none
-    transform: translateY(3px)
+    transform: translateY(1px)
 
 </style>

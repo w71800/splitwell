@@ -1,5 +1,6 @@
 <template lang="pug">
 .groups
+  h1.page-title 群組
   ListItem(
     v-for="group in groups" 
     :key="group.id" 

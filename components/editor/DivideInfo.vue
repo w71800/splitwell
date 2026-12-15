@@ -39,51 +39,28 @@ const splitorText = computed(() => {
 
 <style scoped lang="sass">
 .divide_info
-  padding: 12px 20px  
-  border: 1px solid #929292
-  border-radius: 10px  
-  font-size: 19px
+  padding: 16px 18px
+  border: 1px solid $color_line
+  border-radius: 16px
+  font-size: 1.02rem
+  line-height: 1.6
   cursor: pointer
   text-align: center
-  box-shadow: 0px 3px 6px 0px rgba(94, 94, 94, 0.3)  
-  position: relative  
-  transition: all 0.2s ease  
-  background-color: white  
-  
+  background: #f7faf8
+  transition: border-color 0.16s ease, background-color 0.16s ease
+
   span
-    color: #6a6a6a  
-    font-weight: $font-weight-regular
-    transition: color 0.2s ease  
-    
+    color: $color_muted
+    font-weight: $font_weight_regular
+
     &.highlight
       display: inline-block
-      color: $color-primary  
-      padding: 0px 5px
-      font-weight: $font-weight-bold
-  
-  
+      color: $color_primary
+      padding: 0 4px
+      font-weight: $font_weight_semibold
+
   &:hover
-    transform: translateY(-2px)  
-    box-shadow: 0px 5px 8px 0px rgba(94, 94, 94, 0.4)  
-    border-color: $color-primary  
-  
-  &.active
-    border-color: $color-primary
-    box-shadow: 0px 3px 8px 0px rgba($color-primary, 0.3)
-      
-    &:before
-      content: ''
-      position: absolute
-      left: 0
-      top: 0
-      height: 100%
-      width: 4px
-      background-color: $color-primary
-      border-top-left-radius: 10px
-      border-bottom-left-radius: 10px
-  
-  &:active
-    transform: translateY(1px)  
-    box-shadow: 0px 2px 4px 0px rgba(94, 94, 94, 0.25)  
+    background: #fff
+    border-color: rgba($color_primary, 0.35)  
 
 </style>

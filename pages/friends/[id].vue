@@ -67,6 +67,5 @@ const handleSettleUp = () => {
   padding-bottom: 70px
 
 .settleup-button
-  position: relative
-  left: 16px
+  margin: 4px 20px 0
 </style>

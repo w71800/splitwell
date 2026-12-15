@@ -125,9 +125,10 @@ label
   margin-right: 20px
 
 .divider
-  height: 40px
-  border: 1px solid #D5D5D5
-  margin-right: 20px
+  height: 24px
+  border: none
+  border-left: 1px solid $color_line
+  margin-right: 16px
 
 .select_all
   flex-basis: auto
@@ -135,7 +136,10 @@ label
   display: flex
   align-items: center
   justify-content: flex-end
-  gap: 20px
+  gap: 10px
+  color: $color_ink
+  font-weight: $font_weight_medium
+  font-size: 0.92rem
 
 .avatar
   border-radius: 50%

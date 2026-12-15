@@ -23,7 +23,7 @@ const configs = {
   'friends': {
     left: {
       type: 'icon',
-      icon: '/icons/left-arrow.png',
+      icon: '/icons/back.svg',
       method: 'back'
     },
     middle: '朋友',
@@ -31,7 +31,7 @@ const configs = {
   'groups': {
     left: {
       type: 'icon',
-      icon: '/icons/left-arrow.png',
+      icon: '/icons/back.svg',
       method: 'back'
     },
     middle: '群組',
@@ -39,13 +39,13 @@ const configs = {
   'records': {
     left: {
       type: 'icon',
-      icon: '/icons/left-arrow.png',
+      icon: '/icons/back.svg',
       method: 'back'
     },
     middle: '明細',
     right: {
       type: 'icon',
-      icon: '/icons/edit.png',
+      icon: '/icons/edit.svg',
       method: 'edit'
     }
   }

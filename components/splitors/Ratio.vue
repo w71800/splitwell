@@ -59,7 +59,7 @@ watch(
   bottom: 0
   transform: translateY(100%)
   font-size: 12px
-  color: #D5D5D5
+  color: $color_muted
   font-weight: $font-weight-regular
 
 .splitor__hinter

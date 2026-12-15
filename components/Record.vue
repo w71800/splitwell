@@ -64,53 +64,67 @@ const settlementContent = computed(() => {
 
 <style lang="sass" scoped>
 .record
-  *
-    // border: 1px solid #000
-.record
   display: flex
   justify-content: space-between
   align-items: center
-  border-bottom: 1px solid rgba(#999, .4)
-  margin-bottom: 20px
-  // &__date, &__content, &__hint
+  gap: 8px
+  padding: 14px 8px
+  margin-bottom: 0
+  border-bottom: 1px solid $color_line
+  border-radius: 12px
+  transition: background-color 0.16s ease
+  &:hover
+    background: rgba($color_primary, 0.06)
   &__date
     flex-shrink: 0
-    width: 35px
+    width: 40px
     *
       text-align: center
-      color: #888
+      color: $color_muted
     .month
-      font-weight: $font_weight_regular
-    .day
-      font-size: 1.2rem
+      font-size: 0.75rem
       font-weight: $font_weight_medium
+    .day
+      font-size: 1.15rem
+      font-weight: $font_weight_semibold
+      color: $color_ink
   &__content
     flex-grow: 1
-    padding: 0 20px
+    min-width: 0
+    padding: 0 8px
     .title
-      font-size: 1.1rem
-      font-weight: $font_weight_regular
+      font-size: 1rem
+      font-weight: $font_weight_medium
+      color: $color_ink
     .description
-      font-size: .9rem
-      color: #888
+      margin-top: 2px
+      font-size: .85rem
+      color: $color_muted
       font-weight: $font_weight_regular
   &__hint
     flex-shrink: 0
+    text-align: right
     .title
+      font-size: 0.75rem
+      font-weight: $font_weight_semibold
+      margin-bottom: 2px
       &--to-receive
-        color: $color_primary // 應收款用綠色
+        color: $color_primary
       &--to-pay
-        color: $color_secondary // 應付款用紅色
+        color: $color_secondary
     .value
-      // 樣式
+      font-size: 1.02rem
+      font-weight: $font_weight_semibold
+      font-variant-numeric: tabular-nums
+      color: $color_ink
   
   &--settlement
     justify-content: flex-start
     .settlement-content
       font-size: .9rem
-      color: #929292
+      color: $color_muted
     .record__date
-      margin-right: 20px
+      margin-right: 12px
 
 a
   position: absolute

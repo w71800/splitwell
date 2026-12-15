@@ -70,58 +70,80 @@ const statusClass = computed(() => {
 //     transform: translateY(20px)
   
 .header
-  margin-bottom: 16px
-  &__container
-    // border-bottom: 1px solid #888
+  margin-bottom: 8px
   &__title
     padding: 0 20px
-  &__title
-    font-size: 24px
-    font-weight: 700
-    color: #555
+    font-size: 1.6rem
+    font-weight: $font_weight_bold
+    letter-spacing: 0.01em
+    color: $color_ink
   &__hero
     +block_size(100%, 200px)
     background-color: $color_primary
-    margin-bottom: 70px
+    margin-bottom: 64px
+    overflow: hidden
     animation: parallax-hero linear 1s
     animation-timeline: scroll()
+    opacity: 0.92
+    &::after
+      content: ""
+      position: absolute
+      left: 0
+      right: 0
+      bottom: 0
+      height: 56px
+      background: linear-gradient(transparent, rgba(#fff, 0.72))
+    img
+      +img_fullwidth
   &__avatar
-    --size: 100px
+    --size: 96px
     border-radius: 50%
-    border: 5px solid $color_primary
+    border: 4px solid #fff
+    box-shadow: 0 0 0 3px rgba($color_primary, 0.9), 0 10px 24px rgba(28, 48, 38, 0.16)
     +block_size(var(--size))
     background-color: white
     position: absolute
     left: 20px
-    top: calc(200px - 50px)
+    top: calc(200px - 48px)
     +flex_center()
+    overflow: hidden
     animation: parallax-avatar linear 1s
     animation-timeline: scroll()
-  &__hero
-    opacity: 0.8
-    img
-      +img_fullwidth
-  &__avatar
     img
       border-radius: 50%
-      +img_fullwidth(90%)
+      +img_fullwidth(100%)
   
 .summary
-  padding: 0 20px
+  margin: 14px 20px 0
+  padding: 14px 16px
   font-size: 14px
-  color: #888
+  color: $color_muted
+  background: #f7faf8
+  border: 1px solid $color_line
+  border-radius: 16px
   &__list
-    padding: 0 16px
+    margin: 0
+    padding: 0
   &__item
     list-style: none
+    display: flex
+    align-items: baseline
+    gap: 4px
     margin-bottom: 8px
+    &:last-child
+      margin-bottom: 0
   &__label
-    font-weight: 700
-    color: #555
+    font-weight: $font_weight_semibold
+    color: $color_ink
   &__status
-    font-weight: 700
+    font-weight: $font_weight_semibold
     &.isPayer
       color: $color_primary
     &:not(.isPayer)
       color: $color_secondary
+  &__value
+    margin-left: auto
+    font-weight: $font_weight_semibold
+    font-variant-numeric: tabular-nums
+    color: $color_ink
 </style>

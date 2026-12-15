@@ -1,5 +1,6 @@
 <template lang="pug">
 .friends
+  h1.page-title 朋友
   ListItem(
     v-for="friend in friends"
     :key="friend?.id"

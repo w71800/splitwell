@@ -20,10 +20,19 @@
             img(:src="payer.avatar")
           .name {{ payer.displayName }}
     .splitor-list
-      .splitor-item(v-for="splitor in splitorList" :key="splitor" @click="changeSplitor(splitor.name)")
-        .icon
-          //- @todo: 這邊要計算條件縮成一個 function
-          img(:src="currentSplitor === splitor.name ? splitor.iconActive : splitor.icon")
+      button.splitor-item(
+        v-for="splitor in splitorList"
+        :key="splitor.name"
+        type="button"
+        :class="{ active: currentSplitor === splitor.name }"
+        @click="changeSplitor(splitor.name)"
+      )
+        svg(v-if="splitor.name === 'Equal'" viewBox="0 0 24 24" fill="none" aria-hidden="true")
+          path(d="M5 9.5h14M5 14.5h14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round")
+        span.mark(v-else-if="splitor.name === 'Fixed'") 1.23
+        svg(v-else-if="splitor.name === 'Ratio'" viewBox="0 0 24 24" fill="none" aria-hidden="true")
+          path(d="M6.5 17V12M12 17V7.5M17.5 17V10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round")
+        span.mark.mark--percent(v-else) %
     .splitor-component-wrapper
       Equal(v-show="currentSplitor === 'Equal'")
       Fixed(v-show="currentSplitor === 'Fixed'")
@@ -89,14 +98,14 @@ const setPayer = (payer: Payer) => {
 
 const topbarConfig = {
   left: {
-    type: 'text',
-    text: '取消',
+    type: 'icon',
+    icon: '/icons/back.svg',
     method: 'scrollBack'
   },
   middle: '分擔方式選擇',
   right: {
-    type: 'text',
-    text: '確定',
+    type: 'icon',
+    icon: '/icons/check.svg',
     method: 'save'
   }
 }
@@ -109,43 +118,59 @@ const topbarConfig = {
 .content__body
   display: grid
   grid-template-rows: auto auto 1fr
-  height: calc(100% - 43px)
+  height: calc(100% - 44px)
   &.--has-other-participants
     grid-template-rows: auto auto auto 1fr
 
 .now_splitor
-  padding: 60px 0
+  padding: 22px 20px 8px
   text-align: center
   align-content: center
-  font-size: 30px
-  color: #5E5E5E
-  font-weight: $font-weight-bold
+  font-size: 1.2rem
+  color: $color_ink
+  font-weight: $font_weight_semibold
 
 .splitor-component-wrapper
-  // NOTE: 這邊註解掉之後，高度就會跑下去了
   overflow-y: scroll
-
 
 .splitor-list
   display: flex
-  justify-content: space-evenly
-  gap: 5px
-  align-items: center
-  margin-bottom: 40px
-
+  justify-content: center
+  gap: 10px
+  margin: 0 0 8px
+  padding: 4px 20px 12px
 
 .splitor-item
-  width: calc(100% / 6)
+  width: 64px
+  height: 48px
+  padding: 0
+  font-family: inherit
   display: flex
   align-items: center
   justify-content: center
-  .icon
-    display: flex
-    align-items: center
-    justify-content: center
-    img
-      +block_size(100%)
-      object-fit: contain
+  border-radius: 14px
+  border: 1px solid $color_line
+  background: #f7faf8
+  color: $color_muted
+  cursor: pointer
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease
+  svg
+    +block_size(22px)
+  .mark
+    font-size: 0.92rem
+    font-weight: $font_weight_semibold
+    letter-spacing: -0.03em
+    line-height: 1
+  .mark--percent
+    font-size: 1.15rem
+    letter-spacing: 0
+  &.active
+    background: $color_primary
+    border-color: $color_primary
+    color: #fff
+  &:hover:not(.active)
+    border-color: rgba($color_primary, 0.4)
+    color: $color_primary
 
 </style>
 
@@ -155,8 +180,21 @@ const topbarConfig = {
 #splitor
   display: flex
   flex-direction: column
-  // 撐滿高度 wrapper 的高度（其高度已確定佔滿剩下空間）
   height: 100%
+
+#splitor input[type='checkbox']
+  +block_size(22px)
+  border: 1.5px solid rgba($color_ink, 0.18)
+  background-color: #fff
+  background-image: none
+  flex-shrink: 0
+  &:checked
+    border-color: transparent
+    background-color: $color_primary
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M5.5 12.4l4.2 4.2L18.6 7.6' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    background-size: 70%
+    background-repeat: no-repeat
+    background-position: center
 
 .splitor__content
   // NOTE: 為什麼這邊要 overflow-y: auto ，還有 flex-grow: 1 呢？
@@ -164,58 +202,62 @@ const topbarConfig = {
   overflow-y: auto
 
 .splitor__hinter
-  // 推到底
   margin-top: auto
-  color: #5E5E5E
-  font-weight: $font-weight-bold
+  color: $color_ink
+  font-weight: $font_weight_semibold
   background-color: #fff
-  padding: 10px 15px
-  box-shadow: 0px -3px 10px 0px rgba(black, 0.1)
+  padding: 14px 18px
+  border-top: 1px solid $color_line
   >*
     text-align: center
   .title
-    font-size: 18px
-    color: #5E5E5E
-    margin-bottom: 5px
+    font-size: 1rem
+    color: $color_ink
+    margin-bottom: 4px
   .subtitle
-    font-size: 16px
-    color: #929292
-    font-weight: $font-weight-regular
+    font-size: 0.92rem
+    color: $color_muted
+    font-weight: $font_weight_regular
     span:nth-child(2)
       color: $color_secondary
-      font-weight: $font-weight-bold
+      font-weight: $font_weight_semibold
   .settled
     color: $color_primary
-    font-weight: $font-weight-regular
+    font-weight: $font_weight_medium
 
 
 .participant
   display: flex
   align-items: center
-  gap: 20px
-  padding: 10px 15px
+  gap: 14px
+  padding: 12px 18px
+  border-bottom: 1px solid $color_line
   .avatar
     +block-size(40px)
+    border-radius: 50%
+    overflow: hidden
     object-fit: cover
     img
       +block-size(100%)
+      object-fit: cover
   .name
     margin-right: auto
-    font-size: 20px
-    color: #929292
-    font-weight: $font-weight-regular
+    font-size: 1rem
+    color: $color_ink
+    font-weight: $font_weight_medium
   input
     text-align: right
+    color: $color_ink
+    font-variant-numeric: tabular-nums
     &::placeholder
-      color: rgba(#5E5E5E, 0.2)
-      font-size: 16px
+      color: rgba($color_muted, 0.45)
+      font-size: 0.95rem
       text-align: right
 </style>
 
 <style lang="sass" scoped>
 .avatar
   +block-size(25px)
-  border: 1px solid #000
   border-radius: 50%
   overflow: hidden
   img
@@ -224,40 +266,48 @@ const topbarConfig = {
 
 .payer-wrapper
   width: fit-content
-  margin: 0 auto
-  margin-bottom: 40px
+  margin: 0 auto 18px
   .payer-info
     display: flex
     align-items: center
     justify-content: center
-    gap: 10px
+    gap: 8px
   .payer
     display: flex
     align-items: center
     justify-content: space-between
     gap: 8px
-    margin-right: 8px
-    border: 1px solid #929292
-    border-radius: 24px
-    padding: 4px 14px 4px 12px
-    color: #929292
+    border: 1px solid $color_line
+    background: #f7faf8
+    border-radius: 999px
+    padding: 4px 12px 4px 6px
+    color: $color_ink
+    cursor: pointer
+    .name
+      font-size: 0.9rem
+      font-weight: $font_weight_medium
   span
-    color: #D5D5D5
-    font-weight: $font-weight-regular
+    color: $color_muted
+    font-weight: $font_weight_regular
 
 
 .recommend-payers
   position: absolute
-  top: calc(100% + 10px)
-  border: 1px solid #929292
-  border-radius: 4px
+  top: calc(100% + 8px)
+  border: 1px solid $color_line
+  border-radius: 12px
   background-color: #fff
+  box-shadow: $shadow_float
+  overflow: hidden
   z-index: 20
   .recommend-payer
     display: flex
     align-items: center
     gap: 8px
-    padding: 6px 30px 6px 12px
-    color: #929292
+    padding: 8px 16px 8px 10px
+    color: $color_ink
+    cursor: pointer
+    &:hover
+      background: rgba($color_primary, 0.06)
 
 </style>

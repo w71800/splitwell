@@ -4,96 +4,101 @@
 -->
 
 <template lang="pug">
-.detail.detail--payer(v-if="isPayer")
-  .avatar 
-    img(:src="payer.avatar ? payer.avatar : '/avatars/default.png'")
-  .info {{ displayInfo }}
-.detail.detail--debtor(v-else)
-  .separator
-  .wrapper
-    .avatar
-      img(:src="debt.avatar ? debt.avatar : '/avatars/default.png'")
-    .info {{ displayInfo }}
+.detail(:class="isPayer ? 'detail--payer' : 'detail--debtor'")
+  .avatar
+    img(:src="avatarSrc")
+  .copy
+    .name {{ displayName }}
+    .meta {{ metaText }}
+  .amount(:class="{ 'amount--owe': owes }") {{ amountText }}
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { Debt, Payer } from '@/types/types'
 
 const props = defineProps<{
-  isPayer: boolean
-  debt: Debt
-  payer: Payer
+  isPayer?: boolean
+  debt?: Debt
+  payer?: Payer
 }>()
 
-// const { debt } = toRefs(props) // NOTE: 這邊 debt 是 reactive 的，所以透過 toRefs 轉成 ref
-const { isPayer } = props
+const avatarSrc = computed(() => {
+  const src = props.isPayer ? props.payer?.avatar : props.debt?.avatar
+  return src || '/avatars/default.png'
+})
 
+const displayName = computed(() => {
+  return props.isPayer ? props.payer?.displayName : props.debt?.displayName
+})
 
-const displayInfo = computed(() => {
-  if(isPayer) {
-    const { displayName, paid } = props.payer
-    return `${displayName}先付了 $${Math.abs(paid)}`
-  } else {
-    const { id, displayName, debt, creditor, shouldPay } = props.debt
-    
-    return id === creditor.id 
-      ? `${displayName} 應負擔 $${Math.abs(shouldPay)}` 
-      : `${displayName} 欠款 $${Math.abs(shouldPay)}`
-  }
+const metaText = computed(() => {
+  if (props.isPayer) return '先付了'
+  if (!props.debt) return ''
+  return props.debt.id === props.debt.creditor.id ? '應負擔' : '欠款'
+})
+
+const owes = computed(() => {
+  if (props.isPayer || !props.debt) return false
+  return props.debt.id !== props.debt.creditor.id
+})
+
+const amountText = computed(() => {
+  const value = props.isPayer ? props.payer?.paid : props.debt?.shouldPay
+  return `$${Math.abs(value || 0)}`
 })
 </script>
 
-<style lang="sass" scoped>  
-$separator-width: 50px
-$border-color: rgba($color_text, .3)
-
-.avatar
-  +block_size($separator-width)
-  border-radius: 50%
-  overflow: hidden
-  margin-right: 10px
-img
-  width: 100%
-  object-fit: cover
-.info
-  align-content: center
-  color: $color_text
-
+<style lang="sass" scoped>
 .detail
   display: flex
-  &--payer
-    .avatar
-      +block_size(50px)
-      margin-right: 20px
-    .info
-      font-size: 1rem
-  &--debtor
-    position: relative
-    left: calc($separator-width / 2)
-    // +debug()
-    .wrapper 
-      display: flex
-      align-items: center
-      transform: translateY(50%)
-    .separator
-      height: 40px
-      width: 35px
-      border-left: 1px solid $border-color
-      border-bottom: 1px solid $border-color
-      margin-right: 10px
-    .wrapper
-      .avatar
-        +block_size(35px)
-        margin-right: 15px
-      .info
-        font-size: .8rem
-        color: rgba($color_text, .7)
-        font-weight: $font_weight_regular
+  align-items: center
+  gap: 12px
+  padding: 12px 2px
+  & + &
+    border-top: 1px solid $color_line
 
-.detail:nth-child(2)
-  align-items: flex-end
-  margin-top: -5px
-  .separator
-    height: 30px
+.avatar
+  +block_size(40px)
+  border-radius: 50%
+  overflow: hidden
+  flex-shrink: 0
+  background: #fff
+  img
+    width: 100%
+    height: 100%
+    object-fit: cover
 
+.copy
+  flex: 1
+  min-width: 0
+  .name
+    color: $color_ink
+    font-size: 0.98rem
+    font-weight: $font_weight_medium
+  .meta
+    margin-top: 2px
+    color: $color_muted
+    font-size: 0.78rem
+
+.amount
+  flex-shrink: 0
+  font-size: 1rem
+  font-weight: $font_weight_semibold
+  font-variant-numeric: tabular-nums
+  color: $color_ink
+  &--owe
+    color: $color_secondary
+
+.detail--payer
+  .meta
+    color: $color_primary
+    font-weight: $font_weight_medium
+  .amount
+    color: $color_primary
+
+.detail--debtor
+  padding-left: 14px
+  .avatar
+    +block_size(32px)
 </style>

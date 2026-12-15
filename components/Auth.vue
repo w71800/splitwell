@@ -163,16 +163,17 @@ $color_inactive: #D5D5D5
     transform: rotate(360deg)
 
 #auth
-  padding: 20px 20px
-  padding-bottom: 40px
+  padding: 28px 24px 36px
   width: 60%
   max-width: 400px
   min-width: 300px
-  height: 420px
+  min-height: 440px
+  height: auto
   display: grid
   grid-template-rows: auto 1fr auto auto
-  border-radius: 10px
-  box-shadow: 0px 0px 15px 2px rgba(0, 0, 0, 0.1)
+  border-radius: 24px
+  border: 1px solid rgba(36, 49, 44, 0.06)
+  box-shadow: 0 24px 60px rgba(28, 48, 38, 0.12)
   background-color: white
   
 
@@ -204,10 +205,10 @@ form input
   appearance: none
   border: none
   background-color: transparent
-  border-radius: 6px
-  font-size: 13px
-  padding: 6px
-  letter-spacing: 1px
+  border-radius: 12px
+  font-size: 14px
+  padding: 10px 12px
+  letter-spacing: 0.04em
   &::placeholder
     color: $color_inactive
   
@@ -216,7 +217,7 @@ form input
 
   &:not(:placeholder-shown)
     border: 1px solid $color_active
-    color: $color_active
+    color: $color_ink
 
 .toggle
   +block_size(20px)
@@ -234,12 +235,16 @@ form button
   outline: none
   background-color: $color_primary
   color: white
-  font-weight: bold
+  font-weight: $font_weight_semibold
   font-size: 16px
-  padding: 6px 20px
-  border-radius: 8px
-  letter-spacing: 2px
+  padding: 8px 28px
+  border-radius: 999px
+  letter-spacing: 0.12em
   margin-top: auto
+  cursor: pointer
+  transition: filter 0.16s ease
+  &:hover
+    filter: brightness(1.05)
   .icon, .text
     +block_size(36px, 22.5px)
   .icon

@@ -25,10 +25,15 @@ const displayRecords = computed(() => filterRecords(records.value, { tags: activ
 </script>
 <style scoped lang="sass">
 .page
-  padding-bottom: 75px
+  padding-bottom: 88px
 .no-records
   text-align: center
-  margin-top: 20px
-  font-size: 1.2rem
-  color: #D5D5D5
+  margin-top: 48px
+  font-size: 1rem
+  font-weight: $font_weight_medium
+  color: $color_muted
+
+@media screen and (min-width: $layout_desktop)
+  .page
+    padding-bottom: 8px
 </style>

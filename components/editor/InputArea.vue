@@ -31,6 +31,8 @@
       v-model="record.fullDate" 
       hide-input-icon
       auto-apply
+      :clearable="false"
+      :enable-time-picker="false"
       :time-picker="false"
       :format="displayDate"
       :ui=`{
@@ -73,20 +75,24 @@ watch(() => record, (newRecord) => {
 
 <style scoped lang="sass">
 .user_inputs
-  padding: 40px 0px
+  padding: 28px 0 8px
   display: flex
   flex-direction: column
-  gap: 40px
-  margin-bottom: 10px
+  gap: 28px
+  margin-bottom: 8px
   .input_wrapper
     display: flex
     align-items: center
     .icon
-      margin-right: 20px
+      margin-right: 14px
       flex-shrink: 0
+      +block_size(22px)
+      img
+        +block_size(100%)
+        object-fit: contain
     .currency-btn
-      +block_size(35px)
-      margin-right: 20px
+      +block_size(36px)
+      margin-right: 14px
       top: 0px
       cursor: pointer
       flex-shrink: 0
@@ -94,77 +100,68 @@ watch(() => record, (newRecord) => {
       .btn
         +block_size(100%)
         margin: 0
-        padding: 4px
-        opacity: 0.8
-        border: 2px solid #5E5E5E
-        border-radius: 10px
-        $transition-duration: 0.2s
-        transition: top $transition-duration, box-shadow $transition-duration
+        padding: 7px
+        border: 1px solid $color_line
+        border-radius: 12px
+        background: #f7faf8
+        transition: background-color 0.16s ease, border-color 0.16s ease
         img
           +block_size(100%)
           object-fit: contain
-        // +debug()
     input
-      font-size: 23px
-      font-weight: $font-weight-bold
-      border-bottom: 1px solid #5E5E5E
+      font-size: 1.25rem
+      font-weight: $font_weight_semibold
+      color: $color_ink
+      border-bottom: 1px solid $color_line
       text-align: left
       min-width: 100px
     input::placeholder
-      color: rgba(#5e5e5e, 0.3)
+      color: rgba($color_muted, 0.7)
+      font-weight: $font_weight_regular
     
   
   .input_wrapper 
     &.item-name
       input
         width: 100%
-        text-align: center
-    &.value, &.date
-      margin-left: 10px
+        text-align: left
     &.value
       input
         width: 100%
       .currency
-        font-weight: $font-weight-regular
-        color: #5E5E5E
-        font-size: 1rem
-        margin-left: 20px
+        font-weight: $font_weight_medium
+        color: $color_muted
+        font-size: 0.95rem
+        margin-left: 12px
   
   .currency-list
-    $space: 12px
     height: 0px
     overflow: hidden
     position: absolute
-    border-radius: 6px
+    border-radius: 12px
     bottom: 0px
     left: 50%
-    transform: translateX(-50%) translateY(calc(100% + 10px))
-    font-size: 1rem
+    transform: translateX(-50%) translateY(calc(100% + 8px))
+    font-size: 0.95rem
     flex-direction: column
-    gap: $space
-    // padding: 10px 0px
     background-color: #fff
     z-index: 100
-    box-shadow: -2px 2px 5px 0px rgba(lighten(#5E5E5E, 30), .7)
+    border: 1px solid $color_line
+    box-shadow: $shadow_float
     opacity: 0
-    transition: height 0.3s, opacity 0.3s
+    transition: height 0.2s, opacity 0.2s
     .currency-item
-      padding: 0 15px
+      padding: 8px 16px
       cursor: pointer
       text-align: left
-      &:first-child
-        margin-top: $space
-      &:last-child
-        margin-bottom: $space
-        
+      color: $color_ink
+      &:hover
+        background: rgba($color_primary, 0.06)
 
 .currency-btn
-  .btn[active="false"]
-    top: 0
-    box-shadow: 0px 3px 0px 0px rgba(lighten(#5E5E5E, 30), .7)
   .btn[active="true"]
-    top: 3px
-    box-shadow: none
+    background: rgba($color_primary, 0.12)
+    border-color: rgba($color_primary, 0.45)
   
 .currency-list
   &.active
@@ -173,9 +170,9 @@ watch(() => record, (newRecord) => {
     opacity: 1
   .currency-item
     &:not(.active)
-      color: rgba(#5E5E5E, 0.7)
+      color: $color_muted
     &.active
-      font-weight: $font-weight-bold
-      color: $color-primary
+      font-weight: $font_weight_semibold
+      color: $color_primary
 
 </style>

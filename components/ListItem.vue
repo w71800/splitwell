@@ -26,21 +26,53 @@ const { id, avatar, name: title } = props
 
 <style lang="sass" scoped>
 .list-item
-  padding: 10px
-  border-bottom: 1px solid #e0e0e0
+  padding: 12px 4px
+  border-bottom: 1px solid $color_line
   color: $color_text
+  border-radius: 14px
+  transition: background-color 0.16s ease
+  &:hover
+    background: rgba($color_primary, 0.06)
   & a
     width: 100%
     display: flex
     align-items: center
+    &::after
+      content: ""
+      width: 7px
+      height: 7px
+      margin-left: 12px
+      border-top: 1.5px solid #c5cdc8
+      border-right: 1.5px solid #c5cdc8
+      transform: rotate(45deg)
+      flex-shrink: 0
   &__icon
-    width: 40px
-    height: 40px
+    width: 44px
+    height: 44px
     border-radius: 50%
     overflow: hidden
-    margin-right: 20px
+    margin-right: 14px
+    flex-shrink: 0
+    background: #f3f6f4
     img
       width: 100%
       height: 100%
       object-fit: cover
+  &__title
+    flex: 1
+    h3
+      font-size: 1rem
+      font-weight: $font_weight_semibold
+      color: $color_ink
+
+@media screen and (min-width: $layout_desktop)
+  .list-item
+    padding: 14px 16px
+    border: 1px solid transparent
+    border-bottom: 1px solid transparent
+    background: #f7faf8
+    &:hover
+      background: #fff
+      border-color: rgba($color_primary, 0.28)
+      box-shadow: 0 8px 22px rgba(28, 48, 38, 0.06)
 </style>

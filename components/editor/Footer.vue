@@ -126,8 +126,8 @@ onUnmounted(() => {
   bottom: 0
   display: flex
   gap: 16px
-  padding: 16px 16px
-  border-top: 2px solid #D5D5D5
+  padding: 14px 20px
+  border-top: 1px solid $color_line
   z-index: 999
   background-color: #fff
   >*
@@ -140,21 +140,22 @@ onUnmounted(() => {
     display: flex
     align-items: center
     gap: 8px
-    color: rgba($color-primary, 0.7)
-    font-size: 12px
+    color: $color_primary
+    font-size: 0.8rem
+    font-weight: $font_weight_medium
     .icon
-      +block_size(20px)
+      +block_size(18px)
     img
       +block_size(100%)
       object-fit: cover
     input
-      font-size: 12px
+      font-size: 0.8rem
       outline: none
-      border: 1px solid white
-      color: #929292
+      border: none
+      color: $color_ink
       padding-left: 0px
       &:focus
-        border: 1px solid $color-primary
+        box-shadow: none
   
   .group
     input
@@ -162,15 +163,15 @@ onUnmounted(() => {
   
   .tags
     input
-      color: $color-primary
+      color: $color_primary
     .tag
       display: flex
       align-items: center
-      margin-right: 10px
+      margin-right: 8px
       label
-        color: rgba($color-primary, 0.7)
-        font-weight: $font-weight-bold
-        font-size: 12px
+        color: $color_primary
+        font-weight: $font_weight_semibold
+        font-size: 0.8rem
       input
         padding-right: 0
         height: 20px
@@ -179,7 +180,6 @@ onUnmounted(() => {
         +block_size(8px)
         font-size: 0px
         cursor: pointer
-        // left: -3px
         img
           +block_size(100%)
           object-fit: cover
@@ -193,44 +193,42 @@ onUnmounted(() => {
 
   .tags, .group
     &.inactive
-      opacity: 0.3
+      opacity: 0.4
   .group
     span
-      color: $color-primary
+      color: $color_primary
     span.no_exist
-      color: rgba(#929292, 1)
-    input
-      &:focus
-        border: 1px solid rgba(#929292, 0.3)
+      color: $color_muted
   .group.inactive
-    color: rgba(#929292, 1)
+    color: $color_muted
 
 .recommend-groups
   position: absolute
-  left: 15px
-  bottom: calc(100% + 10px)
+  left: 16px
+  bottom: calc(100% + 8px)
   display: block
-  border: 1px solid rgba(#929292, 0.3)
-  border-radius: 5px
+  border: 1px solid $color_line
+  border-radius: 12px
   background: white
-  box-shadow: 0px 0px 5px rgba(#929292, 0.3)
+  box-shadow: $shadow_float
+  overflow: hidden
   .recommend-item
     cursor: pointer
     display: flex
     align-items: center
-    padding: 6px 12px
-    padding-right: 80px
+    padding: 8px 14px
+    padding-right: 28px
     gap: 8px
-    border-bottom: 1px solid rgba(#929292, 0.3)
-    color: #5E5E5E
+    color: $color_ink
+    &:hover
+      background: rgba($color_primary, 0.06)
   img
     +block_size(100%)
     object-fit: cover
   .avatar
     border-radius: 50%
     overflow: hidden
-    +block_size(20px)
-    border: 1px solid #000
+    +block_size(22px)
 
 
 </style>

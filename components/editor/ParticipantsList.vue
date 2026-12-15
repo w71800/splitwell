@@ -65,73 +65,80 @@ const toggleRecommendList = () => {
     align-items: center
     display: flex
     gap: 10px
-    padding: 10px 16px
-    border-top: 2px solid rgba(#929292, 0.3)
-    border-bottom: 2px solid rgba(#929292, 0.3)
+    padding: 12px 20px
+    border-bottom: 1px solid $color_line
   .label
-    color: #D5D5D5
-    font-weight: $font-weight-bold
+    color: $color_muted
+    font-weight: $font_weight_medium
     height: 34px
     align-content: center
+    flex-shrink: 0
   .participants-items
     display: flex
     align-items: center
     flex-wrap: wrap
-    gap: 12px 10px
+    gap: 8px
   .participants-item
     align-items: center
     display: flex
     justify-content: space-between
     gap: 8px
-    border: 1px solid #929292
-    border-radius: 24px
-    padding: 6px 10px 6px 8px
+    border: 1px solid $color_line
+    background: #f7faf8
+    border-radius: 999px
+    padding: 4px 10px 4px 4px
     flex-shrink: 0
     .avatar
-      +block_size(20px)
-      border: 1px solid #000
+      +block_size(24px)
+      border: none
     .name
-      color: #929292
-      font-size: .9rem
-      margin-right: 5px
+      color: $color_ink
+      font-size: .88rem
+      font-weight: $font_weight_medium
     .remove
       +block_size(10px)
       cursor: pointer
-      opacity: 0.3
+      opacity: 0.45
       font-size: 0
       img
         width: 100%
         height: 100%
         object-fit: cover
   
-  // todo: 加上展開時的過渡效果，可能改用 grid 來實作？
   .recommend-participants
     max-height: 0
     opacity: 0
     position: absolute
-    left: 0
-    right: 0
+    left: 16px
+    right: 16px
     bottom: 0
     transform: translateY(100%)
     overflow: hidden
-    transition: max-height .3s ease, opacity .3s ease
+    transition: max-height .2s ease, opacity .2s ease
     background-color: #fff
     z-index: 20
+    border: 1px solid transparent
+    border-radius: 12px
     .recommend-item
       display: flex
       align-items: center
       gap: 10px
-      border-bottom: 1px solid #D5D5D5
-      padding: 10px 16px
-      
+      padding: 10px 14px
+      cursor: pointer
+      &:hover
+        background: rgba($color_primary, 0.06)
     .avatar
-      border: 1px solid #929292
+      border: none
     span
-      color: #929292
+      color: $color_ink
+      font-size: 0.92rem
 
 .recommend-participants
   &.active
-    max-height: 999vh
+    max-height: 280px
     opacity: 1
+    overflow: auto
+    border-color: $color_line
+    box-shadow: $shadow_float
 
 </style>

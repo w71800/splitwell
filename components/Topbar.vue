@@ -140,21 +140,30 @@ const methodsMapper = {
 
 <style lang="sass" scoped>
 .topbar
-  // +debug
   position: sticky
   top: 0
-  background-color: #fff
+  background-color: rgba(#fff, 0.96)
   display: flex
   justify-content: space-between
   align-items: center
-  padding: 0 10px
+  min-height: 44px
+  padding: 0 12px
   &__left, &__right
-    +block_size(20px)
+    min-width: 32px
+    height: 32px
+    flex-shrink: 0
+    display: flex
+    align-items: center
     cursor: pointer
+  &__left
+    justify-content: flex-start
+  &__right
+    justify-content: flex-end
   &__title
-    padding: 5px 0px
-    font-size: 1.3rem
-    font-weight: $font_weight_regular
-    color: $color_primary
+    padding: 6px 0px
+    font-size: 1.05rem
+    font-weight: $font_weight_semibold
+    letter-spacing: 0.02em
+    color: $color_ink
       
 </style>

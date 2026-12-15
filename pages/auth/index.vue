@@ -14,9 +14,9 @@
   height: 100vh
   left: 0
   top: 0
-  backdrop-filter: blur(15px)
   z-index: 1000
   display: flex
   justify-content: center
   align-items: center
+  background: linear-gradient(165deg, rgba(53, 183, 141, 0.16) 0%, rgba(255, 255, 255, 0.92) 42%, #f6f3ee 100%)
 </style>

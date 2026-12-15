@@ -49,11 +49,11 @@ onUnmounted(() => {
 <style scoped lang="sass">
 .editor
   position: fixed
-  // position: absolute
   left: 0
   right: 0
   top: 0
   background-color: #fff
+  pointer-events: none
 .scroll-container
   height: 100%
 .scroll-contents
@@ -63,13 +63,38 @@ onUnmounted(() => {
 
 
 .editor
-  transition: transform 0.3s ease-in-out
+  transition: transform 0.3s ease-in-out, background-color 0.3s ease
   transform: translateY(100%)
   &.showing
     transform: translateY(0)
+    pointer-events: auto
 .scroll-contents
   transition: left 0.3s ease-in-out
   left: 0%
   &.scrolled
     left: -100%
+
+:deep(.topbar)
+  border-bottom: 1px solid $color_line
+  background: #fff
+
+@media screen and (min-width: $layout_desktop)
+  .editor
+    display: flex
+    align-items: center
+    justify-content: center
+    background-color: transparent
+    &.showing
+      background-color: rgba(18, 28, 24, 0.48)
+      backdrop-filter: blur(8px)
+      -webkit-backdrop-filter: blur(8px)
+  .scroll-container
+    width: #{"min(680px, calc(100vw - 80px))"}
+    height: #{"min(860px, calc(100vh - 72px))"}
+    border-radius: 22px
+    overflow: hidden
+    background: #fff
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.28)
+  .scroll-contents
+    background: #fff
 </style>

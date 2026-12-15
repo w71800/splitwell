@@ -19,20 +19,18 @@ defineProps<{
 <style scoped lang="sass">
 .navigation-button
   font-size: 0
+  display: flex
+  align-items: center
+  justify-content: center
+  .icon
+    +block_size(22px)
+    display: flex
   img
-    +block-size(100%)
+    +block_size(100%)
     object-fit: contain
   .text
     white-space: nowrap
     font-size: 1rem
+    font-weight: $font_weight_semibold
     color: $color_primary
-
-.left
-  .text
-    position: absolute
-    left: 0
-.right
-  .text
-    position: absolute
-    right: 0
 </style>

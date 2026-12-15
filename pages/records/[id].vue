@@ -98,58 +98,87 @@ const handleDeleteRecord = async () => {
 
 <style scoped lang="sass">
 .icon
-  +block_size(18px)
-  margin-right: 8px
+  +block_size(16px)
+  margin-right: 6px
   img
     +block_size(100%)
     object-fit: contain
 .bottom
-  padding: 10px 0
+  padding: 2px 0 0
   display: flex
   align-items: center
   justify-content: space-between
-  // +debug()
+  gap: 12px
 .left
   display: flex
   align-items: center
+  flex-wrap: wrap
+  gap: 8px
 
 
 .page
+  padding: 12px 4px 96px
+  color: $color_ink
   &__header
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1)
+    padding-bottom: 18px
   &__body
-    padding: 20px 0px
-    padding-bottom: 0
-          
+    padding: 0
+
+.body__content
+  padding: 6px 16px
+  background: #f7faf8
+  border: 1px solid $color_line
+  border-radius: 16px
 
 .header
   &__title
-    font-size: 1.3rem
-    font-weight: $font_weight_regular
+    font-size: 1.45rem
+    font-weight: $font_weight_semibold
+    color: $color_ink
+    letter-spacing: 0.01em
   &__value
-    font-size: 2rem
-    margin-bottom: 10px
+    font-size: 2.1rem
+    margin: 6px 0 8px
     font-weight: $font_weight_bold
+    letter-spacing: -0.03em
+    font-variant-numeric: tabular-nums
+    color: $color_ink
   &__date
-    color: #cbcbcb
+    color: $color_muted
     font-size: .9rem
     font-weight: $font_weight_regular
-    margin-bottom: 2rem
+    margin-bottom: 16px
   &__group, &__tags
     display: inline-flex
     align-items: center
-    font-size: .7rem
+    font-size: .78rem
+    font-weight: $font_weight_semibold
     color: $color_primary
-    opacity: 0.8
   &__group
-    margin-right: 20px
+    padding: 5px 10px 5px 8px
+    border-radius: 999px
+    background: rgba($color_primary, 0.1)
   &__tags
-    span
-      color: $color_primary
-      margin-right: .5rem
+    gap: 6px
+    .tag
+      padding: 5px 10px
+      border-radius: 999px
+      background: rgba($color_primary, 0.1)
   &__trashcan
+    +block_size(36px)
+    display: flex
+    align-items: center
+    justify-content: center
+    border-radius: 10px
     cursor: pointer
+    transition: background-color 0.16s ease
+    &:hover
+      background: rgba($color_secondary, 0.08)
     .icon
-      +block_size(22px)
+      +block_size(20px)
       margin: 0
+
+@media screen and (min-width: $layout_desktop)
+  .page
+    padding-bottom: 28px
 </style>

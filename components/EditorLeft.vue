@@ -33,13 +33,13 @@ const { isEditorShowing, isEditorScrolled } = storeToRefs(useEditorStore())
 const topbarConfig = {
   left: {
     type: 'icon',
-    icon: '/icons/close.png',
+    icon: '/icons/close.svg',
     method: 'close'
   },
   middle: '新增',
   right: {
     type: 'icon',
-    icon: '/icons/submit.png',
+    icon: '/icons/check.svg',
     method: 'submit'
   }
 }
@@ -63,8 +63,7 @@ const topbarConfig = {
 //     object-fit: cover
   
 .editor__body
-  padding: 0px 16px 
-  width: 80%
-  margin: 0 auto
+  width: 100%
+  padding: 4px 20px 96px
 
 </style>

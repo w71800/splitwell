@@ -53,16 +53,16 @@ const config = computed(() => {
     transform: translateY(20px)
 
 .side-notification
-  position: absolute
-  top: 54px
-  right: 0px
+  position: fixed
+  top: 20px
+  right: 20px
   background-color: #fff
-  border: 2px solid #D5D5D5
-  border-radius: 6px
+  border: 1px solid $color_line
+  border-radius: 14px
   overflow: hidden
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1)
+  box-shadow: 0 12px 32px rgba(28, 48, 38, 0.12)
   opacity: 0
-  transform: translateY(20px)
+  transform: translateY(12px)
   z-index: 999
 
 .content
