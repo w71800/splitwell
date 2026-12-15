@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import type { User } from '@/types/types'
+import type { Group, User } from '@/types/types'
 import { fakeUser } from '@/data'
 import { fetchUserData } from '@/utils/api'
 
@@ -19,6 +19,10 @@ export const useUserDataStore = defineStore('userData', {
     },
     clearUserData() {
       this.$reset()
+    },
+    addGroup(group: Group) {
+      if (!this.groups) this.groups = []
+      this.groups.unshift(group)
     }
   }
 })

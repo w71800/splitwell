@@ -1,4 +1,4 @@
-import type { Record, User } from '@/types/types'
+import type { Group, Record, User } from '@/types/types'
 import useAuth from '@/composables/auth'
 
 interface LoginData {
@@ -76,6 +76,13 @@ const fetchRecords = async () => {
 
 const fetchUserData = () => request<User>('/api/me')
 
+const postGroup = (input: { name: string, memberIds: string[] }) => {
+  return request<Group>('/api/groups', {
+    method: 'POST',
+    body: JSON.stringify(input)
+  })
+}
+
 const postRecord = async (record: Omit<Record, 'id'>): Promise<string> => {
   const response = await request<{ id: string }>('/api/records', {
     method: 'POST',
@@ -123,6 +130,7 @@ const signup = (data: SignupData) => {
 export {
   fetchRecords,
   fetchUserData,
+  postGroup,
   postRecord,
   deleteRecord,
   updateRecord,
