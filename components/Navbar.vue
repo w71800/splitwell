@@ -14,10 +14,16 @@ nav.navbar
   .navbar__add-button(@click="handleAddNewRecord")
     span.plus +
     span.label 新增帳目
-  .container
+  .container(ref="navListRef")
+    .navbar__indicator(
+      aria-hidden="true"
+      :class="{ 'is-shown': indicatorShown, 'is-animated': indicatorAnimated }"
+      :style="indicatorStyle"
+    )
     .navbar__item(
       v-for="item in navItems" 
-      :key="item.path" 
+      :key="item.path || 'spacer'"
+      :ref="(el) => setItemRef(item.path, el)"
       :class=`{ 
         'active': isActive(item.path),
         'navbar__item--spacer': item.spacer, 
@@ -53,6 +59,11 @@ nav.navbar
         NuxtLink(:to="item.path")
 </template>
 
+<script lang="ts">
+// 換 layout 時 Navbar 會重掛，保留上次分頁當滑動起點
+let sharedFromPath: string | null = null
+</script>
+
 <script setup lang="ts">
 import { inject } from 'vue'
 import { useEditorStore } from '@/store/editor';
@@ -70,7 +81,7 @@ console.log(avatar);
 
 
 
-const navItems = [
+const navItems = computed(() => [
   { 
     name: '朋友', 
     path: '/friends', 
@@ -87,22 +98,154 @@ const navItems = [
       inactive: '/icons/group_inactive.png'
     }
   },
-  { spacer: true },
+  { spacer: true, path: '' },
   { 
     name: '帳目總表', 
     path: '/records',
   },
   { 
     name: '帳戶', 
-    path: `/account`, 
+    path: '/account', 
     icon: {
       active: avatar.value ?? '/avatars/default.png',
       inactive: avatar.value ?? '/avatars/default.png'
     }
   },
-]
+])
 
-const isActive = (pathString: string) => route.path.includes(pathString)
+const isActive = (pathString?: string) => !!pathString && route.path.includes(pathString)
+
+const navListRef = ref<HTMLElement | null>(null)
+const itemElements = new Map<string, HTMLElement>()
+const indicatorShown = ref(false)
+const indicatorAnimated = ref(false)
+const indicatorBox = ref({ x: 0, y: 0, w: 0, h: 0 })
+const indicatorStyle = computed(() => ({
+  '--x': `${indicatorBox.value.x}px`,
+  '--y': `${indicatorBox.value.y}px`,
+  '--w': `${indicatorBox.value.w}px`,
+  '--h': `${indicatorBox.value.h}px`,
+}))
+
+const activePath = computed(() => navItems.value.find(item => isActive(item.path))?.path ?? null)
+
+let pendingFrom: string | null = null
+let resizeObserver: ResizeObserver | null = null
+let resizeTimer = 0
+
+function setItemRef(path: string | undefined, el: unknown) {
+  if (!path) return
+  if (el instanceof HTMLElement) itemElements.set(path, el)
+  else itemElements.delete(path)
+}
+
+function measure(path: string) {
+  const container = navListRef.value
+  const el = itemElements.get(path)
+  if (!container || !el) return null
+  const containerRect = container.getBoundingClientRect()
+  const rect = el.getBoundingClientRect()
+  return {
+    x: rect.left - containerRect.left,
+    y: rect.top - containerRect.top,
+    w: rect.width,
+    h: rect.height,
+  }
+}
+
+function place(path: string) {
+  const box = measure(path)
+  if (box) indicatorBox.value = box
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+async function playIntro(from: string | null, to: string) {
+  const canSlide = !!from && from !== to && itemElements.has(from) && !prefersReducedMotion()
+  indicatorAnimated.value = false
+  place(canSlide ? from : to)
+  indicatorShown.value = true
+  await nextTick()
+  if (!canSlide || activePath.value !== to) {
+    indicatorAnimated.value = !prefersReducedMotion()
+    return
+  }
+  navListRef.value?.getBoundingClientRect()
+  await new Promise(requestAnimationFrame)
+  if (activePath.value !== to) return
+  indicatorAnimated.value = true
+  await new Promise(requestAnimationFrame)
+  if (activePath.value !== to) return
+  place(to)
+}
+
+function bindResize() {
+  if (!navListRef.value || resizeObserver) return
+  resizeObserver = new ResizeObserver(() => {
+    const path = activePath.value
+    if (!path) return
+    const next = measure(path)
+    if (!next) return
+    const prev = indicatorBox.value
+    const same = Math.abs(next.x - prev.x) < 0.5
+      && Math.abs(next.y - prev.y) < 0.5
+      && Math.abs(next.w - prev.w) < 0.5
+      && Math.abs(next.h - prev.h) < 0.5
+    if (same) return
+    indicatorAnimated.value = false
+    indicatorBox.value = next
+    window.clearTimeout(resizeTimer)
+    resizeTimer = window.setTimeout(() => {
+      indicatorAnimated.value = !prefersReducedMotion()
+    }, 120)
+  })
+  resizeObserver.observe(navListRef.value)
+}
+
+watch(activePath, (next, prev) => {
+  pendingFrom = prev ?? null
+  queueMicrotask(() => {
+    pendingFrom = null
+  })
+  nextTick(() => {
+    if (!navListRef.value) return
+    if (!next) {
+      indicatorShown.value = false
+      return
+    }
+    if (!itemElements.has(next)) return
+    if (!prev || !indicatorShown.value) {
+      indicatorAnimated.value = false
+      place(next)
+      indicatorShown.value = true
+      nextTick(() => {
+        indicatorAnimated.value = !prefersReducedMotion()
+      })
+      return
+    }
+    indicatorAnimated.value = !prefersReducedMotion()
+    place(next)
+  })
+})
+
+onMounted(async () => {
+  await nextTick()
+  const to = activePath.value
+  if (!to) {
+    bindResize()
+    return
+  }
+  await playIntro(sharedFromPath, to)
+  bindResize()
+})
+
+onBeforeUnmount(() => {
+  sharedFromPath = pendingFrom ?? activePath.value
+  resizeObserver?.disconnect()
+  window.clearTimeout(resizeTimer)
+})
 
 const handleAdd = () => {
   editorStore.openEditor()
@@ -125,6 +268,7 @@ const handleAdd = () => {
     display: none
 
   &__item
+    z-index: 1
     text-align: center
     flex: 1
     padding-top: 10px
@@ -140,6 +284,7 @@ const handleAdd = () => {
       color: $color_text
       white-space: nowrap
       font-size: 0.75rem
+      transition: color 0.35s ease
 
     a 
       display: block
@@ -152,10 +297,33 @@ const handleAdd = () => {
     border-radius: 50%
     overflow: hidden
     border: 2px solid rgba(#999, 0.5)
+    transition: border-color 0.35s ease
 
 .container
+  position: relative
   display: flex
   align-items: flex-end
+
+$nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
+
+.navbar__indicator
+  position: absolute
+  top: -1px
+  left: 0
+  z-index: 0
+  width: var(--w)
+  height: 3px
+  pointer-events: none
+  background: $color_primary
+  border-radius: 0 0 2px 2px
+  transform: translate3d(var(--x), var(--y), 0)
+  opacity: 0
+
+  &.is-shown
+    opacity: 1
+
+  &.is-animated
+    transition: transform $nav-shift, width $nav-shift
 
 .navbar__add-button
   border-radius: 50%
@@ -200,6 +368,7 @@ const handleAdd = () => {
   .nav-icon
     display: block
     color: #9aa39e
+    transition: color 0.35s ease
 
 .navbar__item.active
   .text
@@ -207,19 +376,9 @@ const handleAdd = () => {
     font-weight: $font_weight_bold
   .nav-icon
     color: $color_primary
-  &::before
-    content: ''
-    display: block
-    width: 100%
-    height: 3px
-    background-color: $color_primary
-    position: absolute
-    top: -1px
-    left: 0
-    border-radius: 0 0 2px 2px
   &.profile
     .img_wrapper
-      border: 2px solid $color_primary
+      border-color: $color_primary
 
 @media screen and (min-width: $layout_desktop)
   .navbar
@@ -303,17 +462,36 @@ const handleAdd = () => {
       .img_wrapper
         +block_size(28px)
 
-    &:hover
+    &:hover:not(.active)
       background: rgba($color_primary, 0.06)
 
-    &.active
-      background: rgba($color_primary, 0.1)
-      &::before
-        width: 3px
-        height: 18px
-        top: 50%
-        left: 0
-        transform: translateY(-50%)
-        border-radius: 2px
+@media screen and (min-width: $layout_desktop)
+  .navbar__indicator
+    top: 0
+    height: var(--h)
+    background: rgba($color_primary, 0.1)
+    border-radius: 12px
+
+    &.is-animated
+      transition: transform $nav-shift, width $nav-shift, height $nav-shift
+
+    &::after
+      content: ''
+      position: absolute
+      left: 0
+      top: 50%
+      width: 3px
+      height: 18px
+      border-radius: 2px
+      background: $color_primary
+      transform: translateY(-50%)
+
+@media (prefers-reduced-motion: reduce)
+  .navbar__indicator
+    transition: none !important
+  .nav-icon,
+  .navbar__item .text,
+  .navbar__item.profile .img_wrapper
+    transition: none !important
 </style>
 
