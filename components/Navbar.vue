@@ -26,7 +26,10 @@ nav.navbar
     )
       template(v-if="!item.spacer")
         .img_wrapper
-          svg.group-icon(v-if="item.path === '/groups'" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true")
+          svg.nav-icon(v-if="item.path === '/friends'" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true")
+            circle(cx="32" cy="20" r="12")
+            path(d="M8 56c3.2-15 11.2-22 24-22s20.8 7 24 22")
+          svg.nav-icon(v-else-if="item.path === '/groups'" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true")
             g(opacity="0.45")
               circle(cx="16" cy="22" r="7")
               path(d="M4 46.5c1.2-8.2 5.6-12.5 12-12.5s10.8 4.3 12 12.5")
@@ -186,10 +189,10 @@ const handleAdd = () => {
   align-content: center
   margin-bottom: 5px
 
-  img, .group-icon
+  img, .nav-icon
     +block_size(100%)
     object-fit: cover
-  .group-icon
+  .nav-icon
     display: block
     color: #9aa39e
 
@@ -197,7 +200,7 @@ const handleAdd = () => {
   .text
     color: $color_primary
     font-weight: $font_weight_bold
-  .group-icon
+  .nav-icon
     color: $color_primary
   &::before
     content: ''
