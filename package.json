@@ -12,11 +12,13 @@
     "todos": "node extract_todos.js"
   },
   "dependencies": {
+    "@libsql/client": "^0.5.6",
     "@pinia/nuxt": "^0.5.4",
     "@vitejs/plugin-vue": "^5.1.4",
     "@vuelidate/core": "^2.0.3",
     "@vuelidate/validators": "^2.0.4",
     "@vuepic/vue-datepicker": "^9.0.3",
+    "drizzle-orm": "^0.29.5",
     "nuxt": "^3.13.0",
     "pinia": "^2.2.2",
     "uuid": "^10.0.0",

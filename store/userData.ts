@@ -11,34 +11,10 @@ export const useUserDataStore = defineStore('userData', {
   },
   actions: {
     async loadUserData() {
-      console.log('loadUserData')
       try {
-        this.$state = this.dataFormatter(await fetchUserData())
+        this.$state = await fetchUserData()
       } catch (error) {
         throw error
-      }
-    },
-    dataFormatter(data: any): User {
-      const runtimeConfig = useRuntimeConfig()
-      const avatarUrl = data.avatar && new URL(data.avatar.url, runtimeConfig.public.strapiHost).toString()
-      return {
-        id: data.documentId,
-        strapiId: data.id,
-        displayName: data.displayName,
-        email: data.email,
-        avatar: avatarUrl,
-        groups: data.groups.map((group: any) => ({
-          id: group.documentId,
-          strapiId: group.id,
-          name: group.name,
-          avatar: group.avatar && new URL(group.avatar.url, runtimeConfig.public.strapiHost).toString()
-        })),
-        friends: data.friends.map((friend: any) => ({
-          id: friend.documentId,
-          strapiId: friend.id,
-          displayName: friend.username,
-          avatar: friend.avatar && new URL(friend.avatar.url, runtimeConfig.public.strapiHost).toString()
-        }))
       }
     },
     clearUserData() {

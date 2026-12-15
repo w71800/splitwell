@@ -21,7 +21,7 @@ import configMapper, { type Config } from '@/utils/topbarConfig'
 import type { Record } from '@/types/types'
 import { useRecordsStore } from '@/store/records'
 import { useEditorStore } from '@/store/editor'
-import * as strapiApi from '@/utils/api'
+import * as api from '@/utils/api'
 import { useSideNotification } from '@/utils/composable'
 
 const route = useRoute()
@@ -104,7 +104,7 @@ const methodsMapper = {
     const mode = editorMode.value
     if (mode === 'add') {
       try {
-        const documentId = await strapiApi.postRecord(currentRecord.value)
+        const documentId = await api.postRecord(currentRecord.value)
         await addRecord({...currentRecord.value, id: documentId})
         
         setTimeout(() => {
@@ -117,8 +117,8 @@ const methodsMapper = {
       }
     } else {
       try {
-        let documentId = await updateRecord(currentRecord.value)
-        await strapiApi.updateRecord(documentId)
+        await updateRecord(currentRecord.value)
+        await api.updateRecord(currentRecord.value)
         showNotification('success')
       } catch (error) {
         showNotification('error')

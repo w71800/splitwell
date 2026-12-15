@@ -32,8 +32,7 @@ export const useRecordsStore = defineStore('records', {
     async loadRecords() {
       try {
         const recordDatas = await api.fetchRecords()
-        const formattedRecords = recordDatas.map(formatApiRecord)
-        this.setRecords(formattedRecords)
+        this.setRecords(recordDatas)
       } catch (error) {
         throw error
       }

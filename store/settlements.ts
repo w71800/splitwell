@@ -26,21 +26,18 @@ const fakeSettlements = [
 
 export const createSettlement = (debtorId: string, creditorId: string, value: number = 0): Settlement => {
   const { getFriendById } = useUserDataStore()
-  const { id: userId, displayName: userDisplayName, strapiId: userStrapiId } = storeToRefs(useUserDataStore())
+  const { id: userId, displayName: userDisplayName } = storeToRefs(useUserDataStore())
   return {
     creator: {
       id: userId.value,
-      strapiId: userStrapiId.value,
       displayName: userDisplayName.value
     },
     debtor: {
       id: debtorId,
-      strapiId: getFriendById(debtorId)?.strapiId || userStrapiId.value,
       displayName: getFriendById(debtorId)?.displayName || userDisplayName.value
     },
     creditor: {
       id: creditorId,
-      strapiId: getFriendById(creditorId)?.strapiId || userStrapiId.value,
       displayName: getFriendById(creditorId)?.displayName || userDisplayName.value
     },
     value,

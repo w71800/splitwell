@@ -1,23 +1,23 @@
-import { useStorage } from '@vueuse/core'
-
-
 export default function useAuth() {
-  const TOKEN_KEY = 'strapi_token'
-  const tokenRef = useStorage(TOKEN_KEY, "")
+  const authCookie = useCookie<string | null>('auth', {
+    encode: value => value ?? '',
+    decode: value => value
+  })
 
-  const getToken = () => tokenRef.value
+  if (import.meta.client) localStorage.removeItem('strapi_token')
 
-  const setToken = (token: string) => tokenRef.value = token
-  
-  const clearToken = () => tokenRef.value = ""
+  const clearToken = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' })
+    } finally {
+      authCookie.value = null
+    }
+  }
 
-  const isAuthenticated = computed(() => getToken() !== "")
+  const isAuthenticated = computed(() => authCookie.value === '1')
 
   return {
-    getToken,
-    setToken,
     clearToken,
     isAuthenticated
   }
 }
-

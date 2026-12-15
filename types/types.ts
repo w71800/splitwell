@@ -5,15 +5,13 @@
 
 export interface Group {
   id: string;
-  strapiId: number;
   name: string;
   avatar?: string;
   members: User[];
 }
 
 export interface User {
-  id: string; // strapi 的對外 documentId，例如 asdzxcasd2
-  strapiId: number; // strapi 的對內存取 id，例如 3
+  id: string;
   displayName: string;
   email?: string;
   avatar: string | null;
@@ -25,7 +23,7 @@ export interface Participant extends User {
   tags?: string[];
 }
 
-export interface Division extends Pick<User, 'id' | 'strapiId' | 'displayName' | 'avatar'> {
+export interface Division extends Pick<User, 'id' | 'displayName' | 'avatar'> {
   value: number;
 }
 
@@ -41,7 +39,7 @@ export interface Record {
   fullDate: Date;
   participants: Participant[];
   divisions: Division[];
-  payers: Payer; // NOTE: 從 strapi 會拿到一個 payers list，但目前只會有一個 payer。
+  payers: Payer; // NOTE: 資料庫可存多位付款人，畫面目前只用第一位。
   splitor: 'equal' | 'fixed' | 'percentage' | 'ratio';
   group: Group | null;
   isSettlement?: boolean;
@@ -76,9 +74,9 @@ export interface Summary {
 }
 
 export interface Settlement {
-  creator: Pick<User, 'id' | 'strapiId' | 'displayName'>
-  debtor: Pick<User, 'id' | 'strapiId' | 'displayName'>
-  creditor: Pick<User, 'id' | 'strapiId' | 'displayName'>
+  creator: Pick<User, 'id' | 'displayName'>
+  debtor: Pick<User, 'id' | 'displayName'>
+  creditor: Pick<User, 'id' | 'displayName'>
   value: number
   currency: 'TWD' | 'JPY' | 'USD'
 }
