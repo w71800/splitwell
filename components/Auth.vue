@@ -64,7 +64,7 @@ enum Status {
 const isSignup = ref(false)
 const formData = reactive({
   email: 'tester@tester.com',
-  password: '000000',
+  password: '0000',
   username: '',
   displayName: '',
 })

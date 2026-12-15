@@ -105,22 +105,15 @@ async function migrate() {
 }
 
 async function seedDevUsers() {
-  const testerId = await ensureUser({
+  const existing = await db.select({ id: schema.users.id }).from(schema.users).limit(1)
+  if (existing.length > 0) return
+
+  await ensureUser({
     email: 'tester@tester.com',
     username: 'tester',
     displayName: '測試帳號',
-    password: '000000'
+    password: '0000'
   })
-  const friendId = await ensureUser({
-    email: 'friend@tester.com',
-    username: 'friend',
-    displayName: '小華',
-    password: '000000'
-  })
-  await db.insert(schema.friendships).values([
-    { userId: testerId, friendId },
-    { userId: friendId, friendId: testerId }
-  ]).onConflictDoNothing()
 }
 
 async function ensureUser(input: { email: string, username: string, displayName: string, password: string }) {
