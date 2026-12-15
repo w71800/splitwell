@@ -22,7 +22,7 @@
         .header__tags(v-if="tags && tags.length > 0")
           .icon
             img(src="/icons/tag_active.png")
-          span.tag(v-for="tag in tags" :key="tag.id" :tag="tag") {{ `#${tag}` }}
+          span.tag(v-for="(tag, index) in tags" :key="`${tag}-${index}`") {{ `#${tag}` }}
       .header__trashcan(@click="handleDeleteRecord")
         .icon
           img(src="/icons/trashcan.png")
@@ -63,7 +63,7 @@ const record = computed(() => getRecordById(recordId))
 const title = computed(() => record.value?.title || '')
 const value = computed(() => record.value?.value || 0)
 const debts = computed(() => record.value ? getDebts(record.value) : [])
-const tags = computed(() => record.value?.participants.find(participant => participant.id === userId.value)?.tags || [])
+const tags = computed(() => (record.value?.participants.find(participant => participant.id === userId.value)?.tags || []).map(tag => tag.trim()).filter(Boolean))
 const group = computed(() => record.value?.group?.name || null)
 const isLoading = inject('isLoading') as Ref<boolean>
 

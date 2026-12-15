@@ -8,22 +8,26 @@
   .input_wrapper.item-name
     input(type="text" v-model="record.title" placeholder="項目名稱")
   .input_wrapper.value
-    .currency-btn(@click="isCurrencyListActive = !isCurrencyListActive")
-      .btn(:active="isCurrencyListActive")
-        img(:src="'/icons/currency.png'")
-      .currency-list(:class="{ 'active': isCurrencyListActive }")
-        .currency-item(
-          v-for="currency in currencyList" 
-          :key="currency" 
-          @click="setCurrency(currency)" 
-          :class="{ 'active': currency === record.currency }"
-        ) {{ currency }}
     input(
       type="text"
       v-model.number="record.value"
       placeholder="金額"
     )
-    span.currency {{ record.currency }}
+    button.currency(
+      type="button"
+      :class="{ active: isCurrencyListActive }"
+      @click="isCurrencyListActive = !isCurrencyListActive"
+    )
+      span {{ record.currency }}
+      svg(viewBox="0 0 24 24" fill="none" aria-hidden="true")
+        path(d="M6 9.5l6 6 6-6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round")
+      .currency-list(:class="{ active: isCurrencyListActive }")
+        .currency-item(
+          v-for="currency in currencyList"
+          :key="currency"
+          @click="setCurrency(currency)"
+          :class="{ active: currency === record.currency }"
+        ) {{ currency }}
   .input_wrapper.date
     .icon 
       img(:src="'/icons/calendar.png'")
@@ -90,24 +94,6 @@ watch(() => record, (newRecord) => {
       img
         +block_size(100%)
         object-fit: contain
-    .currency-btn
-      +block_size(36px)
-      margin-right: 14px
-      top: 0px
-      cursor: pointer
-      flex-shrink: 0
-      -webkit-tap-highlight-color: transparent
-      .btn
-        +block_size(100%)
-        margin: 0
-        padding: 7px
-        border: 1px solid $color_line
-        border-radius: 12px
-        background: #f7faf8
-        transition: background-color 0.16s ease, border-color 0.16s ease
-        img
-          +block_size(100%)
-          object-fit: contain
     input
       font-size: 1.25rem
       font-weight: $font_weight_semibold
@@ -127,12 +113,41 @@ watch(() => record, (newRecord) => {
         text-align: left
     &.value
       input
-        width: 100%
+        flex: 1
+        min-width: 0
+        width: auto
       .currency
-        font-weight: $font_weight_medium
-        color: $color_muted
-        font-size: 0.95rem
+        position: relative
+        display: inline-flex
+        align-items: center
+        gap: 2px
         margin-left: 12px
+        flex-shrink: 0
+        padding: 6px 8px 6px 12px
+        border: 1px solid $color_line
+        border-radius: 999px
+        background: #f7faf8
+        color: $color_ink
+        font-size: 0.95rem
+        font-weight: $font_weight_semibold
+        line-height: 1
+        cursor: pointer
+        transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease
+        svg
+          width: 16px
+          height: 16px
+          color: $color_muted
+          transition: transform 0.16s ease, color 0.16s ease
+        &:hover
+          border-color: rgba($color_primary, 0.45)
+          background: rgba($color_primary, 0.08)
+        &.active
+          border-color: rgba($color_primary, 0.45)
+          background: rgba($color_primary, 0.12)
+          color: $color_primary
+          svg
+            color: $color_primary
+            transform: rotate(180deg)
   
   .currency-list
     height: 0px
@@ -140,8 +155,9 @@ watch(() => record, (newRecord) => {
     position: absolute
     border-radius: 12px
     bottom: 0px
-    left: 50%
-    transform: translateX(-50%) translateY(calc(100% + 8px))
+    right: 0
+    min-width: 100%
+    transform: translateY(calc(100% + 8px))
     font-size: 0.95rem
     flex-direction: column
     background-color: #fff
@@ -155,14 +171,10 @@ watch(() => record, (newRecord) => {
       cursor: pointer
       text-align: left
       color: $color_ink
+      white-space: nowrap
       &:hover
         background: rgba($color_primary, 0.06)
 
-.currency-btn
-  .btn[active="true"]
-    background: rgba($color_primary, 0.12)
-    border-color: rgba($color_primary, 0.45)
-  
 .currency-list
   &.active
     display: flex !important

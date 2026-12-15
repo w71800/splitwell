@@ -124,11 +124,10 @@ export const filterRecords = (records: Record[], conditions: Filter): Record[] =
   }
 
   if(tags && tags.length > 0) {
+    const wanted = tags.map(tag => tag.trim().toLowerCase()).filter(Boolean)
     filteredRecords = filteredRecords.filter(record => {
-      const { participants } = record
-      return participants.some(p => 
-        p.tags && p.tags.some(tag => tags.includes(tag))
-      )
+      const recordTags = record.participants.flatMap(participant => participant.tags ?? [])
+      return wanted.every(tag => recordTags.some(recordTag => recordTag.trim().toLowerCase() === tag))
     })
   }
 
@@ -191,24 +190,24 @@ export const getDebts = (record: Record, userId?: string): Debt[] => {
   return debts
 }
 
-// 從現有的 records 中選出 5 個
-export const getTags = (records: Record[], userId: string): string[] => {
-  let resultTags: string[] = []
-  outerLoop: for(let record of records) {
-    const user = record.participants.filter(p => p.id === userId)[0]
-    const { tags: recordTags } = user
-    
-    if(!recordTags) continue
-    for(let tag of recordTags) {
-      if(resultTags.length >= 6) break outerLoop;
-      
-      if(!resultTags.includes(tag)) {
-        resultTags.push(tag)
-      }
-    }
+export const normalizeTags = (tags: string[] | undefined): string[] => {
+  const seen = new Set<string>()
+  const result: string[] = []
+  for (const tag of tags ?? []) {
+    const trimmed = tag.trim()
+    if (!trimmed) continue
+    const key = trimmed.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    result.push(trimmed)
   }
+  return result
+}
 
-  return resultTags
+export const getTags = (records: Record[], userId: string): string[] => {
+  return normalizeTags(
+    records.flatMap(record => record.participants.find(participant => participant.id === userId)?.tags ?? [])
+  )
 }
 
 

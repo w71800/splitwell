@@ -34,14 +34,30 @@ interface Tag {
 const searchTextModel = defineModel<string>('searchText')
 const activeTagsModel = defineModel<string[]>('activeTags')
 
-const { records } = useRecordsStore()
-const { id: userId } = useUserDataStore()
+const { records } = storeToRefs(useRecordsStore())
+const { id: userId } = storeToRefs(useUserDataStore())
+const activeNames = ref<string[]>([])
 
-const tags = ref<Tag[]>(getTags(records, userId).map( tag => ({ name: tag, isActive: false })))
+const sameTag = (left: string, right: string) => left.trim().toLowerCase() === right.trim().toLowerCase()
+
+const availableTags = computed(() => getTags(records.value, userId.value))
+const tags = computed<Tag[]>(() => availableTags.value.map(name => ({
+  name,
+  isActive: activeNames.value.some(active => sameTag(active, name))
+})))
+
+watch(availableTags, (available) => {
+  const next = activeNames.value.filter(name => available.some(tag => sameTag(tag, name)))
+  if (next.length === activeNames.value.length) return
+  activeNames.value = next
+  activeTagsModel.value = [ ...next ]
+})
 
 const toggleTag = (tag: Tag) => {
-  tag.isActive = !tag.isActive
-  activeTagsModel.value = tags.value.filter(tag => tag.isActive).map(tag => tag.name)
+  activeNames.value = tag.isActive
+    ? activeNames.value.filter(name => !sameTag(name, tag.name))
+    : [ ...activeNames.value, tag.name ]
+  activeTagsModel.value = [ ...activeNames.value ]
 }
 </script>
 

@@ -23,6 +23,7 @@ import { useRecordsStore } from '@/store/records'
 import { useEditorStore } from '@/store/editor'
 import * as api from '@/utils/api'
 import { useSideNotification } from '@/utils/composable'
+import { normalizeTags } from '@/utils/utils'
 
 const route = useRoute()
 const router = useRouter()
@@ -101,6 +102,9 @@ const methodsMapper = {
     loadDivisionsMapper()
   },
   'submit': async () => {
+    currentRecord.value.participants.forEach(participant => {
+      participant.tags = normalizeTags(participant.tags)
+    })
     const mode = editorMode.value
     if (mode === 'add') {
       try {

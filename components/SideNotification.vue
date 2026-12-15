@@ -64,6 +64,7 @@ const config = computed(() => {
   opacity: 0
   transform: translateY(12px)
   z-index: 999
+  pointer-events: none
 
 .content
   display: flex

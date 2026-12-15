@@ -64,6 +64,6 @@ const topbarConfig = {
   
 .editor__body
   width: 100%
-  padding: 4px 20px 96px
+  padding: 4px 20px 140px
 
 </style>

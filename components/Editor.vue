@@ -84,7 +84,18 @@ onUnmounted(() => {
     align-items: center
     justify-content: center
     background-color: transparent
+    transform: none
+    opacity: 0
+    visibility: hidden
+    transition: none
+    :deep(*)
+      pointer-events: none
     &.showing
+      transform: none
+      opacity: 1
+      visibility: visible
+      :deep(*)
+        pointer-events: auto
       background-color: rgba(18, 28, 24, 0.48)
       backdrop-filter: blur(8px)
       -webkit-backdrop-filter: blur(8px)
