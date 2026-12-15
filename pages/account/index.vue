@@ -109,4 +109,9 @@ h1
   transition: background-color 0.16s ease
   &:hover
     background: rgba($color_secondary, 0.14)
+
+@media screen and (min-width: $layout_desktop)
+  .page
+    min-height: 100%
+    padding-bottom: 36px
 </style>

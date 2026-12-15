@@ -180,21 +180,30 @@ input[type='number']
   padding-bottom: 108px
 
 @media screen and (min-width: $layout_desktop)
+  html, body
+    overflow: hidden
+
   .layout
     width: 100%
     max-width: none
+    height: 100%
+    min-height: 0
     margin: 0
-    min-height: 100vh
-    padding: 24px 24px 32px calc(#{$sidebar_width} + 24px)
+    display: flex
+    flex-direction: column
+    overflow: hidden
+    padding: 24px 24px 24px calc(#{$sidebar_width} + 24px)
     background: transparent
     box-shadow: none
 
   .layout > .topbar,
+  .layout > .search-input,
   .layout > main
     width: #{"min(#{$content_max}, 100%)"}
     max-width: none
     margin-left: auto
     margin-right: auto
+    flex-shrink: 0
 
   .layout > .topbar
     top: 0
@@ -206,14 +215,17 @@ input[type='number']
     -webkit-backdrop-filter: blur(12px)
 
   .layout > main
+    flex: 1 1 auto
+    min-height: 0
     margin-top: 0
     margin-bottom: 0
     background: #fff
     border: 1px solid $color_line
     border-radius: 20px
     box-shadow: $shadow_float
-    min-height: calc(100vh - 56px)
-    overflow: hidden
+    overflow-x: hidden
+    overflow-y: auto
+    overscroll-behavior: contain
 
   .layout:has(> .topbar) > main,
   .layout:has(> .search-input) > main
