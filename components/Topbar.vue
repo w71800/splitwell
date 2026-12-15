@@ -32,7 +32,6 @@ const userRecordsStore = useRecordsStore()
 
 const { id: editingRecordId } = route.params // NOTE: 這邊的 id 是從 records/:id 來的。但僅限從編輯模式才能抓到，從新增模式中是抓不到的。
 const handleEditRecord = inject('handleEditRecord') as (record: Record) => void
-const isLoading = inject('isLoading') as Ref<boolean>
 const props = defineProps<Config>()
 
 const { getRecordById, addRecord, updateRecord } = userRecordsStore
@@ -76,11 +75,7 @@ watch(() => route.path, (newPath, oldPath) => {
 const methodsMapper = {
   'back': async () => {
     try {
-      isLoading.value = true
       await router.push(previousPath.value)
-      setTimeout(() => {
-        isLoading.value = false
-      }, 300)
     } catch (error) {
       console.error(error)
     } 
