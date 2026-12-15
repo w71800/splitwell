@@ -16,13 +16,15 @@ import { computed, inject  } from 'vue'
 
 const isSuccess = inject<Ref<boolean>>('isProcessSuccess')
 const isShowing = inject<Ref<boolean>>('isNotificationShowing')
+const notificationText = inject<Ref<string | null>>('notificationText')
 
 const config = computed(() => {
+  const success = isSuccess!.value
   return {
-    text: isSuccess!.value ? '處理成功！' : '處理失敗！',
-    style: isSuccess!.value ? 'success' : 'error',
-    icon: isSuccess!.value ? '/notification/success.png' : '/notification/error.png',
-    color: isSuccess!.value ? '#35b78d' : '#ff5216'
+    text: notificationText?.value || (success ? '處理成功！' : '處理失敗！'),
+    style: success ? 'success' : 'error',
+    icon: success ? '/notification/success.png' : '/notification/error.png',
+    color: success ? '#35b78d' : '#ff5216'
   }
 })
 
@@ -56,6 +58,7 @@ const config = computed(() => {
   position: fixed
   top: 20px
   right: 20px
+  max-width: calc(100vw - 40px)
   background-color: #fff
   border: 1px solid $color_line
   border-radius: 14px
@@ -77,6 +80,7 @@ const config = computed(() => {
 .text
   font-size: 1.1rem
   font-weight: $font-weight-bold
+  line-height: 1.35
   color: var(--theme-color)
   top: 1px // 視覺微調
 

@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray } from 'drizzle-orm'
 import { createError } from 'h3'
 import type { Group, Record as SplitRecord, User } from '@/types/types'
+import { getSplitError } from '@/utils/utils'
 import { db, ensureDb } from '../db/client'
 import {
   groupMembers,
@@ -63,6 +64,14 @@ function assertInput(input: RecordInput) {
   }
   if (!input.participants?.length || !input.payers?.length || !input.divisions?.length) {
     throw createError({ statusCode: 400, message: '參與者或分帳資料不完整' })
+  }
+  if (!input.isSettlement) {
+    const splitError = getSplitError({
+      value: input.value,
+      splitor: input.splitor,
+      divisions: input.divisions
+    })
+    if (splitError) throw createError({ statusCode: 400, message: splitError })
   }
 }
 

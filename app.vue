@@ -38,10 +38,12 @@ const { isShow: isSettlementEditorShow } = storeToRefs(settlementsStore)
 
 const isNotificationShowing = ref(false)
 const isProcessSuccess = ref(true)
+const notificationText = ref<string | null>(null)
 const isLoading = ref(true)
 
 provide('isNotificationShowing', isNotificationShowing)
 provide('isProcessSuccess', isProcessSuccess)
+provide('notificationText', notificationText)
 provide('isLoading', isLoading)
 
 const handleAddNewRecord = (): void => {

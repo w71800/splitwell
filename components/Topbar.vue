@@ -36,7 +36,7 @@ const isLoading = inject('isLoading') as Ref<boolean>
 const props = defineProps<Config>()
 
 const { getRecordById, addRecord, updateRecord } = userRecordsStore
-const { setRecord, loadDivisionsMapper, saveDivisions } = editorStore
+const { setRecord, loadDivisionsMapper, commitDivisions, prepareRecordForSubmit } = editorStore
 const showNotification = useSideNotification()
 
 const { record: currentRecord, editorMode, isEditorShowing, isEditorScrolled } = storeToRefs(editorStore)
@@ -102,6 +102,12 @@ const methodsMapper = {
     loadDivisionsMapper()
   },
   'submit': async () => {
+    const splitError = prepareRecordForSubmit()
+    if (splitError) {
+      isEditorScrolled.value = true
+      showNotification('error', splitError)
+      return
+    }
     currentRecord.value.participants.forEach(participant => {
       participant.tags = normalizeTags(participant.tags)
     })
@@ -136,7 +142,11 @@ const methodsMapper = {
     isEditorScrolled.value = false
   },
   'save': () => {
-    saveDivisions()
+    const splitError = commitDivisions()
+    if (splitError) {
+      showNotification('error', splitError)
+      return
+    }
     isEditorScrolled.value = false
   }
 }

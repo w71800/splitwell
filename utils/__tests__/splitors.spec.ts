@@ -1,4 +1,4 @@
-import { getDebts, splitors } from '@/utils/utils'
+import { getDebts, getSplitError, splitors } from '@/utils/utils'
 import type { Division, Payer, Record as SplitRecord } from '@/types/types'
 
 const you = { id: 'you', displayName: '你', avatar: null, email: 'you@example.com' }
@@ -169,6 +169,20 @@ describe('分帳金額', () => {
     expect(shares).toEqual({ you: 100, hua: 200, fang: 300 })
     expect(sum(Object.values(shares))).toBe(600)
     expect(sum(Object.values(netsOf(getDebts(bill))))).toBe(0)
+  })
+
+  it('不完整的分帳會被擋下', () => {
+    expect(getSplitError({ value: 300, splitor: 'equal', divisions: [share(you, 0), share(hua, 0)] })).toBe('至少要有一個人參加平均分帳')
+    expect(getSplitError({ value: 100, splitor: 'fixed', divisions: [share(you, 70), share(hua, 20)] })).toBe('定值加總要等於總額')
+    expect(getSplitError({ value: 200, splitor: 'percentage', divisions: [share(you, 50), share(hua, 30)] })).toBe('百分比加總要等於 100%')
+    expect(getSplitError({ value: 400, splitor: 'ratio', divisions: [share(you, 0), share(hua, 0)] })).toBe('比例不能全部是 0')
+  })
+
+  it('完整的分帳可以通過', () => {
+    expect(getSplitError({ value: 200, splitor: 'equal', divisions: [share(you, 1), share(hua, 1)] })).toBeNull()
+    expect(getSplitError({ value: 100, splitor: 'fixed', divisions: [share(you, 70), share(hua, 30)] })).toBeNull()
+    expect(getSplitError({ value: 200, splitor: 'percentage', divisions: [share(you, 50), share(hua, 50)] })).toBeNull()
+    expect(getSplitError({ value: 400, splitor: 'ratio', divisions: [share(you, 1), share(hua, 1)] })).toBeNull()
   })
 
   it('只查某一個人時，回傳他的應負擔與淨額', () => {

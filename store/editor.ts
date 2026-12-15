@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import type { Record, Division } from '@/types/types'
+import { getSplitError } from '@/utils/utils'
 import { useUserDataStore } from '@/store/userData'
 import { v4 as uuidv4 } from 'uuid'
 
@@ -78,6 +79,37 @@ export const useEditorStore = defineStore('editor', {
     saveDivisions() {
       this.record.divisions = this.divisionsMapper[this.currentSplitor.toLowerCase() as keyof DivisionMapper]
       this.record.splitor = this.currentSplitor.toLowerCase() as 'equal' | 'fixed' | 'percentage' | 'ratio'
+    },
+    commitDivisions() {
+      const splitor = this.currentSplitor.toLowerCase() as keyof DivisionMapper
+      const error = getSplitError({
+        value: this.record.value,
+        splitor,
+        divisions: this.divisionsMapper[splitor] ?? []
+      })
+      if (error) return error
+      this.saveDivisions()
+      return null
+    },
+    prepareRecordForSubmit() {
+      if (this.record.isSettlement) return null
+      const hasShare = (divisions: { value: number }[]) => divisions.some(division => Number(division.value) > 0)
+      const equalDraft = this.divisionsMapper.equal ?? []
+      if (this.record.splitor === 'equal' && !hasShare(this.record.divisions) && hasShare(equalDraft)) {
+        this.record.divisions = equalDraft
+        this.record.splitor = 'equal'
+        return null
+      }
+      const error = getSplitError({
+        value: this.record.value,
+        splitor: this.record.splitor,
+        divisions: this.record.divisions
+      })
+      if (!error) return null
+      const mode = this.record.splitor
+      this.divisionsMapper[mode] = this.record.divisions.map(division => ({ ...division }))
+      this.currentSplitor = mode.charAt(0).toUpperCase() + mode.slice(1)
+      return error
     },
     async loadDivisionsMapper(record: Record | null = null) {
       try {

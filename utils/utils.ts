@@ -35,6 +35,34 @@ export const getSingleDigitMonth = (month : string): string => {
 /**
  * 包含不同分攤方式計算的工具函數集合
  */
+const splitAmount = (value: unknown) => {
+  const amount = Number(value)
+  return Number.isFinite(amount) ? amount : 0
+}
+
+const amountsMatch = (left: number, right: number) => Math.abs(left - right) < 0.005
+
+export const getSplitError = (input: {
+  value: number | null
+  splitor: string
+  divisions: { value: number }[]
+}): string | null => {
+  const divisions = input.divisions ?? []
+  const total = divisions.reduce((sum, division) => sum + splitAmount(division.value), 0)
+  switch (input.splitor) {
+    case 'equal':
+      return divisions.some(division => splitAmount(division.value) > 0) ? null : '至少要有一個人參加平均分帳'
+    case 'fixed':
+      return amountsMatch(total, splitAmount(input.value)) ? null : '定值加總要等於總額'
+    case 'percentage':
+      return amountsMatch(total, 100) ? null : '百分比加總要等於 100%'
+    case 'ratio':
+      return amountsMatch(total, 0) ? '比例不能全部是 0' : null
+    default:
+      return null
+  }
+}
+
 export const splitors = {
   /**
    * 計算平均分攤的金額

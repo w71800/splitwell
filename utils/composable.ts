@@ -1,17 +1,24 @@
-import { inject } from 'vue'
+import { inject, nextTick } from 'vue'
+
+let hideTimer: ReturnType<typeof setTimeout> | undefined
 
 function useSideNotification() {
   const isShowing = inject<Ref<boolean>>('isNotificationShowing')
   const isSuccess = inject<Ref<boolean>>('isProcessSuccess')
-  
-  return (status: 'success' | 'error') => {
-    console.log(isShowing, isSuccess)
-    isShowing!.value = true
-    isSuccess!.value = (status === 'success')
+  const notificationText = inject<Ref<string | null>>('notificationText')
 
-    setTimeout(() => {
-      isShowing!.value = false
-    }, 2500)
+  return (status: 'success' | 'error', message?: string) => {
+    clearTimeout(hideTimer)
+    isShowing!.value = false
+    isSuccess!.value = (status === 'success')
+    if (notificationText) notificationText.value = message ?? null
+
+    nextTick(() => {
+      isShowing!.value = true
+      hideTimer = setTimeout(() => {
+        isShowing!.value = false
+      }, 2500)
+    })
   }
 }
 
