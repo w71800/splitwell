@@ -1,7 +1,6 @@
 <template lang="pug">
 .groups(:class="{ 'groups--empty': !groups?.length }")
   .groups__header
-    h1.page-title 群組
     button.add(type="button" @click="isCreating = true") 新增群組
   .empty(v-if="!groups?.length")
     svg(viewBox="0 0 64 64" fill="currentColor" aria-hidden="true")
@@ -40,8 +39,8 @@ const displayAvatar = (group) => group.avatar ?? '/avatars/default.png'
   grid-column: 1 / -1
   display: flex
   align-items: center
-  justify-content: space-between
-  gap: 12px
+  justify-content: flex-end
+  padding: 18px 2px 10px
 
 .add
   flex-shrink: 0
