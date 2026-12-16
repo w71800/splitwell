@@ -1,9 +1,14 @@
 <template lang="pug">
 .layout
   SearchInput(
+    v-show="!isSpending"
     v-model:activeTags="activeTags"
     :class="{ 'box-shadow': isPageScrolled }"
     v-model:searchText="searchText"
+  )
+  SpendingRange(
+    v-show="isSpending"
+    :class="{ 'box-shadow': isPageScrolled }"
   )
   Navbar
   Editor
@@ -12,11 +17,14 @@
 </template>
   
 <script setup lang="ts">
-import { ref, provide } from 'vue'
+import { ref, provide, computed } from 'vue'
+import SpendingRange from '@/components/SpendingRange.vue'
 
+const route = useRoute()
 const activeTags = ref<string[]>([])
 const isPageScrolled = ref(false)
 const searchText = ref<string>('')
+const isSpending = computed(() => route.path === '/records/spending')
 
 provide('activeTags', activeTags)
 provide('searchText', searchText)

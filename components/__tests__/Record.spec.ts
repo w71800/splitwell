@@ -32,6 +32,39 @@ describe('Record.vue', () => {
   })
 })
 
+it('spending mode shows the personal share with a local date', () => {
+  const pinia = createPinia()
+  const wrapper = mount(Record, {
+    global: {
+      plugins: [pinia],
+      stubs: { NuxtLink: true }
+    },
+    props: {
+      mode: 'spending',
+      share: 50,
+      record: {
+        id: '1',
+        value: 200,
+        currency: 'TWD',
+        fullDate: new Date(2026, 2, 15),
+        participants: [{ id: '1', displayName: 'Alice', avatar: null }],
+        payers: { id: '1', displayName: 'Alice', avatar: null, paid: 200 },
+        title: '火鍋聚餐',
+        divisions: [{ id: '1', displayName: 'Alice', avatar: null, value: 50 }],
+        splitor: 'fixed',
+        group: null
+      }
+    }
+  })
+
+  expect(wrapper.text()).toContain('花費')
+  expect(wrapper.text()).toContain('50 元')
+  expect(wrapper.text()).toContain('3月')
+  expect(wrapper.text()).toContain('15')
+  expect(wrapper.text()).not.toContain('可回收')
+  expect(wrapper.text()).not.toContain('應支付')
+})
+
 it('computes displayDebt correctly', () => {
   const pinia = createPinia()
   const wrapper = mount(Record, {
@@ -52,5 +85,6 @@ it('computes displayDebt correctly', () => {
     }
   })
   const displayDebt = wrapper.vm.displayDebt
-  expect(displayDebt).toBe(-400) // 根據你的邏輯，這裡應該是計算後的值
+  // 登入者 id 是 1，也是付款人，而且比例分攤是 0，所以淨額是他所付的 400
+  expect(displayDebt).toBe(400)
 })
