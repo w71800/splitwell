@@ -188,6 +188,7 @@ input[type='number']
 
   .layout > .topbar,
   .layout > .search-input,
+  .layout > .spending-range,
   .layout > main
     width: #{"min(#{$content_max}, 100%)"}
     max-width: none
@@ -218,7 +219,8 @@ input[type='number']
     overscroll-behavior: contain
 
   .layout:has(> .topbar) > main,
-  .layout:has(> .search-input) > main
+  .layout:has(> .search-input) > main,
+  .layout:has(> .spending-range) > main
     margin-top: 0
     border-top: none
     border-radius: 0 0 20px 20px

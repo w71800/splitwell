@@ -3,12 +3,14 @@ import type { Record } from '@/types/types'
 import * as api from '@/utils/api'
 import DebtsTracker from '@/utils/DebtsTracker'
 import { useUserDataStore } from './userData'
+import { currentMonthRange, isMonthKey, selectPersonalSpending, type PersonalSpending } from './personalSpending'
 
 export const useRecordsStore = defineStore('records', {
   state: () => ({
     records: [] as Record[],
     isLoading: false,
-    error: null
+    error: null,
+    spendingRange: currentMonthRange()
   }),
   actions: {
     setRecords(newRecords: Record[]) { // 載入紀錄s
@@ -28,6 +30,10 @@ export const useRecordsStore = defineStore('records', {
     },
     clearRecords() {
       this.$reset()
+    },
+    setSpendingBound(bound: 'from' | 'to', value: string) {
+      if (!isMonthKey(value)) return
+      this.spendingRange = { ...this.spendingRange, [bound]: value }
     },
     async loadRecords() {
       try {
@@ -55,6 +61,10 @@ export const useRecordsStore = defineStore('records', {
       
       if (!record) throw new Error('Record not found')
       return new DebtsTracker(userId.value, record)
+    },
+    personalSpending(state): PersonalSpending {
+      const userId = useUserDataStore().id
+      return selectPersonalSpending(state.records, userId, state.spendingRange)
     }
   }
 })

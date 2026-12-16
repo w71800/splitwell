@@ -7,7 +7,18 @@
 -->
 
 <template lang="pug">
-.record(v-if="!isSettlement")
+.record(v-if="isSpending")
+  NuxtLink(:to="`/records/${recordId}`")
+  .record__date
+    .month {{ getSingleDigitMonth(spendingMonth) }}月
+    .day {{ spendingDay }}
+  .record__content
+    h2.title {{ title }}
+    p.description {{ payerStr }}
+  .record__hint
+    h3.title.title--spent 花費
+    p.value {{ formattedShare }} 元
+.record(v-else-if="!isSettlement")
   NuxtLink(:to="`/records/${recordId}`")
   .record__date
     .month {{ getSingleDigitMonth(month) }}月
@@ -31,18 +42,30 @@ import { getSingleDigitMonth, getDebts } from '@/utils/utils'
 import type { Record as RecordProps } from '@/types/types'
 import { useUserDataStore } from '@/store/userData'
 import { useRouter } from 'vue-router'
+import { formatTwd, localDateParts } from '@/store/personalSpending'
 
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   record: RecordProps
-}>()
+  mode?: 'ledger' | 'spending'
+  share?: number
+}>(), {
+  mode: 'ledger',
+  share: 0
+})
 
 const userId = ref(useUserDataStore().id)
 // const userId = ref("kmi4kmbqwn8z46e33987ktjt")
 
 const { value, payers, fullDate, title, id: recordId } = toRefs(props.record)
-const [ _, month, date ] = fullDate.value.toISOString().split("T")[0].split('-')
+const ledgerDate = fullDate.value instanceof Date ? fullDate.value : new Date(fullDate.value)
+const [ _, month, date ] = ledgerDate.toISOString().split("T")[0].split('-')
 const isSettlement = ref(props.record.isSettlement)
+const isSpending = computed(() => props.mode === 'spending')
+const spendingParts = computed(() => localDateParts(props.record.fullDate))
+const spendingMonth = computed(() => String(spendingParts.value.month))
+const spendingDay = computed(() => String(spendingParts.value.day))
+const formattedShare = computed(() => formatTwd(props.share ?? 0))
 
 const isPayer = ref(payers.value.id === userId.value)
 
@@ -112,6 +135,8 @@ const settlementContent = computed(() => {
         color: $color_primary
       &--to-pay
         color: $color_secondary
+      &--spent
+        color: $color_ink
     .value
       font-size: 1.02rem
       font-weight: $font_weight_semibold
