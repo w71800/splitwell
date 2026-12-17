@@ -3,6 +3,7 @@ import { createError } from 'h3'
 import type { Group } from '@/types/types'
 import { db, ensureDb } from '../db/client'
 import { friendships, groupMembers, groups, users } from '../db/schema'
+import { assertAvatarDataUrl } from './profile'
 
 export interface CreateGroupInput {
   name: string
@@ -60,4 +61,17 @@ export async function createGroup(userId: string, input: CreateGroupInput): Prom
       }] : []
     })
   }
+}
+
+export async function updateGroupAvatar(userId: string, groupId: string, avatar: string) {
+  await ensureDb()
+  assertAvatarDataUrl(avatar)
+  const membership = await db.select({ groupId: groupMembers.groupId }).from(groupMembers).where(and(
+    eq(groupMembers.groupId, groupId),
+    eq(groupMembers.userId, userId)
+  )).limit(1)
+  if (!membership.length) throw createError({ statusCode: 404, message: '找不到這個群組' })
+
+  await db.update(groups).set({ avatar }).where(eq(groups.id, groupId))
+  return { id: groupId, avatar }
 }

@@ -6,7 +6,7 @@
 <template lang="pug">
 .page.groups-page
   .container
-    Header(:title="group.name" :summary="partialSummary")
+    Header(:title="group.name" :summary="partialSummary" editable)
     //- Button.settleup-button(@click="handleSettleUp" themeColor="secondary") 結算
   .records
     Record(v-for="record in records" :key="record.id" :record="record")

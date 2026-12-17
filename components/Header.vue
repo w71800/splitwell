@@ -11,8 +11,26 @@ header.header
     .header__hero
       img(src="/imgs/hero.png")
     .header__avatar
-      img(:src="entityData.avatar ?? '/avatars/default.png'")
+      .header__photo
+        img(:src="entityData?.avatar ?? '/avatars/default.png'" alt="")
+      button.avatar-edit(
+        v-if="editable"
+        type="button"
+        aria-label="更換群組圖片"
+        @click="pickAvatar"
+      )
+        svg(viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true")
+          path(d="M4.8 8.6h2.1l1.1-1.8h8l1.1 1.8h2.1A1.4 1.4 0 0 1 20.6 10v7.2a1.4 1.4 0 0 1-1.4 1.4H4.8a1.4 1.4 0 0 1-1.4-1.4V10a1.4 1.4 0 0 1 1.4-1.4z" stroke-linejoin="round")
+          circle(cx="12" cy="13.2" r="2.7")
+    input.file(
+      v-if="editable"
+      ref="fileInput"
+      type="file"
+      accept="image/jpeg,image/png,image/webp,image/gif"
+      @change="onFile"
+    )
     h1.header__title {{ title }}
+    p.avatar-error(v-if="avatarError && !cropFile") {{ avatarError }}
     .summary
       ul.summary__list
         li.summary__item(
@@ -22,23 +40,85 @@ header.header
           span.summary__label {{ displayLabel(item) }}
           span.summary__status(:class="statusClass(item)") {{ `${item.status} ` }} 
           span.summary__value {{ Math.abs(item.value) }} 元
+  AvatarCropper(
+    v-if="cropFile"
+    :file="cropFile"
+    :saving="savingAvatar"
+    :error="avatarError"
+    @cancel="closeCrop"
+    @confirm="saveAvatar"
+  )
 </template>
   
 <script setup lang="ts">
-import { computed, type Reactive } from 'vue'
-import type { Group, Summary, User } from '@/types/types'
+import { computed } from 'vue'
+import type { Summary } from '@/types/types'
 import { useUserDataStore } from '@/store/userData'
+import { useRecordsStore } from '@/store/records'
 import { useRoute } from 'vue-router'
+import { updateGroupAvatar } from '@/utils/api'
+import AvatarCropper from '@/components/AvatarCropper.vue'
 
-const { id: userId, getFriendById, getGroupById } = useUserDataStore()
+const userDataStore = useUserDataStore()
+const { id: userId } = userDataStore
 const { id: paramsId } = useRoute().params
 
 const props = defineProps<{
   title: string
   summary: Summary[]
+  editable?: boolean
 }>()
 
-const entityData = (getFriendById(paramsId as string) ?? getGroupById(paramsId as string)) as Reactive<User|Group>
+const { editable = false } = props
+const fileInput = ref<HTMLInputElement | null>(null)
+const cropFile = ref<File | null>(null)
+const savingAvatar = ref(false)
+const avatarError = ref('')
+
+const entityData = computed(() => {
+  const id = paramsId as string
+  return userDataStore.getFriendById(id) ?? userDataStore.getGroupById(id)
+})
+
+const pickAvatar = () => fileInput.value?.click()
+
+const onFile = (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  if (!file.type.startsWith('image/')) {
+    avatarError.value = '請選擇圖片'
+    return
+  }
+  if (file.size > 8 * 1024 * 1024) {
+    avatarError.value = '圖片請小於 8MB'
+    return
+  }
+  avatarError.value = ''
+  cropFile.value = file
+}
+
+const closeCrop = () => {
+  if (savingAvatar.value) return
+  cropFile.value = null
+  avatarError.value = ''
+}
+
+const saveAvatar = async (avatar: string) => {
+  savingAvatar.value = true
+  avatarError.value = ''
+  try {
+    await updateGroupAvatar(paramsId as string, avatar)
+    await userDataStore.loadUserData()
+    cropFile.value = null
+    await useRecordsStore().loadRecords().catch(() => {})
+  } catch (error) {
+    avatarError.value = error instanceof Error ? error.message : '無法儲存群組圖片'
+  } finally {
+    savingAvatar.value = false
+  }
+}
 
 const displayLabel = computed(() => {
   return (item: Summary['partial'][number]) => `${item.id === userId ? '我' : item.displayName}：`
@@ -97,21 +177,52 @@ const statusClass = computed(() => {
       +img_fullwidth
   &__avatar
     --size: 96px
-    border-radius: 50%
-    border: 4px solid #fff
-    box-shadow: 0 0 0 3px rgba($color_primary, 0.9), 0 10px 24px rgba(28, 48, 38, 0.16)
     +block_size(var(--size))
-    background-color: white
     position: absolute
     left: 20px
     top: calc(200px - 48px)
-    +flex_center()
-    overflow: hidden
     animation: parallax-avatar linear 1s
     animation-timeline: scroll()
+  &__photo
+    +block_size(100%)
+    border-radius: 50%
+    border: 4px solid #fff
+    box-shadow: 0 0 0 3px rgba($color_primary, 0.9), 0 10px 24px rgba(28, 48, 38, 0.16)
+    background-color: white
+    overflow: hidden
     img
       border-radius: 50%
       +img_fullwidth(100%)
+
+.avatar-edit
+  position: absolute
+  right: -4px
+  bottom: -4px
+  z-index: 1
+  display: flex
+  align-items: center
+  justify-content: center
+  width: 32px
+  height: 32px
+  padding: 0
+  border: 1px solid $color_line
+  border-radius: 50%
+  background: #fff
+  color: $color_muted
+  box-shadow: 0 1px 2px rgba(28, 48, 38, 0.06)
+  cursor: pointer
+  svg
+    display: block
+    width: 16px
+    height: 16px
+
+.file
+  display: none
+
+.avatar-error
+  margin: 8px 20px 0
+  color: $color_secondary
+  font-size: 0.85rem
   
 .summary
   margin: 14px 20px 0

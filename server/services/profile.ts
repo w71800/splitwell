@@ -77,6 +77,12 @@ export async function getProfile(userId: string): Promise<User> {
 const AVATAR_DATA_URL = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/
 const MAX_AVATAR_LENGTH = 1_500_000
 
+export function assertAvatarDataUrl(avatar: string) {
+  if (!AVATAR_DATA_URL.test(avatar) || avatar.length > MAX_AVATAR_LENGTH) {
+    throw createError({ statusCode: 400, message: '圖片格式不正確' })
+  }
+}
+
 export async function updateOwnProfile(userId: string, input: { displayName?: string, avatar?: string }) {
   await ensureDb()
   const patch: { displayName?: string, avatar?: string } = {}
@@ -89,9 +95,7 @@ export async function updateOwnProfile(userId: string, input: { displayName?: st
   }
 
   if (input.avatar !== undefined) {
-    if (!AVATAR_DATA_URL.test(input.avatar) || input.avatar.length > MAX_AVATAR_LENGTH) {
-      throw createError({ statusCode: 400, message: '圖片格式不正確' })
-    }
+    assertAvatarDataUrl(input.avatar)
     patch.avatar = input.avatar
   }
 
