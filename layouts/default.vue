@@ -20,7 +20,14 @@ import configMapper from '@/utils/topbarConfig'
 
 const route = useRoute()
 const TOPBAR_ROOTS = ['groups', 'friends', 'records', 'notifications', 'admin']
-const checkTopbarActive = (path: string): boolean => TOPBAR_ROOTS.includes(path.split('/')[1] ?? '')
+const LIST_WITHOUT_TOPBAR = ['friends', 'groups']
+
+const checkTopbarActive = (path: string): boolean => {
+  const parts = path.split('/')
+  const root = parts[1] ?? ''
+  if (!TOPBAR_ROOTS.includes(root)) return false
+  return !(LIST_WITHOUT_TOPBAR.includes(root) && parts.length === 2)
+}
 
 const isTopbarActive = ref(checkTopbarActive(route.path))
 const config = computed(() => configMapper[route.path.split('/')[1] as keyof typeof configMapper])

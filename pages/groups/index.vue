@@ -23,13 +23,14 @@
       circle(cx="32" cy="26" r="9")
       path(d="M14 58c2.2-11 8-17 18-17s15.8 6 18 17")
     p 目前尚未有群組
-  ListItem(
-    v-for="group in groups" 
-    :key="group.id" 
-    :id="group.id" 
-    :avatar="displayAvatar(group)" 
-    :name="group.name"
-  )
+  .groups__list(v-if="groups?.length")
+    ListItem(
+      v-for="group in groups" 
+      :key="group.id" 
+      :id="group.id" 
+      :avatar="displayAvatar(group)" 
+      :name="group.name"
+    )
   GroupCreator(v-if="isCreating" @close="isCreating = false")
 </template>
 
@@ -51,6 +52,9 @@ const displayAvatar = (group) => group.avatar ?? '/avatars/default.png'
   display: flex
   align-items: center
   padding: 16px 2px 4px
+
+.groups__list
+  padding-top: 16px
 
 .add
   display: flex
@@ -102,6 +106,12 @@ const displayAvatar = (group) => group.avatar ?? '/avatars/default.png'
     font-weight: $font_weight_medium
 
 @media screen and (min-width: $layout_desktop)
+  .groups__list
+    grid-column: 1 / -1
+    display: grid
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+    gap: 12px
+
   .groups--empty
     min-height: 100%
 </style>

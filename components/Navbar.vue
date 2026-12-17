@@ -11,16 +11,16 @@ nav.navbar
   NuxtLink.navbar__brand(to="/friends")
     img(src="/auth/logo.png" alt="")
     span 分帳
-  Teleport(v-if="route.path !== '/auth'" to="body" :disabled="isDesktop")
-    NuxtLink.navbar__bell(
-      to="/notifications"
-      :class="{ active: route.path.startsWith('/notifications') }"
-      :aria-label="unreadCount ? `通知，${unreadCount} 則未讀` : '通知'"
-    )
-      svg(viewBox="0 0 24 24" fill="currentColor" aria-hidden="true")
-        path(d="M12 2a6 6 0 0 0-6 6v3.1L4.3 14.2A1.5 1.5 0 0 0 5.4 16.5h13.2a1.5 1.5 0 0 0 1.1-2.3L18 11.1V8a6 6 0 0 0-6-6zm0 20a3 3 0 0 0 2.8-2H9.2A3 3 0 0 0 12 22z")
-      span.label 通知
-      span.badge(v-if="unreadCount") {{ unreadCount > 99 ? '99+' : unreadCount }}
+  NuxtLink.navbar__bell(
+    v-if="route.path !== '/auth'"
+    to="/notifications"
+    :class="{ active: route.path.startsWith('/notifications') }"
+    :aria-label="unreadCount ? `通知，${unreadCount} 則未讀` : '通知'"
+  )
+    svg(viewBox="0 0 24 24" fill="currentColor" aria-hidden="true")
+      path(d="M12 2a6 6 0 0 0-6 6v3.1L4.3 14.2A1.5 1.5 0 0 0 5.4 16.5h13.2a1.5 1.5 0 0 0 1.1-2.3L18 11.1V8a6 6 0 0 0-6-6zm0 20a3 3 0 0 0 2.8-2H9.2A3 3 0 0 0 12 22z")
+    span.label 通知
+    span.badge(v-if="unreadCount") {{ unreadCount > 99 ? '99+' : unreadCount }}
   .navbar__add-button(@click="handleAddNewRecord")
     span.plus +
     span.label 新增帳目
@@ -76,13 +76,11 @@ let sharedFromPath: string | null = null
 
 <script setup lang="ts">
 import { inject } from 'vue'
-import { useMediaQuery } from '@vueuse/core'
 import { useEditorStore } from '@/store/editor';
 import { useUserDataStore } from '@/store/userData';
 import { useNotificationsStore } from '@/store/notifications';
 
 const route = useRoute()
-const isDesktop = useMediaQuery('(min-width: 1024px)')
 const handleAddNewRecord = inject('handleAddNewRecord')
 const { unreadCount } = storeToRefs(useNotificationsStore())
 
@@ -340,10 +338,11 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
     transition: transform $nav-shift, width $nav-shift
 
 .navbar__bell
-  position: fixed
-  z-index: 995
-  top: 16px
-  left: calc(50% + min(#{$max_width}, 100vw) / 2 - 52px)
+  position: absolute
+  z-index: 3
+  top: -50px
+  right: 10px
+  transform: none
   width: 40px
   height: 40px
   border-radius: 50%
@@ -463,7 +462,10 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
 
   .navbar__bell
     position: static
+    top: auto
+    right: auto
     left: auto
+    transform: none
     width: 100%
     height: auto
     margin-bottom: 8px
