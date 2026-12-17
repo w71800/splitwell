@@ -27,7 +27,11 @@
           span.tag(v-for="(tag, index) in tags" :key="`${tag}-${index}`") {{ `#${tag}` }}
       .header__trashcan(@click="handleDeleteRecord")
         .icon
-          img(src="/icons/trashcan.png")
+          svg(viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true")
+            path(d="M4.5 7h15" stroke-linecap="round")
+            path(d="M9 7V5.6A1.1 1.1 0 0 1 10.1 4.5h3.8A1.1 1.1 0 0 1 15 5.6V7" stroke-linecap="round" stroke-linejoin="round")
+            path(d="M7 7.2l.7 11.1a1.4 1.4 0 0 0 1.4 1.3h5.8a1.4 1.4 0 0 0 1.4-1.3L17 7.2" stroke-linejoin="round")
+            path(d="M10 11v5.2M14 11v5.2" stroke-linecap="round")
   .page__body
     .body__content
       Detail(isPayer :payer="record.payers")
@@ -177,6 +181,7 @@ const handleDeleteRecord = async () => {
     align-items: center
     justify-content: center
     border-radius: 10px
+    color: $color_danger
     cursor: pointer
     transition: background-color 0.16s ease
     &:hover
