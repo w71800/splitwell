@@ -2,16 +2,28 @@
 .friends(:class="{ 'friends--empty': !people.length }")
   .friends__panel
     .search(ref="searchRef")
-      form.invite(@submit.prevent="handleSearch")
-        input(
-          v-model="query"
-          type="text"
-          placeholder="用名字或信箱找人"
-          autocomplete="off"
-          @focus="suggestOpen = Boolean(feedback || results.length || searched)"
+      form.invite(:class="{ open: adding }" @submit.prevent="handleSearch")
+        button.add-toggle(
+          type="button"
+          :class="{ active: adding }"
+          aria-label="加入好友"
+          @click="toggleAdd"
         )
-        button(type="submit" :disabled="searching") 搜尋
-      .suggest(v-if="suggestOpen && (feedback || results.length || searched)")
+          svg(viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true")
+            circle(cx="9" cy="8" r="3")
+            path(d="M3.5 19c.7-3.2 2.8-5 5.5-5s4.8 1.8 5.5 5" stroke-linecap="round")
+            path(d="M18 9v6M15 12h6" stroke-linecap="round")
+        .fields
+          input(
+            ref="queryInput"
+            v-model="query"
+            type="text"
+            placeholder="用名字或信箱找人"
+            autocomplete="off"
+            @focus="suggestOpen = Boolean(feedback || results.length || searched)"
+          )
+          button(type="submit" :disabled="searching") 搜尋
+      .suggest(v-if="adding && suggestOpen && (feedback || results.length || searched)")
         p.feedback(v-if="feedback") {{ feedback }}
         ul.results(v-if="results.length")
           li(v-for="person in results" :key="person.id")
@@ -74,6 +86,8 @@ const notificationsStore = useNotificationsStore()
 const { friends } = storeToRefs(userDataStore)
 
 const query = ref('')
+const adding = ref(false)
+const queryInput = ref<HTMLInputElement | null>(null)
 const searchRef = ref<HTMLElement | null>(null)
 const suggestOpen = ref(false)
 const results = ref<UserSearchHit[]>([])
@@ -111,6 +125,16 @@ const refreshSearch = async () => {
   if (!query.value.trim()) return
   results.value = await searchUsers(query.value)
   searched.value = true
+}
+
+const toggleAdd = async () => {
+  adding.value = !adding.value
+  if (!adding.value) {
+    suggestOpen.value = false
+    return
+  }
+  await nextTick()
+  queryInput.value?.focus()
 }
 
 const handleSearch = async () => {
@@ -221,18 +245,67 @@ h2
 
 .invite
   display: flex
+  align-items: center
+  gap: 0
+  &.open
+    gap: 8px
+
+.add-toggle
+  display: flex
+  align-items: center
+  justify-content: center
+  width: 40px
+  height: 40px
+  padding: 0
+  line-height: 0
+  border-radius: 50%
+  border: 1px solid $color_line
+  background: #fff
+  color: $color_muted
+  box-shadow: 0 1px 2px rgba(28, 48, 38, 0.06)
+  svg
+    display: block
+    width: 20px
+    height: 20px
+  &.active
+    background: $color_primary
+    border-color: transparent
+    color: #fff
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.18)
+    transform: translateY(1px)
+
+.fields
+  display: flex
+  flex: 1
   gap: 8px
-  input
-    flex: 1
-    min-width: 0
-    height: 40px
-    border: 1px solid $color_line
-    border-radius: 999px
-    padding: 0 14px
-    background: #fff
-    &:focus
-      border-color: $color_primary
-      box-shadow: none
+  min-width: 0
+  max-width: 0
+  opacity: 0
+  overflow: hidden
+  pointer-events: none
+  transform-origin: left center
+  transition: max-width 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease
+
+.invite.open .fields
+  max-width: 720px
+  opacity: 1
+  pointer-events: auto
+
+.invite input
+  flex: 1
+  min-width: 0
+  height: 40px
+  border: 1px solid $color_line
+  border-radius: 999px
+  padding: 0 14px
+  background: #fff
+  &:focus
+    border-color: $color_primary
+    box-shadow: none
+
+@media (prefers-reduced-motion: reduce)
+  .fields
+    transition: none
 
 button
   flex-shrink: 0
