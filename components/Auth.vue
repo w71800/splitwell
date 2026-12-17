@@ -278,5 +278,5 @@ form button
   &.success
     color: $color_dark
   &.error
-    color: $color_ink
+    color: $color_error
 </style>

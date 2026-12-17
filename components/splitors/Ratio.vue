@@ -68,7 +68,7 @@ watch(
     margin-bottom: 0
     span:nth-child(1)
       font-weight: $font-weight-bold
-      color: $color_secondary
+      color: $color_hint
       &.settled
         color: $color_primary
 

@@ -88,7 +88,7 @@ const amountText = computed(() => {
   font-variant-numeric: tabular-nums
   color: $color_ink
   &--owe
-    color: $color_secondary
+    color: $color_hint
 
 .detail--payer
   .amount

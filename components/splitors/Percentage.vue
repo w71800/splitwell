@@ -68,7 +68,7 @@ watch(
 
 .subtitle
   span:nth-child(2)
-    color: $color_secondary
+    color: $color_hint
 
 .avatar
   border-radius: 50%

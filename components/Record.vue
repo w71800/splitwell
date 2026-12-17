@@ -134,7 +134,7 @@ const settlementContent = computed(() => {
       &--to-receive
         color: $color_dark
       &--to-pay
-        color: $color_secondary
+        color: $color_hint
       &--spent
         color: $color_ink
     .value
