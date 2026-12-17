@@ -55,7 +55,6 @@ export async function requireUser(event: H3Event) {
     .select({
       id: users.id,
       email: users.email,
-      username: users.username,
       displayName: users.displayName,
       avatar: users.avatar,
       role: users.role,
@@ -76,7 +75,6 @@ export async function requireUser(event: H3Event) {
   return {
     id: session.id,
     email: session.email,
-    username: session.username,
     displayName: session.displayName,
     avatar: session.avatar,
     role: session.role === 'admin' ? 'admin' as const : 'user' as const

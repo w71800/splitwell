@@ -25,16 +25,10 @@
     template(v-if="isSignup")
       .wrapper
         input(
-          v-model="formData.username" 
+          v-model="formData.displayName" 
           type="text" 
           placeholder="名字"
         )
-      //- .wrapper
-      //-   input(
-      //-     v-model="formData.displayName" 
-      //-     type="text" 
-      //-     placeholder="暱稱"
-      //-   )
     button(type="submit")
       .icon(v-if="status === Status.PENDING")
         img(src="/auth/loading.png")
@@ -65,7 +59,6 @@ const isSignup = ref(false)
 const formData = reactive({
   email: 'tester@tester.com',
   password: '0000',
-  username: '',
   displayName: '',
 })
 const isPasswordVisible = ref(false)
@@ -83,7 +76,7 @@ const rules = computed(() => {
   if (!isSignup.value) return account
   return {
     ...account,
-    username: { required, minLength: minLength(1) }
+    displayName: { required, minLength: minLength(1) }
   }
 })
 const setStatus = (statusStr: Status) => {
@@ -104,7 +97,6 @@ const handleSignup = async () => {
       Object.assign(formData, {
         email: formData.email,
         password: formData.password,
-        username: '',
         displayName: '',
       })
     }, 2000)

@@ -6,14 +6,12 @@
       thead
         tr
           th 名字
-          th 帳號
           th 信箱
           th 角色
           th 建立時間
       tbody
         tr(v-for="user in users" :key="user.id")
           td {{ user.displayName }}
-          td {{ user.username }}
           td {{ user.email }}
           td {{ roleLabel(user.role) }}
           td {{ formatTime(user.createdAt) }}

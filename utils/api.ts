@@ -7,8 +7,7 @@ interface LoginData {
 }
 
 interface SignupData {
-  username: string
-  displayName?: string
+  displayName: string
   email: string
   password: string
 }
@@ -156,7 +155,7 @@ const signup = (data: SignupData) => {
   return request('/api/auth/register', {
     method: 'POST',
     body: JSON.stringify({
-      username: data.username,
+      displayName: data.displayName,
       email: data.email,
       password: data.password
     })

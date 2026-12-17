@@ -8,7 +8,6 @@ export async function listUsers(): Promise<AdminUser[]> {
   const rows = await db.select({
     id: users.id,
     email: users.email,
-    username: users.username,
     displayName: users.displayName,
     role: users.role,
     createdAt: users.createdAt

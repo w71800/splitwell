@@ -25,7 +25,6 @@ export interface User {
 export interface UserSearchHit {
   id: string
   displayName: string
-  username: string
   email: string
   avatar: string | null
   requestStatus: 'none' | 'outgoing' | 'incoming'
@@ -37,7 +36,6 @@ export interface FriendRequestView {
   createdAt: number
   userId: string
   displayName: string
-  username: string
   avatar: string | null
 }
 
@@ -55,7 +53,6 @@ export interface AppNotification {
 export interface AdminUser {
   id: string
   email: string
-  username: string
   displayName: string
   role: UserRole
   createdAt: number

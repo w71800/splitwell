@@ -1,16 +1,16 @@
-import { eq, or } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import { db, ensureDb } from '../../db/client'
 import { users } from '../../db/schema'
 import { hashPassword } from '../../services/password'
 
 export default defineEventHandler(async (event) => {
   await ensureDb()
-  const body = await readBody<{ username?: string, email?: string, password?: string }>(event)
-  const username = body?.username?.trim() || ''
+  const body = await readBody<{ displayName?: string, email?: string, password?: string }>(event)
+  const displayName = body?.displayName?.trim() || ''
   const email = body?.email?.trim().toLowerCase() || ''
   const password = body?.password || ''
 
-  if (username.length < 1) {
+  if (displayName.length < 1) {
     throw createError({ statusCode: 400, message: '請輸入名字' })
   }
   if (!email.includes('@')) {
@@ -21,10 +21,10 @@ export default defineEventHandler(async (event) => {
   }
 
   const existing = await db.select({ id: users.id }).from(users)
-    .where(or(eq(users.email, email), eq(users.username, username)))
+    .where(eq(users.email, email))
     .limit(1)
   if (existing.length > 0) {
-    throw createError({ statusCode: 409, message: '這個電子信箱或名字已經被使用' })
+    throw createError({ statusCode: 409, message: '這個電子信箱已經被使用' })
   }
 
   const { hash, salt } = await hashPassword(password)
@@ -32,8 +32,7 @@ export default defineEventHandler(async (event) => {
   await db.insert(users).values({
     id,
     email,
-    username,
-    displayName: username,
+    displayName,
     passwordHash: hash,
     passwordSalt: salt,
     avatar: null,
@@ -41,5 +40,5 @@ export default defineEventHandler(async (event) => {
     createdAt: Date.now()
   })
 
-  return { id, email, displayName: username }
+  return { id, email, displayName }
 })

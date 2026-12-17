@@ -21,7 +21,6 @@ PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS users (
   id text PRIMARY KEY,
   email text NOT NULL UNIQUE,
-  username text NOT NULL UNIQUE,
   display_name text NOT NULL,
   password_hash text NOT NULL,
   password_salt text NOT NULL,
@@ -130,23 +129,53 @@ async function migrate() {
   await client.execute('PRAGMA foreign_keys = ON')
   await client.executeMultiple(MIGRATION)
   await addColumnIfMissing('users', 'role', "role text NOT NULL DEFAULT 'user'")
+  await dropUsernameColumn()
   if (process.env.NODE_ENV !== 'production') await seedDevUsers()
 }
 
-async function addColumnIfMissing(table: string, column: string, definition: string) {
+async function tableColumns(table: string) {
   const info = await client.execute(`PRAGMA table_info(${table})`)
-  const exists = info.rows.some((row) => {
+  return info.rows.map((row) => {
     const record = row as unknown as { name?: unknown }
-    const name = Array.isArray(row) ? row[1] : record.name
-    return name === column
+    return String(Array.isArray(row) ? row[1] : record.name)
   })
-  if (!exists) await client.execute(`ALTER TABLE ${table} ADD COLUMN ${definition}`)
+}
+
+async function addColumnIfMissing(table: string, column: string, definition: string) {
+  const columns = await tableColumns(table)
+  if (!columns.includes(column)) await client.execute(`ALTER TABLE ${table} ADD COLUMN ${definition}`)
+}
+
+async function dropUsernameColumn() {
+  const columns = await tableColumns('users')
+  if (!columns.includes('username')) return
+
+  await client.execute('PRAGMA foreign_keys = OFF')
+  await client.execute('DROP TABLE IF EXISTS users_new')
+  await client.execute(`
+    CREATE TABLE users_new (
+      id text PRIMARY KEY,
+      email text NOT NULL UNIQUE,
+      display_name text NOT NULL,
+      password_hash text NOT NULL,
+      password_salt text NOT NULL,
+      avatar text,
+      role text NOT NULL DEFAULT 'user',
+      created_at integer NOT NULL
+    )
+  `)
+  await client.execute(`
+    INSERT INTO users_new (id, email, display_name, password_hash, password_salt, avatar, role, created_at)
+    SELECT id, email, display_name, password_hash, password_salt, avatar, role, created_at FROM users
+  `)
+  await client.execute('DROP TABLE users')
+  await client.execute('ALTER TABLE users_new RENAME TO users')
+  await client.execute('PRAGMA foreign_keys = ON')
 }
 
 async function seedDevUsers() {
   await ensureUser({
     email: 'admin@admin.com',
-    username: 'admin',
     displayName: '管理員',
     password: 'admin',
     role: 'admin'
@@ -155,7 +184,7 @@ async function seedDevUsers() {
   await db.update(schema.users).set({ role: 'user' }).where(eq(schema.users.email, 'tester@tester.com'))
 }
 
-async function ensureUser(input: { email: string, username: string, displayName: string, password: string, role?: string }) {
+async function ensureUser(input: { email: string, displayName: string, password: string, role?: string }) {
   const existing = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, input.email)).limit(1)
   if (existing[0]) return existing[0].id
 
@@ -164,7 +193,6 @@ async function ensureUser(input: { email: string, username: string, displayName:
   await db.insert(schema.users).values({
     id,
     email: input.email,
-    username: input.username,
     displayName: input.displayName,
     passwordHash: hash,
     passwordSalt: salt,

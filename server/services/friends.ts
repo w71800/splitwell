@@ -7,7 +7,6 @@ import { notifyFriendAccepted, notifyFriendRequest } from './inbox'
 
 const publicUser = {
   id: users.id,
-  username: users.username,
   displayName: users.displayName,
   email: users.email,
   avatar: users.avatar
@@ -25,7 +24,6 @@ export async function searchUsers(userId: string, query: string): Promise<UserSe
   const rows = await db.select(publicUser).from(users).where(and(
     ne(users.id, userId),
     or(
-      like(users.username, pattern),
       like(users.displayName, pattern),
       like(users.email, pattern.toLowerCase())
     )
@@ -52,7 +50,6 @@ export async function searchUsers(userId: string, query: string): Promise<UserSe
     return {
       id: row.id,
       displayName: row.displayName,
-      username: row.username,
       email: row.email,
       avatar: row.avatar,
       requestStatus: outgoing ? 'outgoing' as const : incoming ? 'incoming' as const : 'none' as const,
@@ -160,7 +157,6 @@ async function listSide(userId: string, direction: 'incoming' | 'outgoing'): Pro
     createdAt: friendRequests.createdAt,
     userId: users.id,
     displayName: users.displayName,
-    username: users.username,
     avatar: users.avatar
   }).from(friendRequests)
     .innerJoin(users, eq(isIncoming ? friendRequests.fromUserId : friendRequests.toUserId, users.id))
