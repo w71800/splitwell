@@ -73,3 +73,32 @@ export async function getProfile(userId: string): Promise<User> {
     }))
   }
 }
+
+const AVATAR_DATA_URL = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/
+const MAX_AVATAR_LENGTH = 1_500_000
+
+export async function updateOwnProfile(userId: string, input: { displayName?: string, avatar?: string }) {
+  await ensureDb()
+  const patch: { displayName?: string, avatar?: string } = {}
+
+  if (input.displayName !== undefined) {
+    const displayName = input.displayName.trim()
+    if (displayName.length < 1) throw createError({ statusCode: 400, message: '請輸入識別名稱' })
+    if (displayName.length > 40) throw createError({ statusCode: 400, message: '識別名稱最多 40 個字' })
+    patch.displayName = displayName
+  }
+
+  if (input.avatar !== undefined) {
+    if (!AVATAR_DATA_URL.test(input.avatar) || input.avatar.length > MAX_AVATAR_LENGTH) {
+      throw createError({ statusCode: 400, message: '圖片格式不正確' })
+    }
+    patch.avatar = input.avatar
+  }
+
+  if (!patch.displayName && !patch.avatar) {
+    throw createError({ statusCode: 400, message: '沒有可更新的內容' })
+  }
+
+  await db.update(users).set(patch).where(eq(users.id, userId))
+  return getProfile(userId)
+}

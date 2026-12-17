@@ -75,6 +75,13 @@ const fetchRecords = async () => {
 
 const fetchUserData = () => request<User>('/api/me')
 
+const updateProfile = (input: { displayName?: string, avatar?: string }) => {
+  return request<User>('/api/me', {
+    method: 'PATCH',
+    body: JSON.stringify(input)
+  })
+}
+
 const postGroup = (input: { name: string, memberIds: string[] }) => {
   return request<Group>('/api/groups', {
     method: 'POST',
@@ -151,6 +158,13 @@ const markNotificationsRead = (input: { id?: string, all?: boolean }) => {
 
 const fetchAdminUsers = () => request<AdminUser[]>('/api/admin/users')
 
+const updateAdminUser = (id: string, input: { email: string, displayName: string }) => {
+  return request<AdminUser>(`/api/admin/users/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(input)
+  })
+}
+
 const signup = (data: SignupData) => {
   return request('/api/auth/register', {
     method: 'POST',
@@ -165,6 +179,7 @@ const signup = (data: SignupData) => {
 export {
   fetchRecords,
   fetchUserData,
+  updateProfile,
   postGroup,
   postRecord,
   deleteRecord,
@@ -178,5 +193,6 @@ export {
   rejectFriendRequest,
   fetchNotifications,
   markNotificationsRead,
-  fetchAdminUsers
+  fetchAdminUsers,
+  updateAdminUser
 }
