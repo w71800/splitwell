@@ -249,7 +249,7 @@ h1
   overflow: hidden
   border: 4px solid #fff
   background: transparent
-  box-shadow: 0 0 0 3px rgba($color_primary, 0.85), 0 12px 28px rgba(28, 48, 38, 0.14)
+  box-shadow: 0 0 0 3px rgba($color_primary, 0.85), 0 12px 28px rgba(40, 61, 54, 0.14)
   img
     +block_size(100%)
     object-fit: cover
@@ -273,7 +273,7 @@ h1
   border-radius: 50%
   background: #fff
   color: $color_muted
-  box-shadow: 0 1px 2px rgba(28, 48, 38, 0.06)
+  box-shadow: 0 1px 2px rgba(40, 61, 54, 0.06)
   cursor: pointer
   svg
     display: block
@@ -286,6 +286,9 @@ h1
     background: $color_primary
     border-color: transparent
     color: #fff
+    &:hover:not(:disabled),
+    &:active:not(:disabled)
+      background: $color_dark
 
 .file
   display: none
@@ -315,7 +318,7 @@ h1
 .admin
   display: inline-block
   margin: 22px auto 0
-  color: $color_primary
+  color: $color_dark
   font-weight: $font_weight_semibold
   padding: 8px 18px
   border-radius: 999px

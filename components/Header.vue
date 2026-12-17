@@ -53,6 +53,7 @@ header.header
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Summary } from '@/types/types'
+import { DebtStatus } from '@/utils/utils'
 import { useUserDataStore } from '@/store/userData'
 import { useRecordsStore } from '@/store/records'
 import { useRoute } from 'vue-router'
@@ -126,7 +127,7 @@ const displayLabel = computed(() => {
 
 const statusClass = computed(() => {
   return (item: Summary['partial'][number]) => {
-    if (item.status === '可回收') {
+    if (item.status === DebtStatus.Receivable) {
       return 'isPayer'
     }
     return ''
@@ -187,7 +188,7 @@ const statusClass = computed(() => {
     +block_size(100%)
     border-radius: 50%
     border: 4px solid #fff
-    box-shadow: 0 0 0 3px rgba($color_primary, 0.9), 0 10px 24px rgba(28, 48, 38, 0.16)
+    box-shadow: 0 0 0 3px rgba($color_primary, 0.9), 0 10px 24px rgba(40, 61, 54, 0.16)
     background-color: white
     overflow: hidden
     img
@@ -209,7 +210,7 @@ const statusClass = computed(() => {
   border-radius: 50%
   background: #fff
   color: $color_muted
-  box-shadow: 0 1px 2px rgba(28, 48, 38, 0.06)
+  box-shadow: 0 1px 2px rgba(40, 61, 54, 0.06)
   cursor: pointer
   svg
     display: block
@@ -249,7 +250,7 @@ const statusClass = computed(() => {
   &__status
     font-weight: $font_weight_semibold
     &.isPayer
-      color: $color_primary
+      color: $color_dark
     &:not(.isPayer)
       color: $color_secondary
   &__value

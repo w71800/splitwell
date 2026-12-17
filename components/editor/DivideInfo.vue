@@ -50,12 +50,12 @@ const splitorText = computed(() => {
   transition: border-color 0.16s ease, background-color 0.16s ease
 
   span
-    color: $color_muted
+    color: $color_ink
     font-weight: $font_weight_regular
 
     &.highlight
       display: inline-block
-      color: $color_primary
+      color: $color_dark
       padding: 0 4px
       font-weight: $font_weight_semibold
 

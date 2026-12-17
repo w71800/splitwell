@@ -1,7 +1,8 @@
 <template lang="pug">
 #auth
   .logo
-    img(:src="'/auth/logo.png'")
+    img(src="/brand/mark-on-light.svg?v=a3-2" alt="分得好")
+    p.tagline {{ brandTagline }}
   form(@submit.prevent="handleSubmit")
     .wrapper
       input(
@@ -42,6 +43,7 @@
 
 <script setup lang="ts">
 import { login, signup } from '@/utils/api'
+import { brandTagline } from '@/utils/brand'
 import { useVuelidate } from '@vuelidate/core'
 import { required, email as isEmail, minLength } from '@vuelidate/validators' // 驗證器
 import { useRouter } from 'vue-router'
@@ -147,9 +149,6 @@ const handleSubmit = async () => {
 </script>
 
 <style scoped lang="sass">
-$color_active: #929292
-$color_inactive: #D5D5D5
-
 @keyframes loading
   0%
     transform: rotate(0deg)
@@ -166,19 +165,27 @@ $color_inactive: #D5D5D5
   display: grid
   grid-template-rows: auto 1fr auto auto
   border-radius: 24px
-  border: 1px solid rgba(36, 49, 44, 0.06)
-  box-shadow: 0 24px 60px rgba(28, 48, 38, 0.12)
+  border: 1px solid $color_line
+  box-shadow: 0 24px 60px rgba(40, 61, 54, 0.12)
   background-color: white
   
 
 .logo
   grid-row: 1 / 2
-  +block_size(40px)
-  margin: 0 auto
-  margin-bottom: 20px
+  width: 100%
+  margin: 0 auto 8px
+  text-align: center
   img
-    +block_size(100%)
-    object-fit: cover
+    +block_size(48px)
+    display: block
+    margin: 0 auto 8px
+    object-fit: contain
+
+.tagline
+  margin: 0
+  color: $color_ink
+  font-size: 0.95rem
+  font-weight: $font_weight_medium
 
 
 form
@@ -204,14 +211,18 @@ form input
   padding: 10px 12px
   letter-spacing: 0.04em
   &::placeholder
-    color: $color_inactive
+    color: $color_text
   
   &:placeholder-shown
-    border: 1px solid $color_inactive
+    border: 1px solid $color_text
 
   &:not(:placeholder-shown)
-    border: 1px solid $color_active
+    border: 1px solid $color_dark
     color: $color_ink
+
+  &:focus-visible
+    outline: 2px solid $color_dark
+    outline-offset: 2px
 
 .toggle
   +block_size(20px)
@@ -226,9 +237,6 @@ form input
 
 form button
   border: none
-  outline: none
-  background-color: $color_primary
-  color: white
   font-weight: $font_weight_semibold
   font-size: 16px
   padding: 8px 28px
@@ -236,9 +244,11 @@ form button
   letter-spacing: 0.12em
   margin-top: auto
   cursor: pointer
-  transition: filter 0.16s ease
-  &:hover
-    filter: brightness(1.05)
+  transition: background-color 0.16s ease
+  +press_primary
+  &:focus-visible
+    outline: 2px solid $color_dark
+    outline-offset: 3px
   .icon, .text
     +block_size(36px, 22.5px)
   .icon
@@ -249,7 +259,7 @@ form button
 
 .switch
   grid-row: 3 / 4
-  color: #D5D5D5
+  color: $color_dark
   font-size: 13px
   text-align: center
   cursor: pointer
@@ -266,7 +276,7 @@ form button
   font-size: 13px
   text-align: center
   &.success
-    color: $color_primary
+    color: $color_dark
   &.error
-    color: $color_secondary
+    color: $color_ink
 </style>

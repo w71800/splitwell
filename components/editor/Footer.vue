@@ -223,7 +223,7 @@ onUnmounted(() => {
       color: $color_primary
       min-width: 48px
       &::placeholder
-        color: rgba($color_primary, 0.45)
+        color: $color_muted
         font-weight: $font_weight_regular
     .tag-icon.is-empty
       opacity: 0.4

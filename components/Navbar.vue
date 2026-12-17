@@ -9,8 +9,8 @@
 <template lang="pug">
 nav.navbar
   NuxtLink.navbar__brand(to="/friends")
-    img(src="/auth/logo.png" alt="")
-    span 分帳
+    img(src="/brand/mark-on-light.svg?v=a3-2" alt="")
+    span 分得好
   NuxtLink.navbar__bell(
     v-if="route.path !== '/auth'"
     to="/notifications"
@@ -270,7 +270,7 @@ const handleAdd = () => {
   position: fixed
   bottom: 0
   background-color: rgba(#fff, 0.96)
-  box-shadow: 0 -1px 0 $color_line, 0 -12px 32px rgba(28, 48, 38, 0.06)
+  box-shadow: 0 -1px 0 $color_line, 0 -12px 32px rgba(40, 61, 54, 0.06)
   backdrop-filter: blur(12px)
   -webkit-backdrop-filter: blur(12px)
   z-index: 100
@@ -308,7 +308,7 @@ const handleAdd = () => {
   .img_wrapper
     border-radius: 50%
     overflow: hidden
-    border: 2px solid rgba(#999, 0.5)
+    border: 2px solid $color_muted
     transition: border-color 0.35s ease
 
 .container
@@ -352,7 +352,7 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
   display: flex
   align-items: center
   justify-content: center
-  box-shadow: 0 8px 20px rgba(28, 48, 38, 0.08)
+  box-shadow: 0 8px 20px rgba(40, 61, 54, 0.08)
   svg
     width: 20px
     height: 20px
@@ -366,15 +366,15 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
     height: 18px
     padding: 0 5px
     border-radius: 999px
-    background: $color_secondary
-    color: #fff
+    background: $color_accent
+    color: $color_ink
     font-size: 0.68rem
     font-weight: $font_weight_bold
     display: flex
     align-items: center
     justify-content: center
   &.active
-    color: $color_primary
+    color: $color_dark
 
 .navbar__add-button
   border-radius: 50%
@@ -384,14 +384,13 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
   left: 50%
   z-index: 2
   transform: translate(-50%, -42%)
-  background-color: $color_primary
-  color: #fff
   display: flex
   align-items: center
   justify-content: center
   cursor: pointer
   box-shadow: 0 8px 20px rgba($color_primary, 0.38)
-  transition: filter 0.16s ease, transform 0.16s ease
+  transition: background-color 0.16s ease, transform 0.16s ease
+  +press_primary
 
   .plus
     font-size: 3.6rem
@@ -402,9 +401,6 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
   .label
     display: none
 
-  &:hover
-    filter: brightness(1.05)
-  
 .img_wrapper
   +block_size(28px)
   position: relative
@@ -418,15 +414,15 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
     object-fit: cover
   .nav-icon
     display: block
-    color: #9aa39e
+    color: $color_muted
     transition: color 0.35s ease
 
 .navbar__item.active
   .text
-    color: $color_primary
+    color: $color_dark
     font-weight: $font_weight_bold
   .nav-icon
-    color: $color_primary
+    color: $color_dark
   &.profile
     .img_wrapper
       border-color: $color_primary
@@ -452,8 +448,7 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
     padding: 4px 12px 22px
     img
       +block_size(36px)
-      object-fit: cover
-      border-radius: 10px
+      object-fit: contain
     span
       font-size: 1.2rem
       font-weight: $font_weight_bold
@@ -492,7 +487,7 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
     &.active
       background: rgba($color_primary, 0.1)
       .label
-        color: $color_primary
+        color: $color_dark
         font-weight: $font_weight_bold
 
   .navbar__add-button

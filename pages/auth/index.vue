@@ -18,5 +18,5 @@
   display: flex
   justify-content: center
   align-items: center
-  background: linear-gradient(165deg, rgba(53, 183, 141, 0.16) 0%, rgba(255, 255, 255, 0.92) 42%, #f6f3ee 100%)
+  background: linear-gradient(165deg, rgba($color_primary, 0.16) 0%, rgba($color_surface, 0.92) 42%, $color_canvas 100%)
 </style>

@@ -1,16 +1,22 @@
 import { resolve } from 'path'
+import { brandName, brandTagline } from './utils/brand'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   app: {
     head: {
-      title: 'Self-Made Splitwise',
+      title: brandName,
+      htmlAttrs: { lang: 'zh-Hant' },
+      meta: [
+        { name: 'theme-color', content: '#527D70' },
+        { name: 'apple-mobile-web-app-title', content: brandName },
+        { name: 'description', content: brandTagline }
+      ],
       link: [
-        {
-          rel: 'icon',
-          type: 'image/x-icon',
-          href: '/auth/logo.png'
-        }
+        { rel: 'icon', href: '/favicon.ico?v=a3-2', sizes: '16x16 32x32 48x48' },
+        { rel: 'icon', href: '/favicon.svg?v=a3-2', type: 'image/svg+xml', sizes: 'any' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png?v=a3-2' },
+        { rel: 'manifest', href: '/site.webmanifest?v=a3-2' }
       ]
     }
   },

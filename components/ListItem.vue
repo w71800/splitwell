@@ -74,5 +74,5 @@ const { id, avatar, name: title } = props
     &:hover
       background: #fff
       border-color: rgba($color_primary, 0.28)
-      box-shadow: 0 8px 22px rgba(28, 48, 38, 0.06)
+      box-shadow: 0 8px 22px rgba(40, 61, 54, 0.06)
 </style>

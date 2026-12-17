@@ -78,7 +78,7 @@ const amountText = computed(() => {
     font-weight: $font_weight_medium
   .meta
     margin-top: 2px
-    color: $color_muted
+    color: $color_dark
     font-size: 0.78rem
 
 .amount
@@ -91,11 +91,8 @@ const amountText = computed(() => {
     color: $color_secondary
 
 .detail--payer
-  .meta
-    color: $color_primary
-    font-weight: $font_weight_medium
   .amount
-    color: $color_primary
+    color: $color_dark
 
 .detail--debtor
   padding-left: 14px

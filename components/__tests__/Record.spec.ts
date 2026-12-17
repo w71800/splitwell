@@ -61,8 +61,8 @@ it('spending mode shows the personal share with a local date', () => {
   expect(wrapper.text()).toContain('50 元')
   expect(wrapper.text()).toContain('3月')
   expect(wrapper.text()).toContain('15')
-  expect(wrapper.text()).not.toContain('可回收')
-  expect(wrapper.text()).not.toContain('應支付')
+  expect(wrapper.text()).not.toContain('應收')
+  expect(wrapper.text()).not.toContain('應付')
 })
 
 it('computes displayDebt correctly', () => {

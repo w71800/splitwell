@@ -38,7 +38,7 @@
 
 <script setup lang="ts">
 import { computed, ref, toRefs } from 'vue'
-import { getSingleDigitMonth, getDebts } from '@/utils/utils'
+import { getSingleDigitMonth, getDebts, DebtStatus } from '@/utils/utils'
 import type { Record as RecordProps } from '@/types/types'
 import { useUserDataStore } from '@/store/userData'
 import { useRouter } from 'vue-router'
@@ -69,7 +69,7 @@ const formattedShare = computed(() => formatTwd(props.share ?? 0))
 
 const isPayer = ref(payers.value.id === userId.value)
 
-const hintTitle = computed(() => isPayer.value ? '可回收' : '應支付')
+const hintTitle = computed(() => isPayer.value ? DebtStatus.Receivable : DebtStatus.Payable)
 const titleClass = computed(() => ({
   'title--to-pay': !isPayer.value,
   'title--to-receive': isPayer.value
@@ -132,7 +132,7 @@ const settlementContent = computed(() => {
       font-weight: $font_weight_semibold
       margin-bottom: 2px
       &--to-receive
-        color: $color_primary
+        color: $color_dark
       &--to-pay
         color: $color_secondary
       &--spent

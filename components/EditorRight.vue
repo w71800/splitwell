@@ -149,9 +149,9 @@ const topbarConfig = {
   align-items: center
   justify-content: center
   border-radius: 14px
-  border: 1px solid $color_line
+  border: 1px solid $color_muted
   background: #f7faf8
-  color: $color_muted
+  color: $color_dark
   cursor: pointer
   transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease
   svg
@@ -170,7 +170,7 @@ const topbarConfig = {
     color: #fff
   &:hover:not(.active)
     border-color: rgba($color_primary, 0.4)
-    color: $color_primary
+    color: $color_dark
 
 </style>
 
@@ -184,7 +184,7 @@ const topbarConfig = {
 
 #splitor input[type='checkbox']
   +block_size(22px)
-  border: 1.5px solid rgba($color_ink, 0.18)
+  border: 1.5px solid $color_muted
   background-color: #fff
   background-image: none
   flex-shrink: 0

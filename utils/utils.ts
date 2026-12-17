@@ -354,8 +354,8 @@ export function getComplement(source: any[], target: any[]): any[] {
 }
 
 export enum DebtStatus {
-  Receivable = '可回收',
-  Payable = '應支付',
+  Receivable = '應收',
+  Payable = '應付',
   Settled = '無欠款'
 }
 

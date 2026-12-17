@@ -57,7 +57,7 @@ const onBound = (bound: 'from' | 'to', event: Event) => {
     font-weight: $font_weight_semibold
 
   &__back
-    color: rgba(#fff, 0.92)
+    color: #fff
     font-size: .85rem
     font-weight: $font_weight_medium
 
@@ -75,7 +75,7 @@ const onBound = (bound: 'from' | 'to', event: Event) => {
     span
       flex-shrink: 0
       width: 1.2em
-      color: rgba(#fff, 0.92)
+      color: #fff
       font-size: .8rem
       font-weight: $font_weight_medium
 
@@ -97,7 +97,7 @@ const onBound = (bound: 'from' | 'to', event: Event) => {
   &__to
     display: none
     flex-shrink: 0
-    color: rgba(#fff, 0.92)
+    color: #fff
     font-size: .85rem
 
   &.box-shadow

@@ -87,13 +87,13 @@ $padding: 20px
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06)
     &::placeholder
       text-align: left
-      color: #a3ada8
+      color: $color_muted
   .tags
     padding-left: $padding
     padding-right: $padding
     display: flex
   .tags__hint
-    color: rgba(#fff, .92)
+    color: #fff
     display: inline-block
     font-weight: $font_weight_medium
     font-size: .8rem
@@ -108,8 +108,6 @@ $padding: 20px
     margin-bottom: -8px
     
   .tag
-    opacity: 0.9
-    cursor: pointer
     color: $color_primary
     font-weight: $font_weight_medium
     font-size: .75rem
@@ -118,11 +116,11 @@ $padding: 20px
     border-radius: 999px
     margin-right: 8px
     margin-bottom: 8px
+    cursor: pointer
     transition: background-color 0.16s ease, color 0.16s ease
     &.active
-      opacity: 1
-      background-color: $color_secondary
-      color: #fff
+      background-color: $color_soft
+      color: $color_ink
 
 .search-input.box-shadow
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08)

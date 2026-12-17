@@ -69,7 +69,7 @@ const displayAvatar = (group) => group.avatar ?? '/avatars/default.png'
   border-radius: 50%
   background: #fff
   color: $color_muted
-  box-shadow: 0 1px 2px rgba(28, 48, 38, 0.06)
+  box-shadow: 0 1px 2px rgba(40, 61, 54, 0.06)
   cursor: pointer
   svg
     display: block

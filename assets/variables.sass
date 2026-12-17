@@ -1,11 +1,22 @@
-$color_primary: #35b78d
-$color_secondary: #ff5216
-$color_text: #666
-$color_ink: #24312c
-$color_muted: #6e7b75
-$color_line: rgba(36, 49, 44, 0.08)
-$color_canvas: #eef3f0
-$shadow_float: 0 16px 40px rgba(28, 48, 38, 0.08)
+// 品牌色 A3-2。色碼以這份為準，global.sass 的 :root 會同步輸出 --sw-*。
+// 米白底上的 primary、text-secondary 不足一般文字對比，連結與按下改用 dark。
+$color_primary: #527D70
+$color_dark: #3D6357
+$color_brand_secondary: #C3D8C8
+$color_soft: #E7EFE9
+$color_canvas: #F5F7F3
+$color_surface: #FFFFFF
+$color_ink: #283D36
+$color_text: #68786F
+$color_muted: #68786F
+$color_line: #DCE5DD
+// 成功、警告、錯誤沿用既有色。$color_secondary 仍是錯誤／應付，不是標誌右半。
+$color_success: #F15A24
+$color_warning: #FFC53D
+$color_error: #E23B4A
+$color_accent: $color_warning
+$color_secondary: $color_error
+$shadow_float: 0 16px 40px rgba(40, 61, 54, 0.08)
 $breakpoint_mobile: 768px
 $breakpoint_tablet: 992px
 $breakpoint_desktop: 1200px
@@ -17,6 +28,14 @@ $font_weight_medium: 500
 $font_weight_semibold: 600
 $font_weight_bold: 700
 $max_width: 576px
+
+@mixin press_primary
+  background-color: $color_primary
+  color: $color_surface
+  &:hover:not(:disabled),
+  &:active:not(:disabled)
+    background-color: $color_dark
+    filter: none
 
 @mixin block_size($w, $h: $w)
   width: $w

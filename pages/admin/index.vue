@@ -148,18 +148,19 @@ button
   padding: 6px 12px
   border: none
   border-radius: 999px
-  background: $color_primary
-  color: #fff
   font-size: 0.85rem
   cursor: pointer
+  +press_primary
   &:disabled
     opacity: 0.45
     cursor: default
 
-.ghost
+button.ghost,
+button.ghost:hover,
+button.ghost:active
   background: transparent
   color: $color_muted
-  border: 1px solid $color_line
+  border: 1px solid $color_muted
 
 .error,
 .empty,

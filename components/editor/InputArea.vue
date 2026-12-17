@@ -153,9 +153,9 @@ watch(record, (current) => {
         &.active
           border-color: rgba($color_primary, 0.45)
           background: rgba($color_primary, 0.12)
-          color: $color_primary
+          color: $color_dark
           svg
-            color: $color_primary
+            color: $color_dark
             transform: rotate(180deg)
   
   .currency-list

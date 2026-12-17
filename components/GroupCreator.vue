@@ -177,7 +177,7 @@ const submit = async () => {
   &.selected
     border-color: rgba($color_primary, 0.45)
     background: rgba($color_primary, 0.12)
-    color: $color_primary
+    color: $color_dark
 
 .error
   margin-top: 16px

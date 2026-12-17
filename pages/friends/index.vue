@@ -262,7 +262,7 @@ h2
   border: 1px solid $color_line
   background: #fff
   color: $color_muted
-  box-shadow: 0 1px 2px rgba(28, 48, 38, 0.06)
+  box-shadow: 0 1px 2px rgba(40, 61, 54, 0.06)
   svg
     display: block
     width: 20px
@@ -312,16 +312,18 @@ button
   border: none
   border-radius: 999px
   padding: 8px 14px
-  background: $color_primary
-  color: #fff
   font-weight: $font_weight_semibold
   cursor: pointer
+  +press_primary
   &:disabled
     opacity: 0.6
     cursor: default
   &.ghost
     background: transparent
     color: $color_secondary
+    &:hover,
+    &:active
+      background: transparent
 
 .results,
 .requests

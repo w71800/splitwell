@@ -60,7 +60,7 @@
 
 .caption
   margin-top: 18px
-  color: $color_primary
+  color: $color_dark
   font-size: 0.9rem
   font-weight: $font_weight_medium
   letter-spacing: 0.14em

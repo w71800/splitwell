@@ -153,7 +153,7 @@ const handleDeleteRecord = async () => {
     align-items: center
     font-size: .78rem
     font-weight: $font_weight_semibold
-    color: $color_primary
+    color: $color_dark
   &__group
     padding: 5px 10px 5px 8px
     border-radius: 999px

@@ -1,7 +1,6 @@
 <template lang="pug">
 .side-notification(
   :class="{ showing: isShowing, success: config.style === 'success', error: config.style === 'error' }"
-  :style="{ '--theme-color': config.color }"
   )
   .content
     .icon
@@ -23,8 +22,7 @@ const config = computed(() => {
   return {
     text: notificationText?.value || (success ? '處理成功！' : '處理失敗！'),
     style: success ? 'success' : 'error',
-    icon: success ? '/notification/success.png' : '/notification/error.png',
-    color: success ? '#35b78d' : '#ff5216'
+    icon: success ? '/notification/success.png' : '/notification/error.png'
   }
 })
 
@@ -63,7 +61,7 @@ const config = computed(() => {
   border: 1px solid $color_line
   border-radius: 14px
   overflow: hidden
-  box-shadow: 0 12px 32px rgba(28, 48, 38, 0.12)
+  box-shadow: 0 12px 32px rgba(40, 61, 54, 0.12)
   opacity: 0
   transform: translateY(12px)
   z-index: 999
@@ -81,7 +79,7 @@ const config = computed(() => {
   font-size: 1.1rem
   font-weight: $font-weight-bold
   line-height: 1.35
-  color: var(--theme-color)
+  color: $color_ink
   top: 1px // 視覺微調
 
 
@@ -108,9 +106,13 @@ const config = computed(() => {
 
 
 .success
+  --theme-color: #{$color_success}
   .icon
     img
       transform: translateY(2px)
+
+.error
+  --theme-color: #{$color_error}
 
 
 .side-notification.showing
