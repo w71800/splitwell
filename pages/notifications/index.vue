@@ -60,8 +60,12 @@ onMounted(async () => {
   &.link
     cursor: pointer
   &.fresh
-    border-color: rgba($color_primary, 0.45)
-    background: rgba($color_primary, 0.06)
+    border-color: $color_accent
+    background: $color_accent_soft
+    .title,
+    .body,
+    time
+      color: $color_accent
 
 .title
   color: $color_ink

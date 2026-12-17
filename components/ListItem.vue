@@ -28,7 +28,7 @@ const { id, avatar, name: title } = props
 .list-item
   padding: 12px 4px
   border-bottom: 1px solid $color_line
-  color: $color_text
+  color: $color_dark
   border-radius: 14px
   transition: background-color 0.16s ease
   &:hover
@@ -42,8 +42,8 @@ const { id, avatar, name: title } = props
       width: 7px
       height: 7px
       margin-left: 12px
-      border-top: 1.5px solid #c5cdc8
-      border-right: 1.5px solid #c5cdc8
+      border-top: 1.5px solid $color_dark
+      border-right: 1.5px solid $color_dark
       transform: rotate(45deg)
       flex-shrink: 0
   &__icon
@@ -73,6 +73,6 @@ const { id, avatar, name: title } = props
     background: #f7faf8
     &:hover
       background: #fff
-      border-color: rgba($color_primary, 0.28)
+      border-color: $color_primary
       box-shadow: 0 8px 22px rgba(40, 61, 54, 0.06)
 </style>

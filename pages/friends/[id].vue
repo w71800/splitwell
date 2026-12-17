@@ -8,7 +8,7 @@
 .page.friends-page
   .container
     Header(:title="friend?.displayName" :summary="partialSummary")
-    Button.settleup-button(@click="handleSettleUp" themeColor="secondary") 結算
+    Button.settleup-button(@click="handleSettleUp" themeColor="primary") 結算
   .records
     Record(v-for="record in displayRecords" :key="record.id" :record="record")
 </template>

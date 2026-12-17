@@ -1,5 +1,5 @@
-// 品牌色 A3-2。色碼以這份為準，用途見 docs/brand.md。global.sass 的 :root 會同步輸出 --sw-*。
-// 米白底上的 primary、text-secondary 不足一般文字對比，連結與按下改用 dark。
+// 品牌色 v1.1。色碼以這份為準，用途見 docs/brand.md。global.sass 會同步輸出 --sw-*。
+// 米白底上的 primary、text-secondary 不足一般文字對比，連結與輔助說明改用 dark。
 $color_primary: #527D70
 $color_dark: #3D6357
 $color_brand_secondary: #C3D8C8
@@ -7,15 +7,25 @@ $color_soft: #E7EFE9
 $color_canvas: #F5F7F3
 $color_surface: #FFFFFF
 $color_ink: #283D36
+// text-secondary。只放白底。米白底的輔助說明用 $color_dark（--sw-muted）。
 $color_text: #68786F
 $color_muted: #68786F
 $color_line: #DCE5DD
-// 成功、警告、錯誤沿用既有色。紅色只用於警告與錯誤。未讀徽章仍用黃色。
-$color_success: #F15A24
-$color_warning: #FFC53D
-$color_error: #E23B4A
-$color_accent: $color_warning
-$color_secondary: $color_error
+$color_accent: #AC482B
+$color_accent_light: #FFD1AE
+$color_accent_soft: #FFEDDF
+$color_danger: #B3263E
+$color_danger_dark: #8E1D32
+$color_danger_light: #F2B8C1
+$color_danger_soft: #FCEBEC
+$color_action_pressed: #304F46
+$color_destructive_pressed: #73152B
+// 淺色角色。成功是結清，陶土橘是待處理，蔓越莓紅只給錯誤與破壞性操作。
+$color_success: $color_dark
+$color_success_bg: $color_soft
+$color_error: $color_danger
+$color_error_bg: $color_danger_soft
+$color_secondary: $color_danger
 $shadow_float: 0 16px 40px rgba(40, 61, 54, 0.08)
 $breakpoint_mobile: 768px
 $breakpoint_tablet: 992px
@@ -32,10 +42,29 @@ $max_width: 576px
 @mixin press_primary
   background-color: $color_primary
   color: $color_surface
-  &:hover:not(:disabled),
-  &:active:not(:disabled)
+  &:hover:not(:disabled)
     background-color: $color_dark
     filter: none
+  &:active:not(:disabled)
+    background-color: $color_action_pressed
+    filter: none
+  &:disabled
+    background-color: $color_soft
+    color: $color_ink
+    opacity: 1
+    cursor: default
+    box-shadow: none
+    filter: none
+
+@mixin status_error
+  color: $color_error
+  background-color: $color_error_bg
+  border-radius: 12px
+
+@mixin status_success
+  color: $color_success
+  background-color: $color_success_bg
+  border-radius: 999px
 
 @mixin block_size($w, $h: $w)
   width: $w

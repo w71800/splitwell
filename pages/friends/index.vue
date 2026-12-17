@@ -315,12 +315,11 @@ button
   font-weight: $font_weight_semibold
   cursor: pointer
   +press_primary
-  &:disabled
-    opacity: 0.6
-    cursor: default
-  &.ghost
+  &.ghost,
+  &.ghost:disabled
     background: transparent
-    color: $color_secondary
+    color: $color_danger
+    opacity: 1
     &:hover,
     &:active
       background: transparent

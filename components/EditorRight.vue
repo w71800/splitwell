@@ -149,7 +149,7 @@ const topbarConfig = {
   align-items: center
   justify-content: center
   border-radius: 14px
-  border: 1px solid $color_muted
+  border: 1px solid $color_primary
   background: #f7faf8
   color: $color_dark
   cursor: pointer
@@ -222,7 +222,10 @@ const topbarConfig = {
       color: $color_ink
       font-weight: $font_weight_semibold
   .settled
-    color: $color_ink
+    display: inline-block
+    margin-top: 6px
+    padding: 2px 8px
+    +status_success
     font-weight: $font_weight_medium
 
 
@@ -250,7 +253,8 @@ const topbarConfig = {
     color: $color_ink
     font-variant-numeric: tabular-nums
     &::placeholder
-      color: rgba($color_muted, 0.45)
+      color: $color_text
+      opacity: 1
       font-size: 0.95rem
       text-align: right
 </style>
@@ -287,7 +291,7 @@ const topbarConfig = {
       font-size: 0.9rem
       font-weight: $font_weight_medium
   span
-    color: $color_muted
+    color: $color_dark
     font-weight: $font_weight_regular
 
 

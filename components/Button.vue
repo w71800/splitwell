@@ -40,12 +40,13 @@ const customStyle = computed(() => {
     +press_primary
 
   &.secondary
-    background-color: $color_brand_secondary
+    background-color: $color_surface
     color: $color_ink
     border-color: $color_primary
     &:hover,
     &:active
       background-color: $color_soft
+      box-shadow: inset 0 0 0 1px $color_primary
 
   &.custom
     color: $color_surface

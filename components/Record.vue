@@ -145,8 +145,10 @@ const settlementContent = computed(() => {
   &--settlement
     justify-content: flex-start
     .settlement-content
+      display: inline-block
+      padding: 2px 8px
       font-size: .9rem
-      color: $color_muted
+      +status_success
     .record__date
       margin-right: 12px
 

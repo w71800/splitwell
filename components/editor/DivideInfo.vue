@@ -61,6 +61,6 @@ const splitorText = computed(() => {
 
   &:hover
     background: #fff
-    border-color: rgba($color_primary, 0.35)  
+    border-color: $color_primary  
 
 </style>

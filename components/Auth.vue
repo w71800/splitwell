@@ -214,7 +214,7 @@ form input
     color: $color_text
   
   &:placeholder-shown
-    border: 1px solid $color_text
+    border: 1px solid $color_primary
 
   &:not(:placeholder-shown)
     border: 1px solid $color_dark
@@ -260,6 +260,8 @@ form button
 .switch
   grid-row: 3 / 4
   color: $color_dark
+  text-decoration: underline
+  text-underline-offset: 3px
   font-size: 13px
   text-align: center
   cursor: pointer
@@ -278,5 +280,6 @@ form button
   &.success
     color: $color_dark
   &.error
-    color: $color_error
+    +status_error
+    padding: 6px 10px
 </style>

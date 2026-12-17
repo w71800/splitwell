@@ -105,7 +105,8 @@ watch(record, (current) => {
       text-align: left
       min-width: 100px
     input::placeholder
-      color: rgba($color_muted, 0.7)
+      color: $color_text
+      opacity: 1
       font-weight: $font_weight_regular
     
   
@@ -145,15 +146,15 @@ watch(record, (current) => {
         svg
           width: 16px
           height: 16px
-          color: $color_muted
+          color: $color_dark
           transition: transform 0.16s ease, color 0.16s ease
         &:hover
-          border-color: rgba($color_primary, 0.45)
+          border-color: $color_primary
           background: rgba($color_primary, 0.08)
         &.active
-          border-color: rgba($color_primary, 0.45)
-          background: rgba($color_primary, 0.12)
-          color: $color_dark
+          border-color: $color_primary
+          background: $color_soft
+          color: $color_ink
           svg
             color: $color_dark
             transform: rotate(180deg)

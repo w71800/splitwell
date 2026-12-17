@@ -127,9 +127,8 @@ const displayLabel = computed(() => {
 
 const statusClass = computed(() => {
   return (item: Summary['partial'][number]) => {
-    if (item.status === DebtStatus.Receivable) {
-      return 'isPayer'
-    }
+    if (item.status === DebtStatus.Receivable) return 'isPayer'
+    if (item.status === DebtStatus.Settled) return 'isSettled'
     return ''
   }
 })
@@ -222,14 +221,15 @@ const statusClass = computed(() => {
 
 .avatar-error
   margin: 8px 20px 0
-  color: $color_secondary
+  padding: 8px 12px
   font-size: 0.85rem
+  +status_error
   
 .summary
   margin: 14px 20px 0
   padding: 14px 16px
   font-size: 14px
-  color: $color_muted
+  color: $color_dark
   background: #f7faf8
   border: 1px solid $color_line
   border-radius: 16px
@@ -252,6 +252,9 @@ const statusClass = computed(() => {
     &.isPayer,
     &:not(.isPayer)
       color: $color_ink
+    &.isSettled
+      +status_success
+      padding: 1px 8px
   &__value
     margin-left: auto
     font-weight: $font_weight_semibold

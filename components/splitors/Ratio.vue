@@ -70,7 +70,9 @@ watch(
       font-weight: $font-weight-bold
       color: $color_ink
       &.settled
-        color: $color_ink
+        display: inline-block
+        padding: 0 6px
+        +status_success
 
 .avatar
   border-radius: 50%

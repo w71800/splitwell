@@ -262,20 +262,23 @@ button
   font-weight: $font_weight_semibold
   cursor: pointer
   +press_primary
-  &:disabled
-    opacity: 0.45
-    cursor: default
 
 button.ghost,
-button.ghost:hover,
-button.ghost:active
-  background: transparent
-  color: $color_muted
-  border: 1px solid $color_muted
+button.ghost:disabled
+  background: $color_surface
+  color: $color_ink
+  border: 1px solid $color_primary
+  opacity: 1
+button.ghost:hover:not(:disabled),
+button.ghost:active:not(:disabled)
+  background: $color_soft
+  color: $color_ink
+  box-shadow: inset 0 0 0 1px $color_primary
 
 .error
   margin-top: 12px
+  padding: 8px 12px
   text-align: center
-  color: $color_secondary
+  +status_error
   font-size: 0.85rem
 </style>

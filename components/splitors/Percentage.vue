@@ -70,6 +70,12 @@ watch(
   span:nth-child(2)
     color: $color_ink
 
+.settled
+  display: inline-block
+  margin-top: 6px
+  padding: 2px 8px
+  +status_success
+
 .avatar
   border-radius: 50%
   overflow: hidden

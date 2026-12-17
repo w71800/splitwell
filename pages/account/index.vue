@@ -280,15 +280,21 @@ h1
     width: 16px
     height: 16px
   &:disabled
-    opacity: 0.45
+    background: $color_soft
+    color: $color_ink
+    opacity: 1
     cursor: default
   &.save
     background: $color_primary
     border-color: transparent
     color: #fff
-    &:hover:not(:disabled),
-    &:active:not(:disabled)
+    &:hover:not(:disabled)
       background: $color_dark
+    &:active:not(:disabled)
+      background: $color_action_pressed
+    &:disabled
+      background: $color_soft
+      color: $color_ink
 
 .file
   display: none
@@ -308,8 +314,9 @@ h1
 
 .form-error
   margin-top: 8px
-  color: $color_secondary
+  padding: 8px 12px
   font-size: 0.85rem
+  +status_error
 
 .email
   margin-top: 6px
@@ -319,6 +326,8 @@ h1
   display: inline-block
   margin: 22px auto 0
   color: $color_dark
+  text-decoration: underline
+  text-underline-offset: 3px
   font-weight: $font_weight_semibold
   padding: 8px 18px
   border-radius: 999px
@@ -327,15 +336,15 @@ h1
 .signout
   margin: 28px auto 0
   width: fit-content
-  color: $color_secondary
+  color: $color_danger
   font-weight: $font_weight_semibold
   padding: 8px 18px
   border-radius: 999px
-  background: rgba($color_secondary, 0.08)
+  background: $color_danger_soft
   cursor: pointer
   transition: background-color 0.16s ease
   &:hover
-    background: rgba($color_secondary, 0.14)
+    background: $color_danger_soft
 
 @media screen and (min-width: $layout_desktop)
   .page

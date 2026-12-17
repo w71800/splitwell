@@ -59,7 +59,7 @@ const { personalSpending } = storeToRefs(useRecordsStore())
     p
       font-size: .85rem
       font-weight: $font_weight_medium
-      color: $color_muted
+      color: $color_ink
       font-variant-numeric: tabular-nums
 
 .no-records

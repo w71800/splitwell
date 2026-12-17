@@ -359,8 +359,9 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
     height: 18px
     padding: 0 5px
     border-radius: 999px
-    background: $color_accent
-    color: $color_ink
+    background: $color_accent_soft
+    color: $color_accent
+    border: 1px solid $color_accent
     font-size: 0.68rem
     font-weight: $font_weight_bold
     display: flex

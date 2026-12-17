@@ -12,6 +12,66 @@
   --sw-text: #{$color_ink}
   --sw-text-secondary: #{$color_text}
   --sw-border: #{$color_line}
+  --sw-accent: #{$color_accent}
+  --sw-accent-light: #{$color_accent_light}
+  --sw-accent-soft: #{$color_accent_soft}
+  --sw-danger: #{$color_danger}
+  --sw-danger-dark: #{$color_danger_dark}
+  --sw-danger-light: #{$color_danger_light}
+  --sw-danger-soft: #{$color_danger_soft}
+  --sw-page: #{$color_canvas}
+  --sw-panel: #{$color_surface}
+  --sw-body: #{$color_ink}
+  --sw-muted: #{$color_dark}
+  --sw-line: #{$color_line}
+  --sw-outline: #{$color_primary}
+  --sw-focus: #{$color_dark}
+  --sw-link: #{$color_dark}
+  --sw-action: #{$color_primary}
+  --sw-action-hover: #{$color_dark}
+  --sw-action-pressed: #{$color_action_pressed}
+  --sw-on-action: #{$color_surface}
+  --sw-selected: #{$color_soft}
+  --sw-success: #{$color_success}
+  --sw-success-bg: #{$color_success_bg}
+  --sw-attention: #{$color_accent}
+  --sw-attention-bg: #{$color_accent_soft}
+  --sw-error: #{$color_error}
+  --sw-error-bg: #{$color_error_bg}
+  --sw-destructive: #{$color_danger}
+  --sw-destructive-hover: #{$color_danger_dark}
+  --sw-destructive-pressed: #{$color_destructive_pressed}
+  --sw-on-destructive: #{$color_surface}
+  --sw-disabled: #{$color_ink}
+  --sw-disabled-bg: #{$color_soft}
+
+:root[data-theme="dark"]
+  color-scheme: dark
+  --sw-page: #14231F
+  --sw-panel: #20342D
+  --sw-body: #{$color_canvas}
+  --sw-muted: #{$color_brand_secondary}
+  --sw-line: #395047
+  --sw-outline: #91B5A5
+  --sw-focus: #{$color_brand_secondary}
+  --sw-link: #{$color_brand_secondary}
+  --sw-action: #{$color_brand_secondary}
+  --sw-action-hover: #D4E7D9
+  --sw-action-pressed: #ACCBB7
+  --sw-on-action: #14231F
+  --sw-selected: #304F46
+  --sw-success: #{$color_brand_secondary}
+  --sw-success-bg: #284339
+  --sw-attention: #{$color_accent_light}
+  --sw-attention-bg: #492E21
+  --sw-error: #{$color_danger_light}
+  --sw-error-bg: #4B242D
+  --sw-destructive: #{$color_danger_light}
+  --sw-destructive-hover: #FFD0D6
+  --sw-destructive-pressed: #E69BA9
+  --sw-on-destructive: #381019
+  --sw-disabled: #{$color_brand_secondary}
+  --sw-disabled-bg: #30453D
 
 *
   box-sizing: border-box
@@ -78,7 +138,6 @@ input
   padding: 2px 0px
 
 input[type='text']:focus
-  outline: none
   box-shadow: inset 0 -1px 0 $color_primary
 
 :focus-visible
@@ -87,7 +146,7 @@ input[type='text']:focus
 
 input[type='checkbox']
   +block-size(30px)
-  border: 2px solid $color_muted
+  border: 2px solid $color_primary
   cursor: pointer
   border-radius: 50%
   background-color: none
@@ -151,8 +210,8 @@ input[type='number']
   --dp-border-color-hover: #{rgba($color_primary, 0.45)}
   --dp-border-color-focus: #{$color_primary}
   --dp-icon-color: #{$color_muted}
-  --dp-disabled-color: #f7faf8
-  --dp-disabled-color-text: #a3ada8
+  --dp-disabled-color: #{$color_soft}
+  --dp-disabled-color-text: #{$color_ink}
   --dp-highlight-color: #{rgba($color_primary, 0.14)}
   --dp-border-radius: 16px
   --dp-cell-border-radius: 999px

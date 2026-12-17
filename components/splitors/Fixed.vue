@@ -55,6 +55,12 @@ watch(
 </script>
 
 <style scoped lang="sass">
+.settled
+  display: inline-block
+  margin-top: 6px
+  padding: 2px 8px
+  +status_success
+
 .avatar
   border-radius: 50%
   overflow: hidden

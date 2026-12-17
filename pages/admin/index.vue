@@ -151,16 +151,18 @@ button
   font-size: 0.85rem
   cursor: pointer
   +press_primary
-  &:disabled
-    opacity: 0.45
-    cursor: default
 
 button.ghost,
-button.ghost:hover,
-button.ghost:active
-  background: transparent
-  color: $color_muted
-  border: 1px solid $color_muted
+button.ghost:disabled
+  background: $color_surface
+  color: $color_ink
+  border: 1px solid $color_primary
+  opacity: 1
+button.ghost:hover:not(:disabled),
+button.ghost:active:not(:disabled)
+  background: $color_soft
+  color: $color_ink
+  box-shadow: inset 0 0 0 1px $color_primary
 
 .error,
 .empty,
@@ -169,7 +171,8 @@ button.ghost:active
 
 .error,
 .row-error
-  color: $color_secondary
+  padding: 8px 12px
+  +status_error
 
 @media screen and (min-width: $layout_desktop)
   .admin

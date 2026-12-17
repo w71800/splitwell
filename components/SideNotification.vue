@@ -89,7 +89,7 @@ const config = computed(() => {
   display: flex
   align-items: center
   justify-content: center
-  background-color: var(--theme-color)
+  background-color: var(--theme-bg)
   img
     +block_size(60%)
     object-fit: contain
@@ -107,12 +107,14 @@ const config = computed(() => {
 
 .success
   --theme-color: #{$color_success}
+  --theme-bg: #{$color_success_bg}
   .icon
     img
       transform: translateY(2px)
 
 .error
   --theme-color: #{$color_error}
+  --theme-bg: #{$color_error_bg}
 
 
 .side-notification.showing

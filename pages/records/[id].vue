@@ -180,7 +180,7 @@ const handleDeleteRecord = async () => {
     cursor: pointer
     transition: background-color 0.16s ease
     &:hover
-      background: rgba($color_secondary, 0.08)
+      background: $color_danger_soft
     .icon
       +block_size(20px)
       margin: 0

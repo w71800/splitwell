@@ -44,7 +44,7 @@ const displayRecords = computed(() => filterRecords(records.value, { tags: activ
   .meta
     font-size: .8rem
     font-weight: $font_weight_medium
-    color: $color_muted
+    color: $color_dark
 .no-records
   text-align: center
   margin-top: 48px

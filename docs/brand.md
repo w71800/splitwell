@@ -1,80 +1,128 @@
-# splitwell｜分得好
+# splitwell｜分得好 · v1.1
 
 **共享生活，清楚分帳。** 這句是暫定文案，改 `utils/brand.ts` 的 `brandTagline`。產品名稱在同一個檔案的 `brandName`。
 
-介面維持淺色。`color-scheme: light`，不要另做一套深色主題。深色底只影響標誌要選哪一張。
+色碼只維護 `assets/variables.sass`。`assets/global.sass` 的 `:root` 用這些變數輸出 `--sw-*`。介面預設淺色。深色角色寫在 `:root[data-theme="dark"]`，元件目前仍使用淺色 Sass，還沒有切換開關。
 
-## 色彩從哪裡改
+對比用線性化 sRGB 相對亮度，比值是 (亮側 + 0.05) / (暗側 + 0.05)。一般文字 AA 要到 4.5:1。大字（18pt，或粗體 14pt 以上）要到 3:1。辨識控制項所需的圖形和邊界通常要到 3:1。實測見 [contrast.md](contrast.md)。
 
-色碼只維護 `assets/variables.sass`。`assets/global.sass` 的 `:root` 用這些變數輸出 `--sw-*`，不要在別處再抄一份色票。
+## 原始色票
 
-| Token | 色碼 | Sass | CSS | 用途 |
-|---|---|---|---|---|
-| primary | `#527D70` | `$color_primary` | `--sw-primary` | 主按鈕底，搭白字。必要的控制項外框也可以用 |
-| dark | `#3D6357` | `$color_dark` | `--sw-dark` | 淺底上的連結、圖示，以及主按鈕的按下狀態 |
-| secondary | `#C3D8C8` | `$color_brand_secondary` | `--sw-secondary` | 標誌右半、標籤底。文字用 text，不要用這個顏色寫字 |
-| soft | `#E7EFE9` | `$color_soft` | `--sw-soft` | 選取區塊底 |
-| background | `#F5F7F3` | `$color_canvas` | `--sw-background` | 頁面底、標誌左半 |
-| surface | `#FFFFFF` | `$color_surface` | `--sw-surface` | 卡片底、主按鈕上的字 |
-| text | `#283D36` | `$color_ink` | `--sw-text` | 內文、金額 |
-| text-secondary | `#68786F` | `$color_text`、`$color_muted` | `--sw-text-secondary` | 白底上的輔助文字 |
-| border | `#DCE5DD` | `$color_line` | `--sw-border` | 裝飾用分隔線 |
+| Token | 色碼 | Sass | CSS |
+|---|---|---|---|
+| primary | `#527D70` | `$color_primary` | `--sw-primary` |
+| dark | `#3D6357` | `$color_dark` | `--sw-dark` |
+| secondary | `#C3D8C8` | `$color_brand_secondary` | `--sw-secondary` |
+| soft | `#E7EFE9` | `$color_soft` | `--sw-soft` |
+| background | `#F5F7F3` | `$color_canvas` | `--sw-background` |
+| surface | `#FFFFFF` | `$color_surface` | `--sw-surface` |
+| text | `#283D36` | `$color_ink` | `--sw-text` |
+| text-secondary | `#68786F` | `$color_text`、`$color_muted` | `--sw-text-secondary` |
+| border | `#DCE5DD` | `$color_line` | `--sw-border` |
+| accent | `#AC482B` | `$color_accent` | `--sw-accent` |
+| accent-light | `#FFD1AE` | `$color_accent_light` | `--sw-accent-light` |
+| accent-soft | `#FFEDDF` | `$color_accent_soft` | `--sw-accent-soft` |
+| danger | `#B3263E` | `$color_danger` | `--sw-danger` |
+| danger-dark | `#8E1D32` | `$color_danger_dark` | `--sw-danger-dark` |
+| danger-light | `#F2B8C1` | `$color_danger_light` | `--sw-danger-light` |
+| danger-soft | `#FCEBEC` | `$color_danger_soft` | `--sw-danger-soft` |
 
-`$color_secondary` 不是品牌的 secondary。它連到 `$color_error`，只給警告和錯誤。品牌標籤底請用 `$color_brand_secondary` 或 `var(--sw-secondary)`。
+`$color_secondary` 連到 `$color_danger`，不是品牌的 secondary。標籤底用 `$color_brand_secondary`。`$color_muted` 是白底輔助文字；米白底請用 `$color_dark`，對應角色 `--sw-muted`。
 
-## 不要把標誌色拿去當文字
+primary、secondary 是標誌配色，不要拿來寫一般文字。白字配 primary 是 4.640:1。米白底上的 primary 是 4.304:1，text-secondary 是 4.325:1，一般文字改用 dark（6.242:1）或 text（10.757:1）。border 對白底只有 1.289:1，分隔線可以用；必要外框用 primary。透明、疊色、hover 要拿合成後的背景重算。
 
-primary、secondary 是標誌配色。一般文字不要用這兩個顏色。
+## 淺色角色
 
-對比用線性化 sRGB 相對亮度，比值是 (亮側 + 0.05) / (暗側 + 0.05)。一般文字 AA 要到 4.5:1。大字（18pt，或粗體 14pt 以上）要到 3:1。辨識控制項所需的圖形和邊界通常要到 3:1。全部組合見 [contrast.md](contrast.md)。
+元件用角色，不要在元件裡直接挑原始色。
 
-- 白字配 primary 是 4.640:1，主按鈕可以這樣配。
-- 米白底上的 primary 是 4.304:1，text-secondary 是 4.325:1，一般文字都不夠。改用 dark（6.242:1）或 text（10.757:1）。
-- border 對白底只有 1.289:1。分隔線可以用它；控制項必須被看見時，外框用 primary。
-- 深綠底配 secondary 是 4.479:1，普通字改用白色。
-- 透明、疊色、hover 要拿合成後的實際背景重算，不能沿用上表。
-
-金額用 text。應收、應付靠這兩個詞區分，不要再為方向加一個顏色。
-
-## 成功、警告、錯誤
-
-這三個不屬於品牌色票，沿用原本的色碼。
-
-| 用途 | 色碼 | Sass |
+| 角色 | 色碼 | 用途 |
 |---|---|---|
-| 成功 | `#F15A24` | `$color_success` |
-| 未讀徽章 | `#FFC53D` | `$color_warning`、`$color_accent` |
-| 警告與錯誤 | `#E23B4A` | `$color_error`、`$color_secondary` |
+| page | `#F5F7F3` | 頁面底 |
+| panel | `#FFFFFF` | 卡片、輸入框底 |
+| body | `#283D36` | 內文、金額、應收、應付 |
+| muted | `#3D6357` | 米白底上的輔助說明 |
+| line | `#DCE5DD` | 裝飾分隔線 |
+| outline | `#527D70` | 表單與按鈕的必要外框 |
+| focus | `#3D6357` | 2px 焦點環，間距 2px |
+| link | `#3D6357` | 連結，保留底線 |
+| action | `#527D70` | 主按鈕底 |
+| action-hover | `#3D6357` | 主按鈕懸停 |
+| action-pressed | `#304F46` | 主按鈕按下 |
+| on-action | `#FFFFFF` | 主按鈕文字 |
+| selected | `#E7EFE9` | 選取列、次要按鈕按下 |
+| success | `#3D6357` | 已結清文字 |
+| success-bg | `#E7EFE9` | 已結清底 |
+| attention | `#AC482B` | 待付款、未讀、逾期 |
+| attention-bg | `#FFEDDF` | 提醒底、未讀數字底 |
+| error | `#B3263E` | 錯誤文字 |
+| error-bg | `#FCEBEC` | 錯誤底 |
+| destructive | `#B3263E` | 刪除確認按鈕 |
+| destructive-hover | `#8E1D32` | 刪除確認懸停 |
+| destructive-pressed | `#73152B` | 刪除確認按下 |
+| on-destructive | `#FFFFFF` | 刪除確認文字 |
+| disabled | `#283D36` | 停用文字 |
+| disabled-bg | `#E7EFE9` | 停用底 |
 
-紅色只用於警告和錯誤，例如表單錯誤、登入失敗、拒絕、登出、刪除。不要拿來標應付或未分配金額。
+深色角色的色碼在 `assets/global.sass` 的 `:root[data-theme="dark"]`，對照見 [contrast.md](contrast.md) 的 dark 表。切換時只換角色，不反轉圖示。
+
+## 分帳情境
+
+應收、應付是方向，用 body，並保留這兩個詞。交易失敗另用錯誤色，餘額仍用一般文字。
+
+| 情境 | 文案示例 | 角色 |
+|---|---|---|
+| 一般帳目 | 午餐 · NT$350 | body |
+| 金額方向 | 應收 NT$350／應付 NT$350 | body |
+| 待付款 | 你還需支付 NT$350 | attention 配 attention-bg |
+| 待確認、未讀 | 有 2 筆分帳待確認 | attention，搭數字或圖示 |
+| 處理中 | 正在確認付款結果 | muted，搭進度指示 |
+| 已結清 | 已結清 · NT$350 | success 配 success-bg |
+| 付款失敗 | 付款失敗，請檢查付款方式 | error 配 error-bg |
+| 輸入錯誤 | 金額必須大於 0 | error，標出欄位 |
+| 刪除帳本 | 刪除「旅行」帳本 | destructive 配 on-destructive |
+
+取消、返回和一般應付金額不用危險色。結果尚未確認時，不要鼓勵重複付款。蔓越莓紅和主綠只有約 1.39:1，錯誤訊息放在 error-bg 上，不要直接疊在綠底。
+
+## 元件
+
+| 元件 | 文字 | 預設底 | 懸停 | 按下 |
+|---|---|---|---|---|
+| 新增、確認、重試、結算 | on-action | action | action-hover | action-pressed |
+| 刪除確認 | on-destructive | destructive | destructive-hover | destructive-pressed |
+| 次要按鈕、取消 | body | panel | selected | selected，加內框 |
+| 停用 | disabled | disabled-bg | 不變 | 不變 |
+| 選取列 | body | selected | selected | selected |
+| 提醒、未讀 | attention | attention-bg | — | — |
+| 錯誤摘要 | error | error-bg | — | — |
+| 結清 | success | success-bg | — | — |
+
+未讀數字是 attention 字配 attention-bg，並加 attention 外框，讓杏色塊在白底上看得見。提示和錯誤都要有文字，不能只靠顏色。
 
 ## 標誌
 
-母版是 160×160。底色 `#527D70`，圓角半徑 36。兩半圓半徑 44，圓心 (74, 73) 和 (86, 87)，中縫 12，右側低 14。保留這兩條路徑，不要改幾何、加描邊、陰影或漸層。
+母版 160×160，底色 `#527D70`，圓角半徑 36。兩半圓半徑 44，圓心 (74, 73) 和 (86, 87)。保留路徑，不要改幾何、加描邊、陰影或漸層。介面至少 24px，16px 只給很小的圖示。等比縮放，保留完整畫布。
 
 ```svg
 <path d="M74 29 A44 44 0 0 0 74 117 Z" fill="#F5F7F3"/>
 <path d="M86 43 A44 44 0 0 1 86 131 Z" fill="#C3D8C8"/>
 ```
 
-介面上至少 24px，16px 只給很小的圖示。等比縮放，保留完整畫布。
-
 | 檔案 | 用在哪 |
 |---|---|
-| `public/brand/mark.svg` | 主色或深綠底。左半 `#F5F7F3`，右半 `#C3D8C8` |
-| `public/brand/mark-on-light.svg` | 白底或米白底。左半 `#3D6357`，右半 `#527D70` |
+| `public/brand/mark.svg` | 主色或深綠底的透明雙色標誌 |
+| `public/brand/mark-on-light.svg` | 白底或米白底 |
+| `public/brand/app.svg` | 預設圓角圖示 |
+| `public/brand/app-light.svg`、`app-dark.svg` | 依周圍背景選的淺底、深底版 |
+| `public/brand/mono-dark.svg`、`mono-light.svg` | 單色，分別放淺底、深底 |
+| `public/brand/full-bleed.svg` | 滿版方底 |
 | `public/favicon.svg`、`public/favicon.ico` | 分頁圖示。ICO 含 16、32、48 px |
 | `public/apple-touch-icon.png` | 180 px，不透明方底 |
 | `public/icons/any-192.png`、`any-512.png` | PWA，圓角、外圍透明 |
 | `public/icons/maskable-192.png`、`maskable-512.png` | PWA 遮罩，不透明方底 |
 
-標誌旁邊已經有「分得好」時，圖片 `alt` 留空。標誌單獨當成回首頁的連結時，可存取名稱用「分得好首頁」。
-
-導覽和帳目裡的群組圖示是 `components/GroupIcon.vue`，不是品牌標誌。顏色跟所在表面走，淺底用 dark。
+標誌旁邊已經有「分得好」時，圖片 `alt` 留空。標誌單獨當成回首頁的連結時，可存取名稱用「分得好首頁」。群組圖示是 `components/GroupIcon.vue`，不是品牌標誌。
 
 ## 頁首
-
-網站放在根目錄。圖示網址若要改版，沿用 `?v=`，避免瀏覽器吃到舊檔。
 
 ```html
 <link rel="icon" href="/favicon.ico?v=a3-2" sizes="16x16 32x32 48x48">
@@ -85,4 +133,4 @@ primary、secondary 是標誌配色。一般文字不要用這兩個顏色。
 <meta name="apple-mobile-web-app-title" content="分得好">
 ```
 
-`public/site.webmanifest` 保留 `start_url`、`theme_color`、`background_color`。圖示要同時有 192 與 512 的 `any` 和 `maskable`。manifest 裡的圖示路徑相對於 manifest 本身。
+`public/site.webmanifest` 保留 `start_url`、`theme_color`、`background_color`，以及 192 與 512 的 `any` 和 `maskable`。

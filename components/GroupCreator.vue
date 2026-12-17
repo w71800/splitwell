@@ -119,7 +119,9 @@ const submit = async () => {
     width: 22px
     height: 22px
   &:disabled
-    opacity: 0.35
+    background: $color_soft
+    color: $color_ink
+    opacity: 1
     cursor: default
 
 .field
@@ -138,7 +140,7 @@ const submit = async () => {
     border-bottom: 1px solid $color_line
     padding: 8px 0
     &::placeholder
-      color: rgba($color_muted, 0.7)
+      color: $color_text
       font-weight: $font_weight_regular
 
 .members
@@ -175,12 +177,13 @@ const submit = async () => {
     font-size: 0.88rem
     font-weight: $font_weight_medium
   &.selected
-    border-color: rgba($color_primary, 0.45)
-    background: rgba($color_primary, 0.12)
-    color: $color_dark
+    border-color: $color_primary
+    background: $color_soft
+    color: $color_ink
 
 .error
   margin-top: 16px
-  color: $color_secondary
+  padding: 8px 12px
   font-size: 0.85rem
+  +status_error
 </style>
