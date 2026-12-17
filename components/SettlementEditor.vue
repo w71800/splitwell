@@ -119,7 +119,7 @@ const handleClick = async () => {
   justify-content: center
   border: none
   background: transparent
-  color: $color_primary
+  color: $color_dark
   cursor: pointer
   svg
     width: 22px
@@ -144,7 +144,7 @@ const handleClick = async () => {
     color: $color_ink
     font-weight: $font_weight_medium
     &.is-user
-      color: $color_primary
+      color: $color_dark
       font-weight: $font_weight_semibold
 
 .arrow

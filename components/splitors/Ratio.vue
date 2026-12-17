@@ -68,9 +68,9 @@ watch(
     margin-bottom: 0
     span:nth-child(1)
       font-weight: $font-weight-bold
-      color: $color_hint
+      color: $color_ink
       &.settled
-        color: $color_primary
+        color: $color_ink
 
 .avatar
   border-radius: 50%

@@ -108,18 +108,20 @@ $padding: 20px
     margin-bottom: -8px
     
   .tag
-    color: $color_primary
+    color: $color_ink
     font-weight: $font_weight_medium
     font-size: .75rem
-    background-color: #fff
+    background-color: $color_brand_secondary
+    border: 1px solid transparent
     padding: 4px 10px
     border-radius: 999px
     margin-right: 8px
     margin-bottom: 8px
     cursor: pointer
-    transition: background-color 0.16s ease, color 0.16s ease
+    transition: background-color 0.16s ease, border-color 0.16s ease
     &.active
       background-color: $color_soft
+      border-color: $color_primary
       color: $color_ink
 
 .search-input.box-shadow

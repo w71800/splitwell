@@ -249,10 +249,9 @@ const statusClass = computed(() => {
     color: $color_ink
   &__status
     font-weight: $font_weight_semibold
-    &.isPayer
-      color: $color_dark
+    &.isPayer,
     &:not(.isPayer)
-      color: $color_hint
+      color: $color_ink
   &__value
     margin-left: auto
     font-weight: $font_weight_semibold

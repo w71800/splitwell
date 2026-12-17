@@ -219,10 +219,10 @@ const topbarConfig = {
     color: $color_muted
     font-weight: $font_weight_regular
     span:nth-child(2)
-      color: $color_hint
+      color: $color_ink
       font-weight: $font_weight_semibold
   .settled
-    color: $color_primary
+    color: $color_ink
     font-weight: $font_weight_medium
 
 

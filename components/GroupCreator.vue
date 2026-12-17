@@ -113,7 +113,7 @@ const submit = async () => {
   justify-content: center
   border: none
   background: transparent
-  color: $color_primary
+  color: $color_dark
   cursor: pointer
   svg
     width: 22px

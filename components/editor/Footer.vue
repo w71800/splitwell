@@ -12,11 +12,13 @@
       span {{ group.name }}
   .group(:class="{ 'inactive': isGroupEmpty }" @click="isGroupRecommendActive = !isGroupRecommendActive")
     .icon
-      img(:src="groupIconSrc")
+      GroupIcon
     .group_name {{ record.group?.name || '無' }}
   .tags
     .icon.tag-icon(:class="{ 'is-empty': isTagsEmpty }")
-      img(:src="tagIconSrc")
+      svg(viewBox="0 0 24 24" fill="currentColor" aria-hidden="true")
+        path(d="M3.2 12.1V4.6A1.4 1.4 0 0 1 4.6 3.2h7.5a1.4 1.4 0 0 1 1 .4l7.9 7.9a1.4 1.4 0 0 1 0 2l-6.4 6.4a1.4 1.4 0 0 1-2 0L3.6 13.1a1.4 1.4 0 0 1-.4-1z")
+        circle(cx="8.1" cy="8.1" r="1.35" fill="#fff")
     .tag(v-for="(tag, index) in tags" :key="index")
       label #
       input(
@@ -58,9 +60,7 @@ const tagInputs = ref<HTMLInputElement[]>([])
 const currentParticipant = computed(() => record.value.participants?.find(participant => participant.id === userId.value))
 const tags = computed<string[]>(() => currentParticipant.value?.tags ?? [])
 const isTagsEmpty = computed(() => tags.value.length === 0 || tags.value.every(tag => tag.trim() === ''))
-const tagIconSrc = computed(() => isTagsEmpty.value ? '/icons/tag_inactive.png' : '/icons/tag_active.png')
 const isGroupEmpty = computed(() => record.value.group?.name.trim() == "" || !record.value.group)
-const groupIconSrc = computed(() => isGroupEmpty.value ? '/icons/group_inactive.png' : '/icons/group_active.png')
 const recommendGroups = computed(() => {
   if (!record.value.group) return groups.value
   else return groups.value ? getComplement(groups.value, [ record.value.group ]) : []
@@ -195,50 +195,64 @@ onUnmounted(() => {
     display: flex
     align-items: center
     gap: 8px
-    color: $color_primary
+    color: $color_dark
     font-size: 0.8rem
     font-weight: $font_weight_medium
     .icon
       +block_size(18px)
-    img
-      +block_size(100%)
-      object-fit: cover
+      flex-shrink: 0
+      color: $color_dark
+      svg
+        display: block
+        width: 100%
+        height: 100%
     input
       font-size: 0.8rem
       outline: none
       border: none
       color: $color_ink
       padding-left: 0px
+      background: transparent
       &:focus
         box-shadow: none
-  
-  .group
-    input
-      width: 70px
-  
+
+  .group_name
+    color: $color_ink
+
+  .group.inactive
+    color: $color_muted
+    .icon,
+    .group_name
+      color: $color_muted
+
   .tags
     flex-wrap: wrap
     justify-content: flex-start
-    input
-      color: $color_primary
-      min-width: 48px
-      &::placeholder
-        color: $color_muted
-        font-weight: $font_weight_regular
     .tag-icon.is-empty
-      opacity: 0.4
+      color: $color_muted
     .tag
       display: flex
       align-items: center
       gap: 2px
       margin-right: 4px
+      padding: 2px 4px 2px 8px
+      border-radius: 999px
+      background: $color_brand_secondary
+      border: 1px solid $color_primary
+      color: $color_ink
       label
-        color: $color_primary
+        color: $color_ink
         font-weight: $font_weight_semibold
         font-size: 0.8rem
       input
+        color: $color_ink
+        min-width: 48px
         padding-right: 0
         height: 20px
+        &::placeholder
+          color: $color_ink
+          opacity: 1
+          font-weight: $font_weight_regular
     .remove
       display: inline-flex
       align-items: center
@@ -248,35 +262,25 @@ onUnmounted(() => {
       padding: 0
       border: none
       background: transparent
-      color: $color_muted
+      color: $color_text
       cursor: pointer
       svg
         width: 12px
         height: 12px
         display: block
       &:hover
-        color: $color_secondary
+        color: $color_error
     .add_tag
       border: none
       background: transparent
       padding: 0
       cursor: pointer
+      color: $color_dark
       .icon
         +block_size(16px)
         img
           +block_size(100%)
           object-fit: cover
-
-  .tags, .group
-    &.inactive
-      opacity: 0.4
-  .group
-    span
-      color: $color_primary
-    span.no_exist
-      color: $color_muted
-  .group.inactive
-    color: $color_muted
 
 .recommend-groups
   position: absolute

@@ -131,10 +131,9 @@ const settlementContent = computed(() => {
       font-size: 0.75rem
       font-weight: $font_weight_semibold
       margin-bottom: 2px
-      &--to-receive
-        color: $color_dark
+      &--to-receive,
       &--to-pay
-        color: $color_hint
+        color: $color_ink
       &--spent
         color: $color_ink
     .value

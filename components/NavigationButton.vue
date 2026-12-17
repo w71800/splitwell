@@ -32,5 +32,5 @@ defineProps<{
     white-space: nowrap
     font-size: 1rem
     font-weight: $font_weight_semibold
-    color: $color_primary
+    color: $color_dark
 </style>

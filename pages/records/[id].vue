@@ -17,11 +17,13 @@
       .left
         .header__group(v-if="group")
           .icon
-            img(src="/icons/group_active.png")
+            GroupIcon
           span {{ group }}
         .header__tags(v-if="tags && tags.length > 0")
           .icon
-            img(src="/icons/tag_active.png")
+            svg(viewBox="0 0 24 24" fill="currentColor" aria-hidden="true")
+              path(d="M3.2 12.1V4.6A1.4 1.4 0 0 1 4.6 3.2h7.5a1.4 1.4 0 0 1 1 .4l7.9 7.9a1.4 1.4 0 0 1 0 2l-6.4 6.4a1.4 1.4 0 0 1-2 0L3.6 13.1a1.4 1.4 0 0 1-.4-1z")
+              circle(cx="8.1" cy="8.1" r="1.35" fill="#fff")
           span.tag(v-for="(tag, index) in tags" :key="`${tag}-${index}`") {{ `#${tag}` }}
       .header__trashcan(@click="handleDeleteRecord")
         .icon
@@ -100,7 +102,8 @@ const handleDeleteRecord = async () => {
 .icon
   +block_size(16px)
   margin-right: 6px
-  img
+  img, svg
+    display: block
     +block_size(100%)
     object-fit: contain
 .bottom
@@ -153,17 +156,21 @@ const handleDeleteRecord = async () => {
     align-items: center
     font-size: .78rem
     font-weight: $font_weight_semibold
-    color: $color_dark
+    color: $color_ink
+    .icon
+      color: $color_dark
   &__group
     padding: 5px 10px 5px 8px
     border-radius: 999px
-    background: rgba($color_primary, 0.1)
+    background: $color_soft
   &__tags
     gap: 6px
     .tag
       padding: 5px 10px
       border-radius: 999px
-      background: rgba($color_primary, 0.1)
+      background: $color_brand_secondary
+      border: 1px solid $color_primary
+      color: $color_ink
   &__trashcan
     +block_size(36px)
     display: flex

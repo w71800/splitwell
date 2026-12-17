@@ -194,6 +194,6 @@ watch(record, (current) => {
       color: $color_muted
     &.active
       font-weight: $font_weight_semibold
-      color: $color_primary
+      color: $color_dark
 
 </style>
