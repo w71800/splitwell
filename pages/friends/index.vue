@@ -9,10 +9,7 @@
           aria-label="加入好友"
           @click="toggleAdd"
         )
-          svg(viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true")
-            circle(cx="9" cy="8" r="3")
-            path(d="M3.5 19c.7-3.2 2.8-5 5.5-5s4.8 1.8 5.5 5" stroke-linecap="round")
-            path(d="M18 9v6M15 12h6" stroke-linecap="round")
+          UiIcon(name="member-add")
         .fields
           input(
             ref="queryInput"
@@ -67,9 +64,7 @@
           strong {{ person.name }}
           span.status 等待同意
   .empty(v-if="!people.length")
-    svg(viewBox="0 0 64 64" fill="currentColor" aria-hidden="true")
-      circle(cx="32" cy="20" r="12")
-      path(d="M8 56c3.2-15 11.2-22 24-22s20.8 7 24 22")
+    UiIcon(name="members")
     p 目前尚未有好友
 </template>
 

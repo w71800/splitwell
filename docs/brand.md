@@ -1,4 +1,4 @@
-# splitwell｜分得好 · v1.1
+# splitwell｜分得好 · v1.2
 
 **共享生活，清楚分帳。** 這句是暫定文案，改 `utils/brand.ts` 的 `brandTagline`。產品名稱在同一個檔案的 `brandName`。
 
@@ -120,7 +120,28 @@ primary、secondary 是標誌配色，不要拿來寫一般文字。白字配 pr
 | `public/icons/any-192.png`、`any-512.png` | PWA，圓角、外圍透明 |
 | `public/icons/maskable-192.png`、`maskable-512.png` | PWA 遮罩，不透明方底 |
 
-標誌旁邊已經有「分得好」時，圖片 `alt` 留空。標誌單獨當成回首頁的連結時，可存取名稱用「分得好首頁」。群組圖示是 `components/GroupIcon.vue`，不是品牌標誌。
+標誌旁邊已經有「分得好」時，圖片 `alt` 留空。標誌單獨當成回首頁的連結時，可存取名稱用「分得好首頁」。介面圖示和標誌分開，不要拿這組檔案換掉分頁圖示或 PWA 圖示。
+
+## 介面圖示
+
+![八款圖示](ui-icons.png)
+
+畫布 24×24，線寬 1.9，圓端點、圓角接合。母檔在 `public/icons/ui/`。站內由 `components/UiIcon.vue` 內嵌，`stroke` 使用 `currentColor`，顏色跟著周圍文字走。深色主題用同一版，不要反轉圖示。建議以 24 或 36 px 顯示，維持正方形，保留內距。
+
+套件裡的固定色不進站內。尤加利綠由主題的 action 或 dark 決定。灰綠 `#929F97` 在白底不到 3:1，未選取導覽改用 muted，已選取用 dark，並保留現有指示條。刪除圖示跟著 danger；只有紅底確認按鈕才改用 on-destructive。
+
+| 圖示 | 檔案 | 站內 |
+|---|---|---|
+| 帳本 | `public/icons/ui/wallet.svg` | 切換帳本。目前沒有這個控制項 |
+| 明細 | `public/icons/ui/receipt.svg` | 導覽「帳目總表」 |
+| 成員 | `public/icons/ui/members.svg` | 導覽「朋友」、朋友列表的空狀態 |
+| 設定 | `public/icons/ui/settings.svg` | 開啟設定。帳戶列仍用頭像 |
+| 刪除 | `public/icons/ui/trash.svg` | 帳目詳情的刪除 |
+| 群組 | `public/icons/ui/group.svg` | `components/GroupIcon.vue`：導覽「群組」、帳目上的群組、編輯器的群組、群組空狀態 |
+| 新增成員 | `public/icons/ui/member-add.svg` | 加入好友 |
+| 新增群組 | `public/icons/ui/group-add.svg` | 新增群組 |
+
+旁邊已經有文字時，圖示維持 `aria-hidden="true"`。純圖示按鈕要有具體的 `aria-label`。導覽用現有的選取狀態標出當前頁。加入好友和新增群組都保留名稱。點擊範圍建議至少 44×44 px。
 
 ## 頁首
 

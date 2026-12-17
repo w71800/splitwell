@@ -7,21 +7,9 @@
       aria-label="新增群組"
       @click="isCreating = !isCreating"
     )
-      svg(viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true")
-        circle(cx="7.2" cy="8.8" r="2.2")
-        circle(cx="12.4" cy="8.2" r="2.5")
-        path(d="M3.4 18c.55-2.7 2.2-4 4.4-4 1.4 0 2.6.6 3.4 1.5" stroke-linecap="round")
-        path(d="M8.8 18.4c.6-2.7 2.3-4.1 4.8-4.1 1.2 0 2.2.35 3 .95" stroke-linecap="round")
-        path(d="M18.1 12v5.2M15.5 14.6h5.2" stroke-linecap="round")
+      UiIcon(name="group-add")
   .empty(v-if="!groups?.length")
-    svg(viewBox="0 0 64 64" fill="currentColor" aria-hidden="true")
-      g(opacity="0.45")
-        circle(cx="16" cy="22" r="7")
-        path(d="M4 46.5c1.2-8.2 5.6-12.5 12-12.5s10.8 4.3 12 12.5")
-        circle(cx="48" cy="22" r="7")
-        path(d="M36 46.5c1.2-8.2 5.6-12.5 12-12.5s10.8 4.3 12 12.5")
-      circle(cx="32" cy="26" r="9")
-      path(d="M14 58c2.2-11 8-17 18-17s15.8 6 18 17")
+    UiIcon(name="group")
     p 目前尚未有群組
   .groups__list(v-if="groups?.length")
     ListItem(

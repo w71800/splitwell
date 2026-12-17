@@ -42,17 +42,9 @@ nav.navbar
     )
       template(v-if="!item.spacer")
         .img_wrapper
-          svg.nav-icon(v-if="item.path === '/friends'" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true")
-            circle(cx="32" cy="20" r="12")
-            path(d="M8 56c3.2-15 11.2-22 24-22s20.8 7 24 22")
-          GroupIcon.nav-icon(v-else-if="item.path === '/groups'")
-          svg.nav-icon(v-else-if="item.path === '/records'" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true")
-            rect(x="8" y="12" width="12" height="8" rx="2")
-            rect(x="26" y="12" width="30" height="8" rx="2")
-            rect(x="8" y="28" width="12" height="8" rx="2")
-            rect(x="26" y="28" width="30" height="8" rx="2")
-            rect(x="8" y="44" width="12" height="8" rx="2")
-            rect(x="26" y="44" width="30" height="8" rx="2")
+          UiIcon.nav-icon(v-if="item.path === '/friends'" name="members")
+          UiIcon.nav-icon(v-else-if="item.path === '/groups'" name="group")
+          UiIcon.nav-icon(v-else-if="item.path === '/records'" name="receipt")
           img(
             v-else
             :src="isActive(item.path) ? item.icon.active : item.icon.inactive" 
@@ -89,19 +81,11 @@ console.log(avatar);
 const navItems = computed(() => [
   { 
     name: '朋友', 
-    path: '/friends', 
-    icon: {
-      active: '/icons/friend_active.png',
-      inactive: '/icons/friend_inactive.png'
-    }
+    path: '/friends'
   },
   { 
     name: '群組', 
-    path: '/groups', 
-    icon: {
-      active: '/icons/group_active.png',
-      inactive: '/icons/group_inactive.png'
-    }
+    path: '/groups'
   },
   { spacer: true, path: '' },
   { 
@@ -403,11 +387,12 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
   align-content: center
   margin-bottom: 5px
 
-  img, .nav-icon
+  img
     +block_size(100%)
     object-fit: cover
   .nav-icon
     display: block
+    +block_size(100%)
     color: $color_muted
     transition: color 0.35s ease
 
