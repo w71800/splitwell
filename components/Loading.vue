@@ -1,44 +1,34 @@
 <template lang="pug">
   #loading
-    .spinner(:style="{ '--spinner-scale': props.spinnerScale }")
-      .spinner-dots(v-for="i in props.spinnerScale" :style="{ '--index': i-1 }")
-    .text Loading
-      span.dots {{ dots }}
+    .spinner
+      .spinner-dots(v-for="i in 3" :key="i" :style="{ '--index': i - 1 }")
+    p.caption
+      | 載入中
+      span.mark(v-for="i in 3" :key="`mark-${i}`" :style="{ '--index': i - 1 }") .
 </template>
 
-<script setup lang="ts">
-let interval: NodeJS.Timeout
-const props = withDefaults(defineProps<{
-  spinnerScale: number
-}>(), {
-  spinnerScale: 8
-})
-
-const dotsNumber = ref(3)
-
-const dots = computed(() => '.'.repeat(dotsNumber.value))
-
-
-onMounted(() => {
-  interval = setInterval(() => {
-    dotsNumber.value = dotsNumber.value === 3 ? 0 : dotsNumber.value + 1
-  }, 500)
-})
-
-onUnmounted(() => {
-  clearInterval(interval)
-})
-</script>
-
 <style scoped lang="sass">
-@keyframes pulse
-  $origin-scale: .8
-  0%
-    transform: scale($origin-scale)
-  50%
-    transform: scale(1.2)
-  100%
-    transform: scale($origin-scale)
+@keyframes hop
+  0%, 100%
+    transform: translateY(0) scale(1, 1)
+  12%
+    transform: translateY(4px) scale(1.35, 0.62)
+  30%
+    transform: translateY(-22px) scale(0.92, 1.08)
+  48%
+    transform: translateY(-34px) scale(1, 1)
+  66%
+    transform: translateY(4px) scale(1.4, 0.58)
+  80%
+    transform: translateY(-10px) scale(0.94, 1.08)
+  92%
+    transform: translateY(0) scale(1.1, 0.9)
+
+@keyframes blink
+  0%, 100%
+    opacity: 0.2
+  48%
+    opacity: 1
 
 #loading
   +block_size(100vw, 100vh)
@@ -54,47 +44,29 @@ onUnmounted(() => {
   backdrop-filter: blur(8px)
   -webkit-backdrop-filter: blur(8px)
 
-
-.spinner, .text
-  text-align: center
-  // +debug()
-
-
 .spinner
-  --spinner-size: 100px
-  +block_size(var(--spinner-size))
-  margin-bottom: 40px
   display: flex
-  justify-content: flex-start
-  align-items: center
-  img
-    +block_size(100%)
-    object-fit: contain
+  align-items: flex-end
+  justify-content: center
+  gap: 14px
+  height: 72px
   .spinner-dots
-    --dot-size: 15px
-    position: absolute
-    // 旋轉的 transform 套用在外層元素
-    transform-origin: calc(var(--spinner-size) / 2) calc(var(--dot-size) / 2)
-    transform: rotate(calc(360deg * var(--index) / var(--spinner-scale)))
-    &::after
-      content: ''
-      position: absolute
-      +block_size(var(--dot-size))
-      background-color: $color-primary
-      border-radius: 50%
-      transform-origin: center
-      animation: pulse 1.3s infinite
-      animation-delay: calc(var(--index) * 0.5s)
-  
+    +block_size(16px)
+    background-color: $color_primary
+    border-radius: 50%
+    transform-origin: center center
+    animation: hop 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite
+    animation-delay: calc(var(--index) * 0.18s)
 
-  
-.text
-  color: $color-primary
-  font-size: 2rem
-  font-weight: $font-weight-bold
-  span.dots
-    position: absolute
-    right: -5px
-    transform: translateX(100%)
-    letter-spacing: 2px
+.caption
+  margin-top: 18px
+  color: $color_primary
+  font-size: 0.9rem
+  font-weight: $font_weight_medium
+  letter-spacing: 0.14em
+
+.mark
+  display: inline-block
+  animation: blink 1.15s ease-in-out infinite
+  animation-delay: calc(var(--index) * 0.18s)
 </style>
