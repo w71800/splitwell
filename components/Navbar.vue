@@ -11,6 +11,16 @@ nav.navbar
   NuxtLink.navbar__brand(to="/friends")
     img(src="/auth/logo.png" alt="")
     span 分帳
+  Teleport(v-if="route.path !== '/auth'" to="body" :disabled="isDesktop")
+    NuxtLink.navbar__bell(
+      to="/notifications"
+      :class="{ active: route.path.startsWith('/notifications') }"
+      :aria-label="unreadCount ? `通知，${unreadCount} 則未讀` : '通知'"
+    )
+      svg(viewBox="0 0 24 24" fill="currentColor" aria-hidden="true")
+        path(d="M12 2a6 6 0 0 0-6 6v3.1L4.3 14.2A1.5 1.5 0 0 0 5.4 16.5h13.2a1.5 1.5 0 0 0 1.1-2.3L18 11.1V8a6 6 0 0 0-6-6zm0 20a3 3 0 0 0 2.8-2H9.2A3 3 0 0 0 12 22z")
+      span.label 通知
+      span.badge(v-if="unreadCount") {{ unreadCount > 99 ? '99+' : unreadCount }}
   .navbar__add-button(@click="handleAddNewRecord")
     span.plus +
     span.label 新增帳目
@@ -66,11 +76,15 @@ let sharedFromPath: string | null = null
 
 <script setup lang="ts">
 import { inject } from 'vue'
+import { useMediaQuery } from '@vueuse/core'
 import { useEditorStore } from '@/store/editor';
 import { useUserDataStore } from '@/store/userData';
+import { useNotificationsStore } from '@/store/notifications';
 
 const route = useRoute()
+const isDesktop = useMediaQuery('(min-width: 1024px)')
 const handleAddNewRecord = inject('handleAddNewRecord')
+const { unreadCount } = storeToRefs(useNotificationsStore())
 
 const userDataStore = useUserDataStore()
 const editorStore = useEditorStore()
@@ -325,6 +339,44 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
   &.is-animated
     transition: transform $nav-shift, width $nav-shift
 
+.navbar__bell
+  position: fixed
+  z-index: 995
+  top: 16px
+  left: calc(50% + min(#{$max_width}, 100vw) / 2 - 52px)
+  width: 40px
+  height: 40px
+  border-radius: 50%
+  border: 1px solid $color_line
+  background: #fff
+  color: $color_ink
+  display: flex
+  align-items: center
+  justify-content: center
+  box-shadow: 0 8px 20px rgba(28, 48, 38, 0.08)
+  svg
+    width: 20px
+    height: 20px
+  .label
+    display: none
+  .badge
+    position: absolute
+    top: -4px
+    right: -4px
+    min-width: 18px
+    height: 18px
+    padding: 0 5px
+    border-radius: 999px
+    background: $color_secondary
+    color: #fff
+    font-size: 0.68rem
+    font-weight: $font_weight_bold
+    display: flex
+    align-items: center
+    justify-content: center
+  &.active
+    color: $color_primary
+
 .navbar__add-button
   border-radius: 50%
   +block_size(78px)
@@ -408,6 +460,38 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
       font-weight: $font_weight_bold
       color: $color_ink
       letter-spacing: 0.06em
+
+  .navbar__bell
+    position: static
+    left: auto
+    width: 100%
+    height: auto
+    margin-bottom: 8px
+    padding: 11px 12px
+    border: none
+    border-radius: 12px
+    box-shadow: none
+    justify-content: flex-start
+    gap: 12px
+    background: transparent
+    svg
+      width: 22px
+      height: 22px
+      flex-shrink: 0
+    .label
+      display: inline
+      font-size: 0.95rem
+      font-weight: $font_weight_medium
+    .badge
+      position: static
+      margin-left: auto
+    &:hover
+      background: rgba($color_primary, 0.06)
+    &.active
+      background: rgba($color_primary, 0.1)
+      .label
+        color: $color_primary
+        font-weight: $font_weight_bold
 
   .navbar__add-button
     position: static

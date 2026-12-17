@@ -10,8 +10,8 @@ export default defineEventHandler(async (event) => {
   const email = body?.email?.trim().toLowerCase() || ''
   const password = body?.password || ''
 
-  if (username.length < 3) {
-    throw createError({ statusCode: 400, message: '名字至少要 3 個字' })
+  if (username.length < 1) {
+    throw createError({ statusCode: 400, message: '請輸入名字' })
   }
   if (!email.includes('@')) {
     throw createError({ statusCode: 400, message: '電子信箱格式不正確' })
@@ -37,6 +37,7 @@ export default defineEventHandler(async (event) => {
     passwordHash: hash,
     passwordSalt: salt,
     avatar: null,
+    role: 'user',
     createdAt: Date.now()
   })
 

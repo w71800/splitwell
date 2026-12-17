@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash text NOT NULL,
   password_salt text NOT NULL,
   avatar text,
+  role text NOT NULL DEFAULT 'user',
   created_at integer NOT NULL
 );
 
@@ -94,6 +95,33 @@ CREATE TABLE IF NOT EXISTS record_divisions (
   user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   value real NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS friend_requests (
+  id text PRIMARY KEY,
+  from_user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  to_user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status text NOT NULL,
+  created_at integer NOT NULL,
+  responded_at integer
+);
+
+CREATE INDEX IF NOT EXISTS friend_requests_to_user ON friend_requests(to_user_id, status);
+CREATE INDEX IF NOT EXISTS friend_requests_from_user ON friend_requests(from_user_id, status);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id text PRIMARY KEY,
+  user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  type text NOT NULL,
+  title text NOT NULL,
+  body text NOT NULL,
+  actor_id text REFERENCES users(id) ON DELETE SET NULL,
+  record_id text REFERENCES records(id) ON DELETE SET NULL,
+  friend_request_id text REFERENCES friend_requests(id) ON DELETE SET NULL,
+  read_at integer,
+  created_at integer NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS notifications_user_created ON notifications(user_id, created_at);
 `
 
 let ready: Promise<void> | null = null
@@ -101,22 +129,33 @@ let ready: Promise<void> | null = null
 async function migrate() {
   await client.execute('PRAGMA foreign_keys = ON')
   await client.executeMultiple(MIGRATION)
+  await addColumnIfMissing('users', 'role', "role text NOT NULL DEFAULT 'user'")
   if (process.env.NODE_ENV !== 'production') await seedDevUsers()
 }
 
-async function seedDevUsers() {
-  const existing = await db.select({ id: schema.users.id }).from(schema.users).limit(1)
-  if (existing.length > 0) return
-
-  await ensureUser({
-    email: 'tester@tester.com',
-    username: 'tester',
-    displayName: '測試帳號',
-    password: '0000'
+async function addColumnIfMissing(table: string, column: string, definition: string) {
+  const info = await client.execute(`PRAGMA table_info(${table})`)
+  const exists = info.rows.some((row) => {
+    const record = row as unknown as { name?: unknown }
+    const name = Array.isArray(row) ? row[1] : record.name
+    return name === column
   })
+  if (!exists) await client.execute(`ALTER TABLE ${table} ADD COLUMN ${definition}`)
 }
 
-async function ensureUser(input: { email: string, username: string, displayName: string, password: string }) {
+async function seedDevUsers() {
+  await ensureUser({
+    email: 'admin@admin.com',
+    username: 'admin',
+    displayName: '管理員',
+    password: 'admin',
+    role: 'admin'
+  })
+  await db.update(schema.users).set({ role: 'admin' }).where(eq(schema.users.email, 'admin@admin.com'))
+  await db.update(schema.users).set({ role: 'user' }).where(eq(schema.users.email, 'tester@tester.com'))
+}
+
+async function ensureUser(input: { email: string, username: string, displayName: string, password: string, role?: string }) {
   const existing = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, input.email)).limit(1)
   if (existing[0]) return existing[0].id
 
@@ -130,6 +169,7 @@ async function ensureUser(input: { email: string, username: string, displayName:
     passwordHash: hash,
     passwordSalt: salt,
     avatar: null,
+    role: input.role ?? 'user',
     createdAt: Date.now()
   })
   return id

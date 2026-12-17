@@ -8,6 +8,7 @@ export const users = sqliteTable('users', {
   passwordHash: text('password_hash').notNull(),
   passwordSalt: text('password_salt').notNull(),
   avatar: text('avatar'),
+  role: text('role').notNull().default('user'),
   createdAt: integer('created_at').notNull()
 })
 
@@ -74,4 +75,26 @@ export const recordDivisions = sqliteTable('record_divisions', {
   recordId: text('record_id').notNull().references(() => records.id, { onDelete: 'cascade' }),
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   value: real('value').notNull()
+})
+
+export const friendRequests = sqliteTable('friend_requests', {
+  id: text('id').primaryKey(),
+  fromUserId: text('from_user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  toUserId: text('to_user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  status: text('status').notNull(),
+  createdAt: integer('created_at').notNull(),
+  respondedAt: integer('responded_at')
+})
+
+export const notifications = sqliteTable('notifications', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  type: text('type').notNull(),
+  title: text('title').notNull(),
+  body: text('body').notNull(),
+  actorId: text('actor_id').references(() => users.id, { onDelete: 'set null' }),
+  recordId: text('record_id').references(() => records.id, { onDelete: 'set null' }),
+  friendRequestId: text('friend_request_id').references(() => friendRequests.id, { onDelete: 'set null' }),
+  readAt: integer('read_at'),
+  createdAt: integer('created_at').notNull()
 })

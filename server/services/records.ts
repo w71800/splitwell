@@ -3,6 +3,7 @@ import { createError } from 'h3'
 import type { Group, Record as SplitRecord, User } from '@/types/types'
 import { getSplitError } from '@/utils/utils'
 import { db, ensureDb } from '../db/client'
+import { notifyNewRecord } from './inbox'
 import {
   groupMembers,
   groups,
@@ -162,6 +163,16 @@ export async function createRecord(userId: string, input: RecordInput) {
       createdAt: Date.now()
     })
     await replaceRecordChildren(tx, id, input)
+  })
+  await notifyNewRecord(userId, {
+    id,
+    title: input.title,
+    value: input.value,
+    currency: input.currency,
+    isSettlement: Boolean(input.isSettlement),
+    participants: input.participants,
+    payers: input.payers,
+    divisions: input.divisions
   })
   return id
 }

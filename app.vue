@@ -23,6 +23,7 @@ import { useRecordsStore } from '@/store/records'
 import { useUserDataStore } from '@/store/userData'
 import { useEditorStore } from '@/store/editor'
 import { useSettlementsStore } from '@/store/settlements'
+import { useNotificationsStore } from '@/store/notifications'
 import { useRouter } from 'vue-router'
 import useAuth from '@/composables/auth'
 
@@ -33,6 +34,7 @@ const recordsStore = useRecordsStore()
 const editorStore = useEditorStore()
 const userDataStore = useUserDataStore()
 const settlementsStore = useSettlementsStore()
+const notificationsStore = useNotificationsStore()
 
 const { isShow: isSettlementEditorShow } = storeToRefs(settlementsStore)
 
@@ -61,6 +63,7 @@ const initApp = async () => {
     await userDataStore.loadUserData()
     await recordsStore.loadRecords()
     await editorStore.initializeEditor()
+    await notificationsStore.load().catch((error) => console.error(error))
   } catch (error) {
     console.error(error);
     throw error
@@ -75,12 +78,22 @@ provide('handleAddNewRecord', handleAddNewRecord)
 provide('handleEditRecord', handleEditRecord)
 provide('initApp', initApp)
 
+const refreshNotifications = () => {
+  if (document.visibilityState !== 'visible' || !isAuthenticated.value) return
+  notificationsStore.load().catch((error) => console.error(error))
+}
+
 onMounted(async () => {
   await initApp()
+  document.addEventListener('visibilitychange', refreshNotifications)
   if(!isAuthenticated.value){
     alert('請先登入！')
     router.push('/auth')
   }
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', refreshNotifications)
 })
 
 onErrorCaptured((error) => {

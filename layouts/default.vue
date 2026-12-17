@@ -19,13 +19,15 @@ import { useRoute, onBeforeRouteUpdate } from 'vue-router'
 import configMapper from '@/utils/topbarConfig'
 
 const route = useRoute()
-const config = computed(() => configMapper[route.path.split('/')[1] as keyof typeof configMapper])
+const TOPBAR_ROOTS = ['groups', 'friends', 'records', 'notifications', 'admin']
+const checkTopbarActive = (path: string): boolean => TOPBAR_ROOTS.includes(path.split('/')[1] ?? '')
 
 const isTopbarActive = ref(checkTopbarActive(route.path))
+const config = computed(() => configMapper[route.path.split('/')[1] as keyof typeof configMapper])
 
-function checkTopbarActive(path: string): boolean {
-  return path.split('/').length > 1 && ( path.includes('/groups') || path.includes('/friends') || path.includes('/records') )
-}
+
+
+
 
 watch(() => route.path, (toPath) => {
   isTopbarActive.value = checkTopbarActive(toPath)

@@ -27,7 +27,7 @@
         input(
           v-model="formData.username" 
           type="text" 
-          placeholder="名字（至少 3 個字）"
+          placeholder="名字"
         )
       //- .wrapper
       //-   input(
@@ -35,7 +35,7 @@
       //-     type="text" 
       //-     placeholder="暱稱"
       //-   )
-    button(type="submit" @click="handleSubmit")
+    button(type="submit")
       .icon(v-if="status === Status.PENDING")
         img(src="/auth/loading.png")
       .text(v-else) {{ buttonText }}
@@ -75,15 +75,17 @@ const resultMsg = ref<string>('')
 const buttonText = computed(() => isSignup.value ? '註冊' : '登入')
 const switchText = computed(() => isSignup.value ? '我要登入' : '我要註冊')
 
-// 根據是否註冊，回傳不同的驗證規則
-const rules = computed(() => isSignup.value ? {
-  username: { required, minLength: minLength(3) },
-  // displayName: { required },
-} : {
-  email: { required, isEmail },
-  password: { required, minLength: minLength(4) },
+const rules = computed(() => {
+  const account = {
+    email: { required, isEmail },
+    password: { required, minLength: minLength(4) }
   }
-)
+  if (!isSignup.value) return account
+  return {
+    ...account,
+    username: { required, minLength: minLength(1) }
+  }
+})
 const setStatus = (statusStr: Status) => {
   status.value = statusStr
 }

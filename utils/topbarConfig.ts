@@ -36,6 +36,22 @@ const configs = {
     },
     middle: '群組',
   },
+  'notifications': {
+    left: {
+      type: 'icon',
+      icon: '/icons/back.svg',
+      method: 'back'
+    },
+    middle: '通知',
+  },
+  'admin': {
+    left: {
+      type: 'icon',
+      icon: '/icons/back.svg',
+      method: 'back'
+    },
+    middle: '後台',
+  },
   'records': {
     left: {
       type: 'icon',

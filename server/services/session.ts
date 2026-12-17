@@ -58,6 +58,7 @@ export async function requireUser(event: H3Event) {
       username: users.username,
       displayName: users.displayName,
       avatar: users.avatar,
+      role: users.role,
       expiresAt: sessions.expiresAt
     })
     .from(sessions)
@@ -77,6 +78,15 @@ export async function requireUser(event: H3Event) {
     email: session.email,
     username: session.username,
     displayName: session.displayName,
-    avatar: session.avatar
+    avatar: session.avatar,
+    role: session.role === 'admin' ? 'admin' as const : 'user' as const
   }
+}
+
+export async function requireAdmin(event: H3Event) {
+  const user = await requireUser(event)
+  if (user.role !== 'admin') {
+    throw createError({ statusCode: 403, message: '沒有後台權限' })
+  }
+  return user
 }

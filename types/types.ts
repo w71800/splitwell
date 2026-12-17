@@ -10,13 +10,55 @@ export interface Group {
   members: User[];
 }
 
+export type UserRole = 'user' | 'admin'
+
 export interface User {
   id: string;
   displayName: string;
   email?: string;
   avatar: string | null;
+  role?: UserRole;
   groups?: Group[];
   friends?: User[];
+}
+
+export interface UserSearchHit {
+  id: string
+  displayName: string
+  username: string
+  email: string
+  avatar: string | null
+  requestStatus: 'none' | 'outgoing' | 'incoming'
+  requestId: string | null
+}
+
+export interface FriendRequestView {
+  id: string
+  createdAt: number
+  userId: string
+  displayName: string
+  username: string
+  avatar: string | null
+}
+
+export interface AppNotification {
+  id: string
+  type: 'record' | 'friend_request' | 'friend_accepted'
+  title: string
+  body: string
+  recordId: string | null
+  friendRequestId: string | null
+  readAt: number | null
+  createdAt: number
+}
+
+export interface AdminUser {
+  id: string
+  email: string
+  username: string
+  displayName: string
+  role: UserRole
+  createdAt: number
 }
 
 export interface Participant extends User {

@@ -1,4 +1,4 @@
-import type { Group, Record, User } from '@/types/types'
+import type { AdminUser, AppNotification, FriendRequestView, Group, Record, User, UserSearchHit } from '@/types/types'
 import useAuth from '@/composables/auth'
 
 interface LoginData {
@@ -116,6 +116,42 @@ const login = async (data: LoginData) => {
   return response
 }
 
+const searchUsers = (query: string) => {
+  return request<UserSearchHit[]>(`/api/users/search?q=${encodeURIComponent(query)}`)
+}
+
+const fetchFriendRequests = () => {
+  return request<{ incoming: FriendRequestView[], outgoing: FriendRequestView[] }>('/api/friends/requests')
+}
+
+const postFriendRequest = (userId: string) => {
+  return request<{ id: string, status: 'pending' | 'accepted' }>('/api/friends/requests', {
+    method: 'POST',
+    body: JSON.stringify({ userId })
+  })
+}
+
+const acceptFriendRequest = (id: string) => {
+  return request(`/api/friends/requests/${id}/accept`, { method: 'POST' })
+}
+
+const rejectFriendRequest = (id: string) => {
+  return request(`/api/friends/requests/${id}/reject`, { method: 'POST' })
+}
+
+const fetchNotifications = () => {
+  return request<{ items: AppNotification[], unreadCount: number }>('/api/notifications')
+}
+
+const markNotificationsRead = (input: { id?: string, all?: boolean }) => {
+  return request('/api/notifications/read', {
+    method: 'POST',
+    body: JSON.stringify(input)
+  })
+}
+
+const fetchAdminUsers = () => request<AdminUser[]>('/api/admin/users')
+
 const signup = (data: SignupData) => {
   return request('/api/auth/register', {
     method: 'POST',
@@ -135,5 +171,13 @@ export {
   deleteRecord,
   updateRecord,
   login,
-  signup
+  signup,
+  searchUsers,
+  fetchFriendRequests,
+  postFriendRequest,
+  acceptFriendRequest,
+  rejectFriendRequest,
+  fetchNotifications,
+  markNotificationsRead,
+  fetchAdminUsers
 }

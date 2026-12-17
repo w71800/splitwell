@@ -10,7 +10,8 @@ export async function getProfile(userId: string): Promise<User> {
     id: users.id,
     email: users.email,
     displayName: users.displayName,
-    avatar: users.avatar
+    avatar: users.avatar,
+    role: users.role
   }).from(users).where(eq(users.id, userId)).limit(1)
   const user = userRows[0]
   if (!user) throw createError({ statusCode: 401, message: '請先登入' })
@@ -50,6 +51,7 @@ export async function getProfile(userId: string): Promise<User> {
     displayName: user.displayName,
     email: user.email,
     avatar: user.avatar,
+    role: user.role === 'admin' ? 'admin' as const : 'user' as const,
     friends: friendRows.map(friend => ({
       id: friend.id,
       displayName: friend.displayName,

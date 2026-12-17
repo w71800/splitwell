@@ -6,6 +6,7 @@
     p.greeting 您好
     h1 {{ displayName }}
     p.email {{ email }}
+    NuxtLink.admin(v-if="role === 'admin'" to="/admin") 後台
     .signout(@click="handleSignout") 登出
 </template>
 
@@ -14,19 +15,21 @@ import useAuth from '@/composables/auth'
 import { useRouter } from 'vue-router'
 import { useUserDataStore } from '@/store/userData'
 import { useRecordsStore } from '@/store/records'
+import { useNotificationsStore } from '@/store/notifications'
 
 const router = useRouter()
 const { clearToken } = useAuth()
 const isLoading = inject('isLoading') as Ref<boolean>
 
-const { id, displayName, email, avatar } = storeToRefs(useUserDataStore())
+const { id, displayName, email, avatar, role } = storeToRefs(useUserDataStore())
 
 const clearSystemData = async (): Promise<boolean> => {
   try {
     await Promise.all([
       clearToken(),
       useRecordsStore().clearRecords(),
-      useUserDataStore().clearUserData()
+      useUserDataStore().clearUserData(),
+      useNotificationsStore().clear()
     ])
     return true
   } catch (error) {
@@ -96,6 +99,15 @@ h1
 .email
   margin-top: 6px
   color: $color_muted
+
+.admin
+  display: inline-block
+  margin: 22px auto 0
+  color: $color_primary
+  font-weight: $font_weight_semibold
+  padding: 8px 18px
+  border-radius: 999px
+  background: rgba($color_primary, 0.1)
 
 .signout
   margin: 28px auto 0
