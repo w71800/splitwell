@@ -121,8 +121,7 @@
 
 ## `pages/search/index.vue`
 
-- 要不要把 store 集中起來管理？
-這邊可能要用到另一個 layout
+已棄用。獨立搜尋頁與 `/search` 轉址已移除。帳目用標題與標籤在 `/records` 篩選，找人在好友頁。
 >
 
 
