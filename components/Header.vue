@@ -32,7 +32,10 @@ header.header
     h1.header__title {{ title }}
     p.avatar-error(v-if="avatarError && !cropFile") {{ avatarError }}
     .summary
-      ul.summary__list
+      p.summary__relation(v-if="relationship")
+        span.summary__status(:class="{ isSettled: relationship.settled }") {{ relationship.text }}
+        span.summary__value(v-if="relationship.amount !== null") {{ relationship.amount }} 元
+      ul.summary__list(v-else)
         li.summary__item(
           v-for="item in summary" 
           :key="item.displayName"
@@ -66,7 +69,12 @@ const { id: paramsId } = useRoute().params
 
 const props = defineProps<{
   title: string
-  summary: Summary[]
+  summary?: Summary[]
+  relationship?: {
+    text: string
+    amount: string | null
+    settled: boolean
+  }
   editable?: boolean
 }>()
 
@@ -233,6 +241,11 @@ const statusClass = computed(() => {
   background: #f7faf8
   border: 1px solid $color_line
   border-radius: 16px
+  &__relation
+    display: flex
+    align-items: baseline
+    gap: 4px
+    margin: 0
   &__list
     margin: 0
     padding: 0

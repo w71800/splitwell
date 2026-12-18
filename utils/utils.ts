@@ -359,6 +359,22 @@ export enum DebtStatus {
   Settled = '無欠款'
 }
 
+// 好友頁的總摘要。正值是對方欠我，負值是我欠對方。
+export function friendRelationship(balance: number, friendName: string): {
+  text: string
+  amount: number | null
+  settled: boolean
+} {
+  const name = friendName.trim() || '對方'
+  if (balance > 0.005) {
+    return { text: `你應收${name}`, amount: balance, settled: false }
+  }
+  if (balance < -0.005) {
+    return { text: `你應付${name}`, amount: -balance, settled: false }
+  }
+  return { text: DebtStatus.Settled, amount: null, settled: true }
+}
+
 export const splitorList = [
   {
     name: 'Equal',
