@@ -81,7 +81,7 @@ const settlementContent = computed(() => {
   const payer = props.record.payers[0] || props.record.payers //  TODO: 之後多於一個以上 payer 的預先接口
   const subject = props.record.participants.filter(participant => participant.id !== payer.id)[0]?.displayName || ""
   const debt = props.record.value
-  return `結算：${payer.displayName} 還付了 ${subject} ${debt} 元`
+  return `結算：${payer.displayName} 還了 ${subject} ${debt} 元`
 })
 </script>
 
