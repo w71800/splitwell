@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "splitwell",
+  "main": "dist/_worker.js/index.js",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "dist"
+  },
+  "routes": [
+    {
+      "pattern": "splitwell.ika-studio.dev",
+      "custom_domain": true
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "splitwell",
+      "database_id": "9b13d529-4c2d-4b06-bf61-bf86467c8c42"
+    }
+  ]
+}
