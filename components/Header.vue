@@ -8,8 +8,34 @@
 <template lang="pug">
 header.header
   .header__container
-    .header__hero
-      img(src="/imgs/hero.png")
+    .header__hero(
+      ref="hero"
+      :class="{ editing: coverEditing, grabbing: coverDragging }"
+      @pointerdown="onCoverPointerDown"
+      @pointermove="onCoverPointerMove"
+      @pointerup="endCoverDrag"
+      @pointercancel="endCoverDrag"
+    )
+      img(
+        ref="coverImage"
+        :src="coverSrc"
+        alt=""
+        draggable="false"
+        :style="{ objectPosition: `${displayCoverX}% ${displayCoverY}%` }"
+        @load="onCoverLoad"
+      )
+      .cover-actions(v-if="editable" @pointerdown.stop)
+        template(v-if="coverEditing")
+          button.cover-button.ghost(type="button" :disabled="savingCover" @click="cancelCover") 取消
+          button.cover-button(type="button" :disabled="savingCover" @click="saveCover") 完成
+        template(v-else)
+          button.cover-button.ghost(
+            v-if="groupData?.cover"
+            type="button"
+            @click="startCoverReposition"
+          ) 調整位置
+          button.cover-button(type="button" @click="pickCover") 更換封面
+      p.cover-hint(v-if="coverEditing") 拖曳調整位置
     .header__avatar
       .header__photo
         img(:src="entityData?.avatar ?? '/avatars/default.png'" alt="")
@@ -29,8 +55,52 @@ header.header
       accept="image/jpeg,image/png,image/webp,image/gif"
       @change="onFile"
     )
-    h1.header__title {{ title }}
-    p.avatar-error(v-if="avatarError && !cropFile") {{ avatarError }}
+    input.file(
+      v-if="editable"
+      ref="coverInput"
+      type="file"
+      accept="image/jpeg,image/png,image/webp,image/gif"
+      @change="onCoverFile"
+    )
+    .name-line(v-if="editable")
+      .name-anchor(:class="{ editing: editingName }")
+        h1.header__title(v-if="!editingName") {{ title }}
+        input.field(
+          v-else
+          ref="nameInput"
+          v-model="nameDraft"
+          type="text"
+          maxlength="40"
+          aria-label="群組名稱"
+          @keydown.enter.prevent="saveName"
+          @keydown.esc.prevent="cancelName"
+        )
+        .name-actions
+          button.icon-button(
+            type="button"
+            :class="{ save: editingName }"
+            :aria-label="editingName ? '儲存名稱' : '修改名稱'"
+            :disabled="savingName"
+            @click="editingName ? saveName() : startName()"
+          )
+            svg(v-if="editingName" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true")
+              path(d="M5.5 12.4l4.2 4.2L18.6 7.6" stroke-linecap="round" stroke-linejoin="round")
+            svg(v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true")
+              path(d="M4 16.6V20h3.4L19 8.4 15.6 5 4 16.6z" stroke-linejoin="round")
+              path(d="M13.6 7l3.4 3.4")
+          button.icon-button(
+            v-if="editingName"
+            type="button"
+            aria-label="取消"
+            :disabled="savingName"
+            @click="cancelName"
+          )
+            svg(viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true")
+              path(d="M7 7l10 10M17 7L7 17" stroke-linecap="round")
+    h1.header__title(v-else) {{ title }}
+    p.form-error(v-if="nameError") {{ nameError }}
+    p.form-error(v-if="avatarError && !cropFile") {{ avatarError }}
+    p.form-error(v-if="coverError") {{ coverError }}
     .summary
       p.summary__relation(v-if="relationship")
         span.summary__status(:class="{ isSettled: relationship.settled }") {{ relationship.text }}
@@ -55,12 +125,13 @@ header.header
   
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Summary } from '@/types/types'
+import type { Group, Summary } from '@/types/types'
 import { DebtStatus } from '@/utils/utils'
 import { useUserDataStore } from '@/store/userData'
 import { useRecordsStore } from '@/store/records'
 import { useRoute } from 'vue-router'
-import { updateGroupAvatar } from '@/utils/api'
+import { updateGroup, updateGroupAvatar } from '@/utils/api'
+import { compressCoverImage, coverDisplaySize, dragCoverPosition } from '@/utils/coverPosition'
 import AvatarCropper from '@/components/AvatarCropper.vue'
 
 const userDataStore = useUserDataStore()
@@ -80,16 +151,83 @@ const props = defineProps<{
 
 const { editable = false } = props
 const fileInput = ref<HTMLInputElement | null>(null)
+const coverInput = ref<HTMLInputElement | null>(null)
 const cropFile = ref<File | null>(null)
 const savingAvatar = ref(false)
 const avatarError = ref('')
+const editingName = ref(false)
+const nameDraft = ref('')
+const nameInput = ref<HTMLInputElement | null>(null)
+const savingName = ref(false)
+const nameError = ref('')
+const hero = ref<HTMLElement | null>(null)
+const coverImage = ref<HTMLImageElement | null>(null)
+const coverEditing = ref(false)
+const coverDragging = ref(false)
+const savingCover = ref(false)
+const coverError = ref('')
+const coverDraft = ref<string | null>(null)
+const coverDraftX = ref(50)
+const coverDraftY = ref(50)
+const coverNatural = reactive({ width: 0, height: 0 })
+const coverDrag = { x: 0, y: 0, startX: 50, startY: 50 }
 
 const entityData = computed(() => {
   const id = paramsId as string
   return userDataStore.getFriendById(id) ?? userDataStore.getGroupById(id)
 })
 
+const groupData = computed(() => userDataStore.getGroupById(paramsId as string) as Group | null)
+
+const coverSrc = computed(() => coverDraft.value || groupData.value?.cover || '/imgs/hero.png')
+const displayCoverX = computed(() => coverEditing.value ? coverDraftX.value : (groupData.value?.coverX ?? 50))
+const displayCoverY = computed(() => coverEditing.value ? coverDraftY.value : (groupData.value?.coverY ?? 50))
+
+const refreshAfterGroupChange = async () => {
+  await userDataStore.loadUserData()
+  await useRecordsStore().loadRecords().catch(() => {})
+}
+
+const startName = async () => {
+  nameDraft.value = props.title
+  nameError.value = ''
+  editingName.value = true
+  await nextTick()
+  nameInput.value?.focus()
+  nameInput.value?.select()
+}
+
+const cancelName = () => {
+  if (savingName.value) return
+  editingName.value = false
+  nameError.value = ''
+}
+
+const saveName = async () => {
+  const name = nameDraft.value.trim()
+  if (!name) {
+    nameError.value = '請輸入群組名稱'
+    return
+  }
+  if (name.length > 40) {
+    nameError.value = '群組名稱不能超過 40 個字'
+    return
+  }
+  savingName.value = true
+  nameError.value = ''
+  try {
+    await updateGroup(paramsId as string, { name })
+    await refreshAfterGroupChange()
+    editingName.value = false
+  } catch (error) {
+    nameError.value = error instanceof Error ? error.message : '無法儲存名稱'
+  } finally {
+    savingName.value = false
+  }
+}
+
 const pickAvatar = () => fileInput.value?.click()
+const pickCover = () => coverInput.value?.click()
 
 const onFile = (event: Event) => {
   const input = event.target as HTMLInputElement
@@ -119,14 +257,116 @@ const saveAvatar = async (avatar: string) => {
   avatarError.value = ''
   try {
     await updateGroupAvatar(paramsId as string, avatar)
-    await userDataStore.loadUserData()
+    await refreshAfterGroupChange()
     cropFile.value = null
-    await useRecordsStore().loadRecords().catch(() => {})
   } catch (error) {
     avatarError.value = error instanceof Error ? error.message : '無法儲存群組圖片'
   } finally {
     savingAvatar.value = false
   }
+}
+
+const onCoverFile = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  if (!file.type.startsWith('image/')) {
+    coverError.value = '請選擇圖片'
+    return
+  }
+  if (file.size > 8 * 1024 * 1024) {
+    coverError.value = '圖片請小於 8MB'
+    return
+  }
+  coverError.value = ''
+  try {
+    coverDraft.value = await compressCoverImage(file)
+    coverDraftX.value = 50
+    coverDraftY.value = 50
+    coverEditing.value = true
+  } catch (error) {
+    coverError.value = error instanceof Error ? error.message : '無法讀取這張圖片'
+  }
+}
+
+const startCoverReposition = () => {
+  if (!groupData.value?.cover) return
+  coverDraft.value = groupData.value.cover
+  coverDraftX.value = groupData.value.coverX ?? 50
+  coverDraftY.value = groupData.value.coverY ?? 50
+  coverError.value = ''
+  coverEditing.value = true
+}
+
+const cancelCover = () => {
+  if (savingCover.value) return
+  coverEditing.value = false
+  coverDragging.value = false
+  coverDraft.value = null
+  coverError.value = ''
+}
+
+const saveCover = async () => {
+  if (!coverDraft.value) return
+  savingCover.value = true
+  coverError.value = ''
+  try {
+    await updateGroup(paramsId as string, {
+      cover: coverDraft.value,
+      coverX: coverDraftX.value,
+      coverY: coverDraftY.value
+    })
+    await refreshAfterGroupChange()
+    coverEditing.value = false
+    coverDraft.value = null
+  } catch (error) {
+    coverError.value = error instanceof Error ? error.message : '無法儲存封面'
+  } finally {
+    savingCover.value = false
+  }
+}
+
+const onCoverLoad = () => {
+  const image = coverImage.value
+  if (!image) return
+  coverNatural.width = image.naturalWidth
+  coverNatural.height = image.naturalHeight
+}
+
+const onCoverPointerDown = (event: PointerEvent) => {
+  if (!coverEditing.value || !coverNatural.width) return
+  coverDragging.value = true
+  coverDrag.x = event.clientX
+  coverDrag.y = event.clientY
+  coverDrag.startX = coverDraftX.value
+  coverDrag.startY = coverDraftY.value
+  ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+}
+
+const onCoverPointerMove = (event: PointerEvent) => {
+  if (!coverDragging.value || !hero.value) return
+  const rect = hero.value.getBoundingClientRect()
+  const displayed = coverDisplaySize(coverNatural.width, coverNatural.height, {
+    width: rect.width,
+    height: rect.height
+  })
+  const next = dragCoverPosition({
+    startX: coverDrag.startX,
+    startY: coverDrag.startY,
+    deltaX: event.clientX - coverDrag.x,
+    deltaY: event.clientY - coverDrag.y,
+    displayedWidth: displayed.width,
+    displayedHeight: displayed.height,
+    viewportWidth: rect.width,
+    viewportHeight: rect.height
+  })
+  coverDraftX.value = next.x
+  coverDraftY.value = next.y
+}
+
+const endCoverDrag = () => {
+  coverDragging.value = false
 }
 
 const displayLabel = computed(() => {
@@ -143,20 +383,6 @@ const statusClass = computed(() => {
 </script>
 
 <style lang="sass" scoped>
-// @keyframes parallax-avatar
-//   from
-//     transform: translateY(0px)
-//     box-shadow: 2px 2px 2px 0 rgba(0, 0, 0, .5)
-//   to
-//     transform: translateY(-50px)
-//     box-shadow: 6px 6px 5px 0 rgba(0, 0, 0, .5)
-
-// @keyframes parallax-hero
-//   from
-//     transform: translateY(0px)
-//   to
-//     transform: translateY(20px)
-  
 .header
   margin-bottom: 8px
   &__title
@@ -167,12 +393,14 @@ const statusClass = computed(() => {
     color: $color_ink
   &__hero
     +block_size(100%, 200px)
+    position: relative
     background-color: $color_primary
     margin-bottom: 64px
     overflow: hidden
     animation: parallax-hero linear 1s
     animation-timeline: scroll()
     opacity: 0.92
+    touch-action: none
     &::after
       content: ""
       position: absolute
@@ -181,8 +409,17 @@ const statusClass = computed(() => {
       bottom: 0
       height: 56px
       background: linear-gradient(transparent, rgba(#fff, 0.72))
+      pointer-events: none
     img
       +img_fullwidth
+      user-select: none
+      pointer-events: none
+    &.editing
+      animation: none
+      opacity: 1
+      cursor: grab
+    &.grabbing
+      cursor: grabbing
   &__avatar
     --size: 96px
     +block_size(var(--size))
@@ -201,6 +438,44 @@ const statusClass = computed(() => {
     img
       border-radius: 50%
       +img_fullwidth(100%)
+
+.cover-actions
+  position: absolute
+  right: 12px
+  bottom: 12px
+  z-index: 2
+  display: flex
+  gap: 8px
+
+.cover-button
+  padding: 6px 12px
+  border: none
+  border-radius: 999px
+  font-size: 0.82rem
+  font-weight: $font_weight_semibold
+  cursor: pointer
+  +press_primary
+  &.ghost,
+  &.ghost:disabled
+    background: rgba(#fff, 0.94)
+    color: $color_ink
+    border: 1px solid $color_line
+  &.ghost:hover:not(:disabled),
+  &.ghost:active:not(:disabled)
+    background: #fff
+
+.cover-hint
+  position: absolute
+  left: 12px
+  bottom: 14px
+  z-index: 2
+  margin: 0
+  padding: 4px 10px
+  border-radius: 999px
+  background: rgba(18, 28, 24, 0.56)
+  color: #fff
+  font-size: 0.78rem
+  pointer-events: none
 
 .avatar-edit
   position: absolute
@@ -227,7 +502,77 @@ const statusClass = computed(() => {
 .file
   display: none
 
-.avatar-error
+.name-line
+  display: flex
+  padding: 0 20px
+
+.name-anchor
+  position: relative
+  display: inline-flex
+  align-items: center
+  max-width: calc(100% - 84px)
+  &.editing
+    width: min(100%, 280px)
+  .header__title
+    padding: 0
+
+.name-actions
+  position: absolute
+  top: 50%
+  left: calc(100% + 8px)
+  transform: translateY(-50%)
+  display: flex
+  gap: 6px
+
+.icon-button
+  display: flex
+  align-items: center
+  justify-content: center
+  flex-shrink: 0
+  width: 32px
+  height: 32px
+  padding: 0
+  line-height: 0
+  border: 1px solid $color_line
+  border-radius: 50%
+  background: #fff
+  color: $color_muted
+  box-shadow: 0 1px 2px rgba(40, 61, 54, 0.06)
+  cursor: pointer
+  svg
+    display: block
+    width: 16px
+    height: 16px
+  &:disabled
+    background: $color_soft
+    color: $color_ink
+    opacity: 1
+    cursor: default
+  &.save
+    background: $color_primary
+    border-color: transparent
+    color: #fff
+    &:hover:not(:disabled)
+      background: $color_dark
+    &:active:not(:disabled)
+      background: $color_action_pressed
+    &:disabled
+      background: $color_soft
+      color: $color_ink
+
+.field
+  display: block
+  width: 100%
+  padding: 0
+  border: none
+  border-bottom: 1px solid $color_line
+  background: transparent
+  color: $color_ink
+  font-size: 1.6rem
+  font-weight: $font_weight_bold
+  line-height: 1.2
+
+.form-error
   margin: 8px 20px 0
   padding: 8px 12px
   font-size: 0.85rem

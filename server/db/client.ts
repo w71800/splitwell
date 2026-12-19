@@ -54,9 +54,19 @@ async function columnNames(database: D1Binding, table: string) {
 async function migrateD1(database: D1Binding) {
   if (migrated.has(database)) return
   for (const statement of STATEMENTS) await database.prepare(statement).run()
-  const columns = await columnNames(database, 'users')
-  if (!columns.includes('role')) {
+  const userColumns = await columnNames(database, 'users')
+  if (!userColumns.includes('role')) {
     await database.prepare("ALTER TABLE users ADD COLUMN role text NOT NULL DEFAULT 'user'").run()
+  }
+  const groupColumns = await columnNames(database, 'groups')
+  if (!groupColumns.includes('cover')) {
+    await database.prepare('ALTER TABLE groups ADD COLUMN cover text').run()
+  }
+  if (!groupColumns.includes('cover_x')) {
+    await database.prepare('ALTER TABLE groups ADD COLUMN cover_x real NOT NULL DEFAULT 50').run()
+  }
+  if (!groupColumns.includes('cover_y')) {
+    await database.prepare('ALTER TABLE groups ADD COLUMN cover_y real NOT NULL DEFAULT 50').run()
   }
   migrated.add(database)
 }

@@ -28,6 +28,9 @@ export const groups = sqliteTable('groups', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   avatar: text('avatar'),
+  cover: text('cover'),
+  coverX: real('cover_x').notNull().default(50),
+  coverY: real('cover_y').notNull().default(50),
   createdAt: integer('created_at').notNull()
 })
 

@@ -293,6 +293,9 @@ export async function listRecords(userId: string): Promise<Array<Omit<SplitRecor
     id: group.id,
     name: group.name,
     avatar: group.avatar ?? undefined,
+    cover: group.cover ?? undefined,
+    coverX: group.coverX ?? 50,
+    coverY: group.coverY ?? 50,
     members: memberRows.filter(member => member.groupId === group.id).map(member => ({
       id: member.userId,
       displayName: member.displayName,

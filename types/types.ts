@@ -7,6 +7,9 @@ export interface Group {
   id: string;
   name: string;
   avatar?: string;
+  cover?: string;
+  coverX?: number;
+  coverY?: number;
   members: User[];
 }
 

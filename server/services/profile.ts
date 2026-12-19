@@ -28,7 +28,10 @@ export async function getProfile(userId: string): Promise<User> {
   const memberships = await db.select({
     id: groups.id,
     name: groups.name,
-    avatar: groups.avatar
+    avatar: groups.avatar,
+    cover: groups.cover,
+    coverX: groups.coverX,
+    coverY: groups.coverY
   }).from(groupMembers)
     .innerJoin(groups, eq(groupMembers.groupId, groups.id))
     .where(eq(groupMembers.userId, userId))
@@ -62,6 +65,9 @@ export async function getProfile(userId: string): Promise<User> {
       id: group.id,
       name: group.name,
       avatar: group.avatar ?? undefined,
+      cover: group.cover ?? undefined,
+      coverX: group.coverX ?? 50,
+      coverY: group.coverY ?? 50,
       members: memberRows
         .filter(member => member.groupId === group.id)
         .map(member => ({
@@ -76,9 +82,16 @@ export async function getProfile(userId: string): Promise<User> {
 
 const AVATAR_DATA_URL = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/
 const MAX_AVATAR_LENGTH = 1_500_000
+const MAX_COVER_LENGTH = 3_000_000
 
 export function assertAvatarDataUrl(avatar: string) {
   if (!AVATAR_DATA_URL.test(avatar) || avatar.length > MAX_AVATAR_LENGTH) {
+    throw createError({ statusCode: 400, message: '圖片格式不正確' })
+  }
+}
+
+export function assertCoverDataUrl(cover: string) {
+  if (!AVATAR_DATA_URL.test(cover) || cover.length > MAX_COVER_LENGTH) {
     throw createError({ statusCode: 400, message: '圖片格式不正確' })
   }
 }

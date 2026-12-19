@@ -30,6 +30,9 @@ async function openFileDb() {
     await connection.execute('PRAGMA foreign_keys = ON')
     await connection.executeMultiple(MIGRATION)
     await addColumnIfMissing(connection, 'users', 'role', "role text NOT NULL DEFAULT 'user'")
+    await addColumnIfMissing(connection, 'groups', 'cover', 'cover text')
+    await addColumnIfMissing(connection, 'groups', 'cover_x', 'cover_x real NOT NULL DEFAULT 50')
+    await addColumnIfMissing(connection, 'groups', 'cover_y', 'cover_y real NOT NULL DEFAULT 50')
     await dropUsernameColumn(connection)
     if (process.env.NODE_ENV !== 'production') await seedDevUsers(db)
   }

@@ -26,6 +26,9 @@ CREATE TABLE IF NOT EXISTS groups (
   id text PRIMARY KEY,
   name text NOT NULL,
   avatar text,
+  cover text,
+  cover_x real NOT NULL DEFAULT 50,
+  cover_y real NOT NULL DEFAULT 50,
   created_at integer NOT NULL
 );
 

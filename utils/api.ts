@@ -82,10 +82,27 @@ const updateProfile = (input: { displayName?: string, avatar?: string }) => {
   })
 }
 
-const updateGroupAvatar = (id: string, avatar: string) => {
-  return request<{ id: string, avatar: string }>(`/api/groups/${id}`, {
+const updateGroup = (id: string, input: {
+  name?: string
+  avatar?: string
+  cover?: string
+  coverX?: number
+  coverY?: number
+}) => {
+  return request<Group>(`/api/groups/${id}`, {
     method: 'PATCH',
-    body: JSON.stringify({ avatar })
+    body: JSON.stringify(input)
+  })
+}
+
+const updateGroupAvatar = (id: string, avatar: string) => {
+  return updateGroup(id, { avatar })
+}
+
+const addGroupMembers = (id: string, memberIds: string[]) => {
+  return request<Group>(`/api/groups/${id}/members`, {
+    method: 'POST',
+    body: JSON.stringify({ memberIds })
   })
 }
 
@@ -187,7 +204,9 @@ export {
   fetchRecords,
   fetchUserData,
   updateProfile,
+  updateGroup,
   updateGroupAvatar,
+  addGroupMembers,
   postGroup,
   postRecord,
   deleteRecord,
