@@ -17,6 +17,18 @@ export const sessions = sqliteTable('sessions', {
   expiresAt: integer('expires_at').notNull()
 })
 
+export const passwordResets = sqliteTable('password_resets', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  codeHash: text('code_hash').notNull(),
+  codeSalt: text('code_salt').notNull(),
+  ticketHash: text('ticket_hash'),
+  expiresAt: integer('expires_at').notNull(),
+  verifiedAt: integer('verified_at'),
+  usedAt: integer('used_at'),
+  createdAt: integer('created_at').notNull()
+})
+
 export const friendships = sqliteTable('friendships', {
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   friendId: text('friend_id').notNull().references(() => users.id, { onDelete: 'cascade' })

@@ -188,6 +188,27 @@ const updateAdminUser = (id: string, input: { email: string, displayName: string
   })
 }
 
+const createAdminResetCode = (id: string) => {
+  return request<{ displayName: string, code: string, expiresAt: number }>(`/api/admin/users/${id}/reset-code`, {
+    method: 'POST',
+    body: JSON.stringify({})
+  })
+}
+
+const verifyPasswordReset = (input: { email: string, code: string }) => {
+  return request<{ ticket: string }>('/api/auth/reset/verify', {
+    method: 'POST',
+    body: JSON.stringify(input)
+  })
+}
+
+const completePasswordReset = (input: { ticket: string, password: string }) => {
+  return request<{ ok: true }>('/api/auth/reset/complete', {
+    method: 'POST',
+    body: JSON.stringify(input)
+  })
+}
+
 const signup = (data: SignupData) => {
   return request('/api/auth/register', {
     method: 'POST',
@@ -220,5 +241,8 @@ export {
   fetchNotifications,
   markNotificationsRead,
   fetchAdminUsers,
-  updateAdminUser
+  updateAdminUser,
+  createAdminResetCode,
+  verifyPasswordReset,
+  completePasswordReset
 }

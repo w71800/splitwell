@@ -34,7 +34,17 @@
             template(v-if="editingId === user.id")
               button(type="button" :disabled="saving" @click="saveEdit(user)") 儲存
               button.ghost(type="button" :disabled="saving" @click="cancelEdit") 取消
-            button(v-else type="button" :disabled="editingId !== null" @click="startEdit(user)") 修改
+            template(v-else)
+              button(type="button" :disabled="editingId !== null" @click="startEdit(user)") 修改
+              button.ghost(
+                type="button"
+                :disabled="editingId !== null || issuingId !== null"
+                @click="issueResetCode(user)"
+              ) 重設碼
+    p.reset-issued(v-if="issuedReset")
+      | 請把重設碼交給 {{ issuedReset.displayName }}：
+      strong {{ issuedReset.code }}
+      | （15 分鐘內有效，只能用一次）
     p.row-error(v-if="rowError") {{ rowError }}
     p.empty(v-if="!users.length") 目前沒有使用者
 </template>
@@ -44,7 +54,7 @@ import type { AdminUser } from '@/types/types'
 import { useUserDataStore } from '@/store/userData'
 import { useRecordsStore } from '@/store/records'
 import { storeToRefs } from 'pinia'
-import { fetchAdminUsers, updateAdminUser } from '@/utils/api'
+import { createAdminResetCode, fetchAdminUsers, updateAdminUser } from '@/utils/api'
 
 const router = useRouter()
 const userDataStore = useUserDataStore()
@@ -54,6 +64,8 @@ const loadError = ref('')
 const rowError = ref('')
 const editingId = ref<string | null>(null)
 const saving = ref(false)
+const issuingId = ref<string | null>(null)
+const issuedReset = ref<{ displayName: string, code: string } | null>(null)
 const draft = reactive({ displayName: '', email: '' })
 
 const formatTime = (value: number) => new Date(value).toLocaleString('zh-TW', { hour12: false })
@@ -69,6 +81,19 @@ const startEdit = (user: AdminUser) => {
 const cancelEdit = () => {
   editingId.value = null
   rowError.value = ''
+}
+
+const issueResetCode = async (user: AdminUser) => {
+  issuingId.value = user.id
+  rowError.value = ''
+  try {
+    const issued = await createAdminResetCode(user.id)
+    issuedReset.value = { displayName: issued.displayName, code: issued.code }
+  } catch (error) {
+    rowError.value = error instanceof Error ? error.message : '無法產生重設碼'
+  } finally {
+    issuingId.value = null
+  }
 }
 
 const saveEdit = async (user: AdminUser) => {
@@ -163,6 +188,15 @@ button.ghost:active:not(:disabled)
   background: $color_soft
   color: $color_ink
   box-shadow: inset 0 0 0 1px $color_primary
+
+.reset-issued
+  margin: 12px 0 0
+  padding: 10px 12px
+  border-radius: 12px
+  background: $color_soft
+  color: $color_ink
+  strong
+    letter-spacing: 0.12em
 
 .error,
 .empty,

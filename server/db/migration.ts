@@ -16,6 +16,20 @@ CREATE TABLE IF NOT EXISTS sessions (
   expires_at integer NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS password_resets (
+  id text PRIMARY KEY,
+  user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  code_hash text NOT NULL,
+  code_salt text NOT NULL,
+  ticket_hash text,
+  expires_at integer NOT NULL,
+  verified_at integer,
+  used_at integer,
+  created_at integer NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS password_resets_user_id ON password_resets(user_id);
+
 CREATE TABLE IF NOT EXISTS friendships (
   user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   friend_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,

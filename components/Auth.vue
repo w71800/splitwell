@@ -4,37 +4,78 @@
     img(src="/brand/mark-on-light.svg?v=a3-2" alt="分得好")
     p.tagline {{ brandTagline }}
   form(@submit.prevent="handleSubmit")
-    .wrapper
-      input(
-        v-model="formData.email" 
-        type="email" 
-        placeholder="電子信箱" 
-        autocomplete="off"
-      )
-    .wrapper
-      input(
-        v-model="formData.password" 
-        :type="isPasswordVisible ? 'text' : 'password'" 
-        placeholder="密碼" 
-        autocomplete="off"
-      )
-      .toggle(
-        v-show="formData.password.trim() !== ''" 
-        @click="isPasswordVisible = !isPasswordVisible"
-      )
-        img(:src="isPasswordVisible ? '/auth/eye_closed.png' : '/auth/eye.png'")
-    template(v-if="isSignup")
+    template(v-if="mode === 'login' || mode === 'signup'")
       .wrapper
         input(
-          v-model="formData.displayName" 
-          type="text" 
-          placeholder="名字"
+          v-model="formData.email" 
+          type="email" 
+          placeholder="電子信箱" 
+          autocomplete="off"
         )
-    button(type="submit")
+      .wrapper
+        input(
+          v-model="formData.password" 
+          :type="isPasswordVisible ? 'text' : 'password'" 
+          placeholder="密碼" 
+          autocomplete="off"
+        )
+        .toggle(
+          v-show="formData.password.trim() !== ''" 
+          @click="isPasswordVisible = !isPasswordVisible"
+        )
+          img(:src="isPasswordVisible ? '/auth/eye_closed.png' : '/auth/eye.png'")
+      template(v-if="mode === 'signup'")
+        .wrapper
+          input(
+            v-model="formData.displayName" 
+            type="text" 
+            placeholder="名字"
+          )
+    template(v-else-if="mode === 'reset'")
+      .wrapper
+        input(
+          v-model="resetData.email"
+          type="email"
+          placeholder="電子信箱"
+          autocomplete="off"
+        )
+      .wrapper
+        input(
+          v-model="resetData.code"
+          type="text"
+          placeholder="重設碼"
+          autocomplete="off"
+        )
+    template(v-else)
+      p.hint 請設定新密碼
+      .wrapper
+        input(
+          v-model="resetData.password"
+          :type="isPasswordVisible ? 'text' : 'password'"
+          placeholder="新密碼"
+          autocomplete="off"
+        )
+        .toggle(
+          v-show="resetData.password.trim() !== ''"
+          @click="isPasswordVisible = !isPasswordVisible"
+        )
+          img(:src="isPasswordVisible ? '/auth/eye_closed.png' : '/auth/eye.png'")
+      .wrapper
+        input(
+          v-model="resetData.confirmPassword"
+          :type="isPasswordVisible ? 'text' : 'password'"
+          placeholder="再輸入一次新密碼"
+          autocomplete="off"
+        )
+    button(type="submit" :disabled="status === Status.PENDING")
       .icon(v-if="status === Status.PENDING")
         img(src="/auth/loading.png")
       .text(v-else) {{ buttonText }}
-  .switch(@click="isSignup = !isSignup") {{ switchText }}
+  .switch(@click="handleSwitch") {{ switchText }}
+  .forgot(
+    v-if="mode === 'login'"
+    @click="openReset"
+  ) 忘記密碼了嗎？
   .result(
     v-if="resultMsg" 
     :class="status"
@@ -42,8 +83,9 @@
 </template>
 
 <script setup lang="ts">
-import { login, signup } from '@/utils/api'
+import { completePasswordReset, login, signup, verifyPasswordReset } from '@/utils/api'
 import { brandTagline } from '@/utils/brand'
+import { normalizeResetCode } from '@/utils/resetCode'
 import { useVuelidate } from '@vuelidate/core'
 import { required, email as isEmail, minLength } from '@vuelidate/validators' // 驗證器
 import { useRouter } from 'vue-router'
@@ -57,29 +99,64 @@ enum Status {
   ERROR = "error",
 }
 
-const isSignup = ref(false)
+type AuthMode = 'login' | 'signup' | 'reset' | 'password'
+
+const mode = ref<AuthMode>('login')
 const formData = reactive({
   email: 'tester@tester.com',
   password: '0000',
   displayName: '',
 })
+const resetData = reactive({
+  email: '',
+  code: '',
+  password: '',
+  confirmPassword: '',
+  ticket: ''
+})
 const isPasswordVisible = ref(false)
 const status = ref<Status>(Status.IDLE)
 const resultMsg = ref<string>('')
 
-const buttonText = computed(() => isSignup.value ? '註冊' : '登入')
-const switchText = computed(() => isSignup.value ? '我要登入' : '我要註冊')
+const buttonText = computed(() => {
+  if (mode.value === 'signup') return '註冊'
+  if (mode.value === 'reset') return '驗證'
+  if (mode.value === 'password') return '更新密碼'
+  return '登入'
+})
+const switchText = computed(() => {
+  if (mode.value === 'signup') return '我要登入'
+  if (mode.value === 'login') return '我要註冊'
+  return '回到登入'
+})
 
 const rules = computed(() => {
+  if (mode.value === 'reset') {
+    return {
+      email: { required, isEmail },
+      code: { required, minLength: minLength(8) }
+    }
+  }
+  if (mode.value === 'password') {
+    return {
+      password: { required, minLength: minLength(4) },
+      confirmPassword: { required, minLength: minLength(4) }
+    }
+  }
   const account = {
     email: { required, isEmail },
     password: { required, minLength: minLength(4) }
   }
-  if (!isSignup.value) return account
+  if (mode.value !== 'signup') return account
   return {
     ...account,
     displayName: { required, minLength: minLength(1) }
   }
+})
+const formState = computed(() => {
+  if (mode.value === 'reset') return resetData
+  if (mode.value === 'password') return resetData
+  return formData
 })
 const setStatus = (statusStr: Status) => {
   status.value = statusStr
@@ -89,13 +166,41 @@ const setResult = (result: string = '') => {
   resultMsg.value = result
 }
 
+const resetAuthForm = () => {
+  mode.value = 'login'
+  isPasswordVisible.value = false
+  Object.assign(resetData, {
+    email: '',
+    code: '',
+    password: '',
+    confirmPassword: '',
+    ticket: ''
+  })
+}
+
+const openReset = () => {
+  resetAuthForm()
+  mode.value = 'reset'
+  resetData.email = formData.email
+  setStatus(Status.IDLE)
+  setResult('')
+}
+
+const handleSwitch = () => {
+  if (mode.value === 'login') {
+    mode.value = 'signup'
+    return
+  }
+  resetAuthForm()
+}
+
 const handleSignup = async () => {
   try {
     await signup(formData)
     setStatus(Status.SUCCESS)
     setResult('註冊成功，請稍等...')
     setTimeout(() => {
-      isSignup.value = false
+      mode.value = 'login'
       Object.assign(formData, {
         email: formData.email,
         password: formData.password,
@@ -121,8 +226,36 @@ const handleLogin = async () => {
   }
 }
 
+const handleVerifyReset = async () => {
+  const response = await verifyPasswordReset({
+    email: resetData.email,
+    code: normalizeResetCode(resetData.code)
+  })
+  resetData.ticket = response.ticket
+  resetData.password = ''
+  resetData.confirmPassword = ''
+  mode.value = 'password'
+  setStatus(Status.SUCCESS)
+  setResult('重設碼正確，請設定新密碼')
+}
+
+const handleCompleteReset = async () => {
+  if (resetData.password !== resetData.confirmPassword) {
+    throw new Error('兩次輸入的密碼不一致')
+  }
+  await completePasswordReset({
+    ticket: resetData.ticket,
+    password: resetData.password
+  })
+  formData.email = resetData.email
+  formData.password = ''
+  resetAuthForm()
+  setStatus(Status.SUCCESS)
+  setResult('密碼已更新，請用新密碼登入')
+}
+
 const handleSubmit = async () => {
-  const v$ = useVuelidate(rules.value, formData)
+  const v$ = useVuelidate(rules.value, formState.value)
   const isValid = await v$.value.$validate()
   try {
     // 表單沒通過驗證
@@ -134,8 +267,10 @@ const handleSubmit = async () => {
     }
 
     setStatus(Status.PENDING)
-    // 註冊或登入
-    isSignup.value ? await handleSignup() : await handleLogin()
+    if (mode.value === 'signup') await handleSignup()
+    else if (mode.value === 'reset') await handleVerifyReset()
+    else if (mode.value === 'password') await handleCompleteReset()
+    else await handleLogin()
   } catch (error: any) {
     setStatus(Status.ERROR)
     setResult(error.message)
@@ -163,7 +298,7 @@ const handleSubmit = async () => {
   min-height: 440px
   height: auto
   display: grid
-  grid-template-rows: auto 1fr auto auto
+  grid-template-rows: auto 1fr auto auto auto
   border-radius: 24px
   border: 1px solid $color_line
   box-shadow: 0 24px 60px rgba(40, 61, 54, 0.12)
@@ -224,6 +359,13 @@ form input
     outline: 2px solid $color_dark
     outline-offset: 2px
 
+.hint
+  width: 80%
+  margin: auto 0 0
+  color: $color_ink
+  font-size: 0.95rem
+  text-align: center
+
 .toggle
   +block_size(20px)
   position: absolute
@@ -246,6 +388,9 @@ form button
   cursor: pointer
   transition: background-color 0.16s ease
   +press_primary
+  &:disabled
+    cursor: default
+    opacity: 0.7
   &:focus-visible
     outline: 2px solid $color_dark
     outline-offset: 3px
@@ -257,8 +402,8 @@ form button
       +block_size(100%)
       object-fit: contain
 
-.switch
-  grid-row: 3 / 4
+.switch,
+.forgot
   color: $color_dark
   text-decoration: underline
   text-underline-offset: 3px
@@ -266,10 +411,16 @@ form button
   text-align: center
   cursor: pointer
   padding: 10px 10px
-  padding-top: 20px
   width: fit-content
   margin: 0 auto
 
+.switch
+  grid-row: 3 / 4
+  padding-top: 20px
+
+.forgot
+  grid-row: 4 / 5
+  padding-top: 0
 
 .result
   position: absolute
