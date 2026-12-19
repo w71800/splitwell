@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import type { Record, Division } from '@/types/types'
+import type { Record, Division, Group, Participant } from '@/types/types'
 import { getSplitError } from '@/utils/utils'
 import { useUserDataStore } from '@/store/userData'
 import { v4 as uuidv4 } from 'uuid'
@@ -128,6 +128,28 @@ export const useEditorStore = defineStore('editor', {
     openEditor(record: Record | null = null) {
       this.record = record || createEmptyRecord()
       this.isEditorShowing = true
+    },
+    applyGroupMembers(group: Group) {
+      const userDataStore = useUserDataStore()
+      const selfId = userDataStore.id
+      const previous = this.record.participants
+      const tagsById = new Map(previous.map(participant => [participant.id, participant.tags]))
+      const members = [...(group.members ?? [])]
+      if (!members.some(member => member.id === selfId)) {
+        const self = previous.find(participant => participant.id === selfId) ?? userDataStore.$state
+        members.unshift(self)
+      }
+      this.record.participants = members.map((member): Participant => ({
+        id: member.id,
+        displayName: member.displayName,
+        email: member.email,
+        avatar: member.avatar,
+        tags: tagsById.get(member.id) ?? []
+      }))
+      if (!this.record.participants.some(participant => participant.id === this.record.payers.id)) {
+        const self = this.record.participants.find(participant => participant.id === selfId)
+        if (self) this.record.payers = { ...self, paid: this.record.payers.paid }
+      }
     }
   }
 })

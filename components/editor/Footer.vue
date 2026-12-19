@@ -51,7 +51,7 @@ const editorStore = useEditorStore()
 const userDataStore = useUserDataStore()
 const { id: userId, groups } = storeToRefs(userDataStore)
 
-const { record } = storeToRefs(editorStore)
+const { record, editorMode } = storeToRefs(editorStore)
 const isGroupRecommendActive = ref(false)
 const measureSpan = ref<HTMLSpanElement | null>(null)
 const tagWidths = ref<number[]>([])
@@ -146,7 +146,9 @@ const addTag = async () => {
 
 
 const setGroup = (group: Group): void => {
-  record.value.group = group
+  const latest = groups.value?.find(item => item.id === group.id) ?? group
+  record.value.group = latest
+  if (editorMode.value === 'add') editorStore.applyGroupMembers(latest)
   isGroupRecommendActive.value = false
 }
 
