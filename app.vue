@@ -28,7 +28,7 @@ import { useRouter } from 'vue-router'
 import useAuth from '@/composables/auth'
 
 
-const { isAuthenticated, clearToken } = useAuth()
+const { isAuthenticated, restoreSession } = useAuth()
 const router = useRouter()
 const recordsStore = useRecordsStore()
 const editorStore = useEditorStore()
@@ -86,7 +86,7 @@ const refreshNotifications = () => {
 onMounted(async () => {
   await initApp()
   document.addEventListener('visibilitychange', refreshNotifications)
-  if(!isAuthenticated.value){
+  if (!await restoreSession()) {
     alert('請先登入！')
     router.push('/auth')
   }
@@ -107,8 +107,8 @@ router.beforeEach(async (to, from, next) => {
     return
   }
 
-  // 如果未驗證且不是要去 auth 頁面，則重定向
-  if (!isAuthenticated.value) {
+  // 如果未驗證且不是要去 auth 頁面，先用 session 確認能否恢復登入
+  if (!isAuthenticated.value && !await restoreSession()) {
     alert('請先登入！')
     next('/auth')
     return

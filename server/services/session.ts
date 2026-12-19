@@ -3,23 +3,18 @@ import { createError, deleteCookie, getCookie, setCookie } from 'h3'
 import { eq } from 'drizzle-orm'
 import { db, ensureDb } from '../db/client'
 import { sessions, users } from '../db/schema'
+import { SESSION_MAX_AGE, authCookieOptions } from '../../utils/sessionCookie'
 
 const SESSION_COOKIE = 'session'
 const AUTH_COOKIE = 'auth'
-const MAX_AGE = 60 * 60 * 24 * 30
 
-function cookieOptions() {
-  return {
-    path: '/',
-    sameSite: 'lax' as const,
-    maxAge: MAX_AGE,
-    secure: process.env.NODE_ENV === 'production'
-  }
+function sessionExpiry(now = Date.now()) {
+  return now + SESSION_MAX_AGE * 1000
 }
 
 export function setSessionCookies(event: H3Event, token: string) {
-  setCookie(event, SESSION_COOKIE, token, { ...cookieOptions(), httpOnly: true })
-  setCookie(event, AUTH_COOKIE, '1', { ...cookieOptions(), httpOnly: false })
+  setCookie(event, SESSION_COOKIE, token, { ...authCookieOptions(), httpOnly: true })
+  setCookie(event, AUTH_COOKIE, '1', { ...authCookieOptions(), httpOnly: false })
 }
 
 export function clearSessionCookies(event: H3Event) {
@@ -33,7 +28,7 @@ export async function createSession(userId: string) {
   await db.insert(sessions).values({
     id,
     userId,
-    expiresAt: Date.now() + MAX_AGE * 1000
+    expiresAt: sessionExpiry()
   })
   return id
 }
@@ -71,6 +66,11 @@ export async function requireUser(event: H3Event) {
     clearSessionCookies(event)
     throw createError({ statusCode: 401, message: '登入已過期' })
   }
+
+  await db.update(sessions).set({
+    expiresAt: sessionExpiry()
+  }).where(eq(sessions.id, token))
+  setSessionCookies(event, token)
 
   return {
     id: session.id,

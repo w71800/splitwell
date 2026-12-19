@@ -141,8 +141,7 @@ const login = async (data: LoginData) => {
       password: data.password
     })
   })
-  const auth = useCookie('auth')
-  auth.value = '1'
+  refreshCookie('auth')
   return response
 }
 
