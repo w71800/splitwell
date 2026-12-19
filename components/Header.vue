@@ -101,7 +101,7 @@ header.header
     p.form-error(v-if="nameError") {{ nameError }}
     p.form-error(v-if="avatarError && !cropFile") {{ avatarError }}
     p.form-error(v-if="coverError") {{ coverError }}
-    .summary
+    .summary(v-if="relationship || summary?.length")
       p.summary__relation(v-if="relationship")
         span.summary__status(:class="{ isSettled: relationship.settled }") {{ relationship.text }}
         span.summary__value(v-if="relationship.amount !== null") {{ relationship.amount }} 元
