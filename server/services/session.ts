@@ -39,6 +39,11 @@ export async function deleteSession(token: string | undefined) {
   await db.delete(sessions).where(eq(sessions.id, token))
 }
 
+export async function deleteSessionsForUser(userId: string) {
+  await ensureDb()
+  await db.delete(sessions).where(eq(sessions.userId, userId))
+}
+
 export async function requireUser(event: H3Event) {
   await ensureDb()
   const token = getCookie(event, SESSION_COOKIE)

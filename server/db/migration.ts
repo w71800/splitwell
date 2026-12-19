@@ -16,6 +16,13 @@ CREATE TABLE IF NOT EXISTS sessions (
   expires_at integer NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS auth_locks (
+  key text PRIMARY KEY,
+  failures integer NOT NULL,
+  window_started_at integer NOT NULL,
+  locked_until integer
+);
+
 CREATE TABLE IF NOT EXISTS password_resets (
   id text PRIMARY KEY,
   user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,

@@ -41,6 +41,11 @@
                 :disabled="editingId !== null || issuingId !== null"
                 @click="issueResetCode(user)"
               ) 重設碼
+              button.ghost(
+                type="button"
+                :disabled="editingId !== null || issuingId !== null || roleSavingId !== null"
+                @click="toggleRole(user)"
+              ) {{ user.role === 'admin' ? '取消管理員' : '設為管理員' }}
     p.reset-issued(v-if="issuedReset")
       | 請把重設碼交給 {{ issuedReset.displayName }}：
       strong {{ issuedReset.code }}
@@ -54,7 +59,7 @@ import type { AdminUser } from '@/types/types'
 import { useUserDataStore } from '@/store/userData'
 import { useRecordsStore } from '@/store/records'
 import { storeToRefs } from 'pinia'
-import { createAdminResetCode, fetchAdminUsers, updateAdminUser } from '@/utils/api'
+import { createAdminResetCode, fetchAdminUsers, updateAdminUser, updateAdminUserRole } from '@/utils/api'
 
 const router = useRouter()
 const userDataStore = useUserDataStore()
@@ -65,6 +70,7 @@ const rowError = ref('')
 const editingId = ref<string | null>(null)
 const saving = ref(false)
 const issuingId = ref<string | null>(null)
+const roleSavingId = ref<string | null>(null)
 const issuedReset = ref<{ displayName: string, code: string } | null>(null)
 const draft = reactive({ displayName: '', email: '' })
 
@@ -93,6 +99,26 @@ const issueResetCode = async (user: AdminUser) => {
     rowError.value = error instanceof Error ? error.message : '無法產生重設碼'
   } finally {
     issuingId.value = null
+  }
+}
+
+const toggleRole = async (user: AdminUser) => {
+  const nextRole = user.role === 'admin' ? 'user' : 'admin'
+  const action = nextRole === 'admin' ? '設為管理員' : '取消管理員'
+  if (!window.confirm(`確定要將 ${user.displayName} ${action}嗎？`)) return
+
+  roleSavingId.value = user.id
+  rowError.value = ''
+  try {
+    const updated = await updateAdminUserRole(user.id, nextRole)
+    const index = users.value.findIndex(item => item.id === user.id)
+    if (index >= 0) users.value[index] = updated
+    await userDataStore.loadUserData().catch(() => {})
+    if (userDataStore.role !== 'admin') await router.replace('/account')
+  } catch (error) {
+    rowError.value = error instanceof Error ? error.message : '無法更新角色'
+  } finally {
+    roleSavingId.value = null
   }
 }
 

@@ -17,6 +17,13 @@ export const sessions = sqliteTable('sessions', {
   expiresAt: integer('expires_at').notNull()
 })
 
+export const authLocks = sqliteTable('auth_locks', {
+  key: text('key').primaryKey(),
+  failures: integer('failures').notNull(),
+  windowStartedAt: integer('window_started_at').notNull(),
+  lockedUntil: integer('locked_until')
+})
+
 export const passwordResets = sqliteTable('password_resets', {
   id: text('id').primaryKey(),
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),

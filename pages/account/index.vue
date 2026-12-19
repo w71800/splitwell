@@ -53,6 +53,28 @@
     p.email {{ email }}
     p.form-error(v-if="nameError") {{ nameError }}
     p.form-error(v-if="avatarError && !cropFile") {{ avatarError }}
+    form.password-form(@submit.prevent="savePassword")
+      p.section-title 更改密碼
+      input.password-field(
+        v-model="passwordForm.currentPassword"
+        type="password"
+        placeholder="目前密碼"
+        autocomplete="current-password"
+      )
+      input.password-field(
+        v-model="passwordForm.newPassword"
+        type="password"
+        placeholder="新密碼"
+        autocomplete="new-password"
+      )
+      input.password-field(
+        v-model="passwordForm.confirmPassword"
+        type="password"
+        placeholder="再輸入一次新密碼"
+        autocomplete="new-password"
+      )
+      p.form-error(v-if="passwordError") {{ passwordError }}
+      button.password-submit(type="submit" :disabled="savingPassword") 更新密碼
     NuxtLink.admin(v-if="role === 'admin'" to="/admin") 後台
     .signout(@click="handleSignout") 登出
   AvatarCropper(
@@ -71,7 +93,7 @@ import { useRouter } from 'vue-router'
 import { useUserDataStore } from '@/store/userData'
 import { useRecordsStore } from '@/store/records'
 import { useNotificationsStore } from '@/store/notifications'
-import { updateProfile } from '@/utils/api'
+import { changePassword, updateProfile } from '@/utils/api'
 import AvatarCropper from '@/components/AvatarCropper.vue'
 
 const router = useRouter()
@@ -89,6 +111,13 @@ const savingName = ref(false)
 const savingAvatar = ref(false)
 const nameError = ref('')
 const avatarError = ref('')
+const passwordError = ref('')
+const savingPassword = ref(false)
+const passwordForm = reactive({
+  currentPassword: '',
+  newPassword: '',
+  confirmPassword: ''
+})
 
 const startName = async () => {
   nameDraft.value = displayName.value
@@ -170,6 +199,36 @@ const clearSystemData = async (): Promise<boolean> => {
   } catch (error) {
     console.error("清除資料失敗", error)
     return false
+  }
+}
+
+const savePassword = async () => {
+  passwordError.value = ''
+  if (!passwordForm.currentPassword || !passwordForm.newPassword) {
+    passwordError.value = '請輸入目前密碼和新密碼'
+    return
+  }
+  if (passwordForm.newPassword.length < 4) {
+    passwordError.value = '密碼至少要 4 個字'
+    return
+  }
+  if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+    passwordError.value = '兩次輸入的密碼不一致'
+    return
+  }
+
+  savingPassword.value = true
+  try {
+    await changePassword({
+      currentPassword: passwordForm.currentPassword,
+      newPassword: passwordForm.newPassword
+    })
+    await clearSystemData()
+    router.push('/auth')
+  } catch (error) {
+    passwordError.value = error instanceof Error ? error.message : '無法更新密碼'
+  } finally {
+    savingPassword.value = false
   }
 }
 
@@ -321,6 +380,41 @@ h1
 .email
   margin-top: 6px
   color: $color_muted
+
+.password-form
+  display: flex
+  flex-direction: column
+  gap: 10px
+  margin-top: 22px
+  text-align: left
+
+.section-title
+  margin: 0
+  color: $color_ink
+  font-size: 0.92rem
+  font-weight: $font_weight_semibold
+  text-align: center
+
+.password-field
+  width: 100%
+  padding: 10px 12px
+  border: 1px solid $color_line
+  border-radius: 12px
+  background: #fff
+  color: $color_ink
+  font-size: 16px
+
+.password-submit
+  margin-top: 4px
+  padding: 8px 18px
+  border: none
+  border-radius: 999px
+  font-weight: $font_weight_semibold
+  cursor: pointer
+  +press_primary
+  &:disabled
+    cursor: default
+    opacity: 0.7
 
 .admin
   display: inline-block

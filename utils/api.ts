@@ -82,6 +82,13 @@ const updateProfile = (input: { displayName?: string, avatar?: string }) => {
   })
 }
 
+const changePassword = (input: { currentPassword: string, newPassword: string }) => {
+  return request<{ ok: true }>('/api/me/password', {
+    method: 'POST',
+    body: JSON.stringify(input)
+  })
+}
+
 const updateGroup = (id: string, input: {
   name?: string
   avatar?: string
@@ -188,6 +195,13 @@ const updateAdminUser = (id: string, input: { email: string, displayName: string
   })
 }
 
+const updateAdminUserRole = (id: string, role: AdminUser['role']) => {
+  return request<AdminUser>(`/api/admin/users/${id}/role`, {
+    method: 'PATCH',
+    body: JSON.stringify({ role })
+  })
+}
+
 const createAdminResetCode = (id: string) => {
   return request<{ displayName: string, code: string, expiresAt: number }>(`/api/admin/users/${id}/reset-code`, {
     method: 'POST',
@@ -224,6 +238,7 @@ export {
   fetchRecords,
   fetchUserData,
   updateProfile,
+  changePassword,
   updateGroup,
   updateGroupAvatar,
   addGroupMembers,
@@ -242,6 +257,7 @@ export {
   markNotificationsRead,
   fetchAdminUsers,
   updateAdminUser,
+  updateAdminUserRole,
   createAdminResetCode,
   verifyPasswordReset,
   completePasswordReset

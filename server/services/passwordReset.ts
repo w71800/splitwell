@@ -8,6 +8,7 @@ import {
 } from '../../utils/resetCode'
 import { db, ensureDb } from '../db/client'
 import { passwordResets, sessions, users } from '../db/schema'
+import { assertAuthNotLocked, clearEmailAuthFailures, recordAuthFailure } from './authLock'
 import { hashPassword, verifyPassword } from './password'
 
 const INVALID_CODE_MESSAGE = '重設碼不正確或已過期'
@@ -67,14 +68,16 @@ export async function issuePasswordReset(userId: string) {
   }
 }
 
-export async function verifyPasswordReset(emailInput: string, codeInput: string) {
+export async function verifyPasswordReset(emailInput: string, codeInput: string, ip: string) {
   await ensureDb()
   const email = emailInput.trim().toLowerCase()
   const code = normalizeResetCode(codeInput)
   if (!email || !code) {
     throw createError({ statusCode: 400, message: '請輸入電子信箱和重設碼' })
   }
+  await assertAuthNotLocked(email, ip)
   if (!isResetCodeFormat(code)) {
+    await recordAuthFailure(email, ip)
     throw createError({ statusCode: 400, message: INVALID_CODE_MESSAGE })
   }
 
@@ -94,8 +97,10 @@ export async function verifyPasswordReset(emailInput: string, codeInput: string)
     && await verifyPassword(code, reset.codeHash, reset.codeSalt)
   )
   if (!user || !reset || !valid) {
+    await recordAuthFailure(email, ip)
     throw createError({ statusCode: 400, message: INVALID_CODE_MESSAGE })
   }
+  await clearEmailAuthFailures(email)
 
   const ticket = createTicket()
   const now = Date.now()
