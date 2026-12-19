@@ -6,6 +6,7 @@
 - Tech Stack：採用 ```Nuxt.js``` 作為主要框架，並使用 ```Pinia``` 進行前端狀態管理，作為學習這些技術的起點。此外，使用 Strapi 來快速開發 API 及整合 mySQL 來儲存帳目與用戶資料，並利用其既有的使用者 Token 機制來實現身份驗證。
 - 全站採用 Client-Side Rendering（CSR），以提供類似行動應用的使用體驗，同時簡化狀態管理。
 - 使用 ```Vuelidate``` 在前端預先驗證登入表單的使用者輸入，提升輸入體驗與錯誤處理效率。
+- Web Push 需要 VAPID 金鑰。本機執行 `node scripts/generate-vapid.mjs`，把輸出寫進已被 gitignore 的 `.env.develop` 或 `.dev.vars`。正式環境用 Cloudflare secret 設定 `VAPID_PUBLIC_KEY`、`VAPID_PRIVATE_KEY`、`VAPID_SUBJECT`。`VAPID_SUBJECT` 使用 `mailto:w71800@gmail.com`。不要把私鑰提交進 git。
 
 ## 主要功能
 

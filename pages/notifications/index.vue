@@ -1,38 +1,61 @@
 <template lang="pug">
 .notices
+  .toolbar(v-if="items.length")
+    button.clear(type="button" @click="clearAll") 清空
   p.empty(v-if="!items.length") 目前沒有通知
-  button.item(
+  p.error(v-if="actionError") {{ actionError }}
+  .item(
     v-for="item in items"
     :key="item.id"
-    type="button"
     :class="{ fresh: freshIds.includes(item.id), link: Boolean(href(item)) }"
-    @click="open(item)"
   )
-    .title {{ item.title }}
-    .body {{ item.body }}
-    time {{ formatTime(item.createdAt) }}
+    button.main(type="button" @click="open(item)")
+      .title {{ item.title }}
+      .body {{ item.body }}
+      time {{ formatTime(item.createdAt) }}
+    button.delete(type="button" aria-label="刪除通知" @click="remove(item.id)") 刪除
 </template>
 
 <script setup lang="ts">
 import type { AppNotification } from '@/types/types'
 import { useNotificationsStore } from '@/store/notifications'
 import { storeToRefs } from 'pinia'
+import { notificationHref } from '@/utils/notificationNav'
 
 const router = useRouter()
 const notificationsStore = useNotificationsStore()
 const { items } = storeToRefs(notificationsStore)
 const freshIds = ref<string[]>([])
+const actionError = ref('')
 
 const formatTime = (value: number) => new Date(value).toLocaleString('zh-TW', { hour12: false })
 
-const href = (item: AppNotification) => {
-  if (item.type === 'record') return item.recordId ? `/records/${item.recordId}` : ''
-  return '/friends'
-}
+const href = (item: AppNotification) => notificationHref(item)
 
 const open = (item: AppNotification) => {
   const path = href(item)
   if (path) router.push(path)
+}
+
+const remove = async (id: string) => {
+  actionError.value = ''
+  try {
+    await notificationsStore.remove(id)
+    freshIds.value = freshIds.value.filter(itemId => itemId !== id)
+  } catch (error) {
+    actionError.value = error instanceof Error ? error.message : '無法刪除通知'
+  }
+}
+
+const clearAll = async () => {
+  if (!window.confirm('確定要清空全部通知嗎？')) return
+  actionError.value = ''
+  try {
+    await notificationsStore.clearAll()
+    freshIds.value = []
+  } catch (error) {
+    actionError.value = error instanceof Error ? error.message : '無法清空通知'
+  }
 }
 
 onMounted(async () => {
@@ -49,16 +72,31 @@ onMounted(async () => {
   gap: 8px
   padding: 16px 0 108px
 
+.toolbar
+  display: flex
+  justify-content: flex-end
+
+.clear
+  border: none
+  background: transparent
+  color: $color_danger
+  font-weight: $font_weight_semibold
+  cursor: pointer
+  padding: 4px 0
+
+.error
+  color: $color_danger
+  font-size: 0.85rem
+
 .item
   width: 100%
-  text-align: left
+  display: flex
+  align-items: stretch
+  gap: 8px
   border: 1px solid $color_line
   border-radius: 16px
   background: #fff
   padding: 14px 16px
-  cursor: default
-  &.link
-    cursor: pointer
   &.fresh
     border-color: $color_accent
     background: $color_accent_soft
@@ -66,6 +104,26 @@ onMounted(async () => {
     .body,
     time
       color: $color_accent
+
+.main
+  flex: 1
+  text-align: left
+  border: none
+  background: transparent
+  padding: 0
+  cursor: default
+  .link &
+    cursor: pointer
+
+.delete
+  flex-shrink: 0
+  align-self: center
+  border: none
+  background: transparent
+  color: $color_muted
+  font-size: 0.82rem
+  cursor: pointer
+  padding: 6px 0
 
 .title
   color: $color_ink

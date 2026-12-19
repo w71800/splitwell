@@ -11,6 +11,8 @@ export default function useAuth() {
 
   const clearToken = async () => {
     try {
+      const { disablePushSubscription } = await import('@/composables/push')
+      await disablePushSubscription().catch((error) => console.error(error))
       await fetch('/api/auth/logout', { method: 'POST' })
     } finally {
       authCookie.value = null
