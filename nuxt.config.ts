@@ -22,6 +22,10 @@ export default defineNuxtConfig({
   },
   ssr: false,
   compatibilityDate: '2024-04-03',
+  // Keep `nuxt build` / `nuxt generate` from overwriting the running dev server's `.nuxt`.
+  buildDir: process.argv.includes('build') || process.argv.includes('generate')
+    ? 'node_modules/.cache/nuxt/.nuxt'
+    : '.nuxt',
   devtools: { enabled: false },
   alias: {
     '@': resolve(__dirname, './')
