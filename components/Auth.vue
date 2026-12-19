@@ -207,7 +207,7 @@ form input
   border: none
   background-color: transparent
   border-radius: 12px
-  font-size: 14px
+  font-size: 16px
   padding: 10px 12px
   letter-spacing: 0.04em
   &::placeholder

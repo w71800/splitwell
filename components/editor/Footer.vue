@@ -207,7 +207,7 @@ onUnmounted(() => {
         width: 100%
         height: 100%
     input
-      font-size: 0.8rem
+      font-size: 16px
       outline: none
       border: none
       color: $color_ink
@@ -235,7 +235,7 @@ onUnmounted(() => {
       align-items: center
       gap: 2px
       margin-right: 4px
-      padding: 2px 4px 2px 8px
+      padding: 4px 6px 4px 10px
       border-radius: 999px
       background: $color_brand_secondary
       border: 1px solid $color_primary
@@ -243,12 +243,13 @@ onUnmounted(() => {
       label
         color: $color_ink
         font-weight: $font_weight_semibold
-        font-size: 0.8rem
+        font-size: 16px
       input
         color: $color_ink
         min-width: 48px
         padding-right: 0
-        height: 20px
+        height: 24px
+        line-height: 24px
         &::placeholder
           color: $color_ink
           opacity: 1
@@ -257,8 +258,8 @@ onUnmounted(() => {
       display: inline-flex
       align-items: center
       justify-content: center
-      width: 20px
-      height: 20px
+      width: 24px
+      height: 24px
       padding: 0
       border: none
       background: transparent
