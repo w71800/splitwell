@@ -261,6 +261,7 @@ const handleAdd = () => {
     text-align: center
     flex: 1
     padding-top: 10px
+    padding-bottom: 10px
     cursor: pointer
 
     &--spacer

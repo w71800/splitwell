@@ -63,7 +63,7 @@ const debtTrackers = computed(() => records.map(record => createDebtTracker(reco
 <style scoped lang="sass">
 .records
   padding: 0 20px
-  padding-bottom: 70px
+  padding-bottom: 80px
 
 .container
   margin-bottom: 20px

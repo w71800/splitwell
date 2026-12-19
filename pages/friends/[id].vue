@@ -64,7 +64,7 @@ const handleSettleUp = () => {
 
 .records
   padding: 0 20px
-  padding-bottom: 70px
+  padding-bottom: 80px
 
 .settleup-button
   margin: 4px 20px 0
