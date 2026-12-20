@@ -107,6 +107,25 @@ export const friendRequests = sqliteTable('friend_requests', {
   respondedAt: integer('responded_at')
 })
 
+export const pushSubscriptions = sqliteTable('push_subscriptions', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  endpoint: text('endpoint').notNull().unique(),
+  p256dh: text('p256dh').notNull(),
+  auth: text('auth').notNull(),
+  userAgent: text('user_agent'),
+  createdAt: integer('created_at').notNull(),
+  updatedAt: integer('updated_at').notNull()
+})
+
+export const dismissedPrompts = sqliteTable('dismissed_prompts', {
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  promptId: text('prompt_id').notNull(),
+  dismissedAt: integer('dismissed_at').notNull()
+}, table => ({
+  pk: primaryKey({ columns: [table.userId, table.promptId] })
+}))
+
 export const notifications = sqliteTable('notifications', {
   id: text('id').primaryKey(),
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),

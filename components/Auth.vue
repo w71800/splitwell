@@ -219,7 +219,8 @@ const handleLogin = async () => {
     setResult('登入成功，請稍等...')
     setTimeout(async () => {
       await initApp()
-      router.push('/account')
+      const { takeReturnPath } = await import('@/utils/notificationNav')
+      router.push(takeReturnPath() || '/account')
     }, 2000)
   } catch (error: any) {
     throw error

@@ -126,6 +126,26 @@ CREATE TABLE IF NOT EXISTS notifications (
 );
 
 CREATE INDEX IF NOT EXISTS notifications_user_created ON notifications(user_id, created_at);
+
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  id text PRIMARY KEY,
+  user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  endpoint text NOT NULL UNIQUE,
+  p256dh text NOT NULL,
+  auth text NOT NULL,
+  user_agent text,
+  created_at integer NOT NULL,
+  updated_at integer NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS push_subscriptions_user_id ON push_subscriptions(user_id);
+
+CREATE TABLE IF NOT EXISTS dismissed_prompts (
+  user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  prompt_id text NOT NULL,
+  dismissed_at integer NOT NULL,
+  PRIMARY KEY (user_id, prompt_id)
+);
 `.split(';').map(statement => statement.trim()).filter(Boolean)
 
 export const MIGRATION = `${STATEMENTS.join(';\n')};\n`

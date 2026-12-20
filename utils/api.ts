@@ -58,6 +58,8 @@ const request = async <T>(path: string, options: RequestInit = {}): Promise<T> =
       const { clearToken } = useAuth()
       await clearToken()
       if (useRoute().path !== '/auth') {
+        const { rememberReturnPath } = await import('@/utils/notificationNav')
+        rememberReturnPath(useRoute().fullPath)
         alert('登入權限已過期，請重新登入！')
         await useRouter().push('/auth')
       }
@@ -186,6 +188,45 @@ const markNotificationsRead = (input: { id?: string, all?: boolean }) => {
   })
 }
 
+const deleteNotification = (id: string) => {
+  return request('/api/notifications/delete', {
+    method: 'POST',
+    body: JSON.stringify({ id })
+  })
+}
+
+const clearNotifications = () => {
+  return request('/api/notifications/clear', {
+    method: 'POST',
+    body: JSON.stringify({})
+  })
+}
+
+const fetchVapidPublicKey = () => request<{ publicKey: string }>('/api/push/vapid-public-key')
+
+const subscribePush = (input: { endpoint: string, keys: { p256dh: string, auth: string } }) => {
+  return request('/api/push/subscribe', {
+    method: 'POST',
+    body: JSON.stringify(input)
+  })
+}
+
+const unsubscribePush = (endpoint: string) => {
+  return request('/api/push/unsubscribe', {
+    method: 'POST',
+    body: JSON.stringify({ endpoint })
+  })
+}
+
+const fetchDismissedPrompts = () => request<{ ids: string[] }>('/api/prompts/dismissed')
+
+const dismissPrompt = (promptId: string) => {
+  return request('/api/prompts/dismiss', {
+    method: 'POST',
+    body: JSON.stringify({ promptId })
+  })
+}
+
 const fetchAdminUsers = () => request<AdminUser[]>('/api/admin/users')
 
 const updateAdminUser = (id: string, input: { email: string, displayName: string }) => {
@@ -255,6 +296,13 @@ export {
   rejectFriendRequest,
   fetchNotifications,
   markNotificationsRead,
+  deleteNotification,
+  clearNotifications,
+  fetchVapidPublicKey,
+  subscribePush,
+  unsubscribePush,
+  fetchDismissedPrompts,
+  dismissPrompt,
   fetchAdminUsers,
   updateAdminUser,
   updateAdminUserRole,

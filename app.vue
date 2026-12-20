@@ -13,6 +13,7 @@
   NuxtLayout
     NuxtPage
   SideNotification
+  FeatureGuide
   SettlementEditor(v-if="isSettlementEditorShow")
 </template>
 
@@ -26,6 +27,8 @@ import { useSettlementsStore } from '@/store/settlements'
 import { useNotificationsStore } from '@/store/notifications'
 import { useRouter } from 'vue-router'
 import useAuth from '@/composables/auth'
+import FeatureGuide from '@/components/FeatureGuide.vue'
+import { rememberReturnPath } from '@/utils/notificationNav'
 
 
 const { isAuthenticated, restoreSession } = useAuth()
@@ -87,6 +90,7 @@ onMounted(async () => {
   await initApp()
   document.addEventListener('visibilitychange', refreshNotifications)
   if (!await restoreSession()) {
+    rememberReturnPath(router.currentRoute.value.fullPath)
     alert('請先登入！')
     router.push('/auth')
   }
@@ -109,6 +113,7 @@ router.beforeEach(async (to, from, next) => {
 
   // 如果未驗證且不是要去 auth 頁面，先用 session 確認能否恢復登入
   if (!isAuthenticated.value && !await restoreSession()) {
+    rememberReturnPath(to.fullPath)
     alert('請先登入！')
     next('/auth')
     return

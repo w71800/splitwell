@@ -75,6 +75,25 @@
       )
       p.form-error(v-if="passwordError") {{ passwordError }}
       button.password-submit(type="submit" :disabled="savingPassword") 更新密碼
+    section.push-settings
+      p.section-title 系統通知
+      p.push-status {{ pushStatusText }}
+      p.form-error(v-if="pushError") {{ pushError }}
+      button.push-toggle(
+        v-if="pushSupported"
+        type="button"
+        :disabled="pushBusy"
+        @click="togglePush"
+      ) {{ pushEnabled ? '關閉系統通知' : '開啟系統通知' }}
+      .home-screen(v-if="showHomeScreenHelp")
+        p.section-title 加入主畫面
+        p.home-copy(v-if="homeScreenReady") 已從主畫面開啟。iPhone 或 iPad 需要這樣才能收到系統通知。
+        ol.home-steps(v-else)
+          li 用 Safari 開啟本站
+          li 點分享
+          li 選「加入主畫面」
+          li 從主畫面的「分得好」圖示打開
+          li 再開啟系統通知
     NuxtLink.admin(v-if="role === 'admin'" to="/admin") 後台
     .signout(@click="handleSignout") 登出
   AvatarCropper(
@@ -93,11 +112,16 @@ import { useRouter } from 'vue-router'
 import { useUserDataStore } from '@/store/userData'
 import { useRecordsStore } from '@/store/records'
 import { useNotificationsStore } from '@/store/notifications'
-import { changePassword, updateProfile } from '@/utils/api'
+import { changePassword, fetchVapidPublicKey, updateProfile } from '@/utils/api'
 import AvatarCropper from '@/components/AvatarCropper.vue'
+import { currentPushSubscription, disablePushSubscription, enablePushSubscription } from '@/composables/push'
+import { canUseWebPush, isIosDevice, isStandaloneDisplay, needsIosHomeScreen } from '@/utils/pushSupport'
 
 const router = useRouter()
 const { clearToken } = useAuth()
+onMounted(() => {
+  refreshPushState()
+})
 const isLoading = inject('isLoading') as Ref<boolean>
 const userDataStore = useUserDataStore()
 
@@ -111,6 +135,57 @@ const savingName = ref(false)
 const savingAvatar = ref(false)
 const nameError = ref('')
 const avatarError = ref('')
+const pushSupported = ref(false)
+const pushEnabled = ref(false)
+const pushBusy = ref(false)
+const pushError = ref('')
+const vapidReady = ref(false)
+const homeScreenReady = ref(false)
+const showHomeScreenHelp = computed(() => isIosDevice())
+const pushStatusText = computed(() => {
+  if (!pushSupported.value) return '此瀏覽器不支援系統通知'
+  if (!vapidReady.value) return '尚未設定推播金鑰'
+  if (needsIosHomeScreen()) return '請先加入主畫面，再從主畫面圖示開啟通知'
+  if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
+    return '系統已拒絕通知，請到系統或瀏覽器設定重新允許'
+  }
+  return pushEnabled.value ? '這台裝置已開啟系統通知' : '這台裝置尚未開啟系統通知'
+})
+
+const refreshPushState = async () => {
+  pushError.value = ''
+  pushSupported.value = canUseWebPush()
+  homeScreenReady.value = isStandaloneDisplay()
+  vapidReady.value = false
+  pushEnabled.value = false
+  if (!pushSupported.value) return
+  try {
+    await fetchVapidPublicKey()
+    vapidReady.value = true
+  } catch {
+    vapidReady.value = false
+  }
+  const subscription = await currentPushSubscription().catch(() => null)
+  pushEnabled.value = Boolean(subscription) && Notification.permission === 'granted'
+}
+
+const togglePush = async () => {
+  pushBusy.value = true
+  pushError.value = ''
+  try {
+    if (needsIosHomeScreen()) {
+      pushError.value = '請先依下方說明把分得好加入主畫面'
+      return
+    }
+    if (pushEnabled.value) await disablePushSubscription()
+    else await enablePushSubscription()
+    await refreshPushState()
+  } catch (error) {
+    pushError.value = error instanceof Error ? error.message : '無法更新系統通知'
+  } finally {
+    pushBusy.value = false
+  }
+}
 const passwordError = ref('')
 const savingPassword = ref(false)
 const passwordForm = reactive({
@@ -415,6 +490,39 @@ h1
   &:disabled
     cursor: default
     opacity: 0.7
+
+.push-settings
+  margin-top: 28px
+  text-align: left
+
+.push-status,
+.home-copy
+  margin-top: 8px
+  color: $color_text
+  font-size: 0.9rem
+  line-height: 1.45
+
+.push-toggle
+  margin-top: 12px
+  padding: 8px 18px
+  border: none
+  border-radius: 999px
+  font-weight: $font_weight_semibold
+  cursor: pointer
+  +press_primary
+  &:disabled
+    cursor: default
+    opacity: 0.7
+
+.home-screen
+  margin-top: 18px
+
+.home-steps
+  margin: 8px 0 0
+  padding-left: 1.2em
+  color: $color_text
+  font-size: 0.9rem
+  line-height: 1.55
 
 .admin
   display: inline-block

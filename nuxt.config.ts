@@ -9,6 +9,7 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'zh-Hant' },
       meta: [
         { name: 'theme-color', content: '#527D70' },
+        { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-title', content: brandName },
         { name: 'description', content: brandTagline }
       ],
