@@ -6,7 +6,7 @@
       .participants-item(v-for="participant in record.participants" :key="participant.id") 
         .avatar
           img(:src="participant.avatar ?? '/avatars/default.png'")
-        .name {{ participant.displayName }}
+        .name {{ nameOf(participant) }}
         .remove(@click="removeParticipant(participant)")
           img(:src="'/icons/remove.png'")
   .recommend-participants(:class="{ 'active': isRecommendListActive }")
@@ -17,7 +17,7 @@
     ) 
       .avatar
         img(:src="participant.avatar ?? '/avatars/default.png'")
-      span {{ participant.displayName }}
+      span {{ nameOf(participant) }}
 </template>
 
 <script setup lang="ts">
@@ -26,6 +26,7 @@ import type { Participant } from '@/types/types'
 import { useEditorStore } from '@/store/editor'
 import { getComplement as getComplementParticipants } from '@/utils/utils'
 import { useUserDataStore } from '@/store/userData'
+import { deepClone } from '@/utils/clone'
 
 const userData = useUserDataStore().$state
 const editorStore = useEditorStore()
@@ -35,8 +36,10 @@ const isRecommendListActive = ref(false)
 
 const recommendParticipants = computed(() => getComplementParticipants([ ...userData.friends!, userData ], record.value.participants))
 
+const nameOf = (participant: Participant) => participant.id === userData.id ? '我' : participant.displayName
+
 const insertParticipant = (participant: Participant) => {
-  record.value.participants.push(participant)
+  record.value.participants.push(deepClone(participant))
 }
 
 const removeParticipant = (participant: Participant) => {

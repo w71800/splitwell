@@ -3,6 +3,7 @@ import type { Record, Division, Group, Participant } from '@/types/types'
 import { getSplitError } from '@/utils/utils'
 import { useUserDataStore } from '@/store/userData'
 import { v4 as uuidv4 } from 'uuid'
+import { deepClone } from '@/utils/clone'
 
 interface DivisionMapper {
   equal: Division[];
@@ -13,7 +14,7 @@ interface DivisionMapper {
 
 const createEmptyRecord = (): Record => {
   const userDataStore = useUserDataStore()
-  const userData = userDataStore.$state
+  const userData = deepClone(userDataStore.$state)
 
 
   return {
@@ -73,8 +74,9 @@ export const useEditorStore = defineStore('editor', {
     isEditorScrolled: false
   }),
   actions: {
+    // 編輯器一律改副本，取消或送出失敗時，帳目列表不會被改到
     setRecord(record: Record | null = null) {
-      this.record = record || createEmptyRecord()
+      this.record = record ? deepClone(record) : createEmptyRecord()
     },
     saveDivisions() {
       this.record.divisions = this.divisionsMapper[this.currentSplitor.toLowerCase() as keyof DivisionMapper]
@@ -126,7 +128,7 @@ export const useEditorStore = defineStore('editor', {
       this.isInitialized = true
     },
     openEditor(record: Record | null = null) {
-      this.record = record || createEmptyRecord()
+      this.setRecord(record)
       this.isEditorShowing = true
     },
     applyGroupMembers(group: Group) {

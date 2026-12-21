@@ -36,6 +36,7 @@ import { useEditorStore } from '@/store/editor'
 import * as api from '@/utils/api'
 import { useSideNotification } from '@/utils/composable'
 import { normalizeTags } from '@/utils/utils'
+import { deepClone } from '@/utils/clone'
 
 const route = useRoute()
 const router = useRouter()
@@ -101,8 +102,8 @@ const methodsMapper = {
     editorMode.value = 'put'
     if (record) { 
       handleEditRecord(record)
-      setRecord(record)
-      loadDivisionsMapper(record)
+      // 分帳草稿要接在編輯器的副本上，不能用列表裡的原始帳目
+      loadDivisionsMapper(currentRecord.value)
     } else {
       console.error('Record not found')
     }
@@ -129,18 +130,19 @@ const methodsMapper = {
       const mode = editorMode.value
       if (mode === 'add') {
         const documentId = await api.postRecord(currentRecord.value)
-        await addRecord({...currentRecord.value, id: documentId})
+        await addRecord({...deepClone(currentRecord.value), id: documentId})
         setTimeout(() => {
           router.push(`/records/${documentId}`)
           showNotification('success')
         }, 500)
       } else {
-        await updateRecord(currentRecord.value)
         await api.updateRecord(currentRecord.value)
+        await updateRecord(deepClone(currentRecord.value))
         showNotification('success')
       }
       isEditorShowing.value = false
       setRecord()
+      loadDivisionsMapper()
     } catch (error) {
       console.error(error)
       showNotification('error')
