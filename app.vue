@@ -25,14 +25,11 @@ import { useUserDataStore } from '@/store/userData'
 import { useEditorStore } from '@/store/editor'
 import { useSettlementsStore } from '@/store/settlements'
 import { useNotificationsStore } from '@/store/notifications'
-import { useRouter } from 'vue-router'
 import useAuth from '@/composables/auth'
 import FeatureGuide from '@/components/FeatureGuide.vue'
-import { rememberReturnPath } from '@/utils/notificationNav'
 
 
-const { isAuthenticated, restoreSession } = useAuth()
-const router = useRouter()
+const { isAuthenticated } = useAuth()
 const recordsStore = useRecordsStore()
 const editorStore = useEditorStore()
 const userDataStore = useUserDataStore()
@@ -87,13 +84,13 @@ const refreshNotifications = () => {
 }
 
 onMounted(async () => {
-  await initApp()
   document.addEventListener('visibilitychange', refreshNotifications)
-  if (router.currentRoute.value.path !== '/auth' && !await restoreSession()) {
-    rememberReturnPath(router.currentRoute.value.fullPath)
-    alert('請先登入！')
-    router.push('/auth')
+  // 未登入時 middleware 已經把人留在 /auth，不用載入資料；登入後由 Auth.vue 呼叫 initApp
+  if (!isAuthenticated.value) {
+    isLoading.value = false
+    return
   }
+  await initApp().catch((error) => console.error(error))
 })
 
 onBeforeUnmount(() => {
@@ -102,24 +99,5 @@ onBeforeUnmount(() => {
 
 onErrorCaptured((error) => {
   console.log("元件渲染發生錯誤了！");
-})
-
-router.beforeEach(async (to, from, next) => {
-  // 如果已經在 auth 頁面，直接放行
-  if (to.path === '/auth') {
-    next()
-    return
-  }
-
-  // 如果未驗證且不是要去 auth 頁面，先用 session 確認能否恢復登入
-  if (!isAuthenticated.value && !await restoreSession()) {
-    rememberReturnPath(to.fullPath)
-    alert('請先登入！')
-    next('/auth')
-    return
-  }
-
-  // 其他情況直接放行
-  next()
 })
 </script>
