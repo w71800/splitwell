@@ -6,9 +6,7 @@
 -->
 
 <template lang="pug">
-.page(v-if="isLoading")
-  h1 正在加載...
-.page(v-else-if="record")
+.page(v-if="record")
   .page__header
     .header__title {{ title }}
     .header__value ${{ value }}
@@ -39,7 +37,7 @@
 
 <script setup lang="ts">
 import Detail from './components/Detail.vue'
-import { computed, ref, inject } from 'vue'
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useRecordsStore } from '@/store/records'
 import { getDebts, getSingleDigitMonth } from '@/utils/utils'
@@ -47,6 +45,7 @@ import { useUserDataStore } from '@/store/userData'
 import { useRouter } from 'vue-router'
 import * as api from '@/utils/api'
 import { useSideNotification } from '@/utils/composable'
+import useLoading from '@/composables/loading'
 
 
 const router = useRouter()
@@ -67,7 +66,7 @@ const value = computed(() => record.value?.value || 0)
 const debts = computed(() => record.value ? getDebts(record.value) : [])
 const tags = computed(() => (record.value?.participants.find(participant => participant.id === userId.value)?.tags || []).map(tag => tag.trim()).filter(Boolean))
 const group = computed(() => record.value?.group?.name || null)
-const isLoading = inject('isLoading') as Ref<boolean>
+const withLoading = useLoading()
 
 const displayDate = computed(() => {
   const [ year, month, day ] = record.value?.fullDate?.toISOString().split("T")[0].split('-') || ["1900", "1", "1"]
@@ -75,25 +74,17 @@ const displayDate = computed(() => {
 })
 
 const handleDeleteRecord = async () => {
-  let yes = confirm('確定要刪除這筆紀錄嗎？')
-  if (yes) {
-    try {
-      isLoading.value = true
+  if (!confirm('確定要刪除這筆紀錄嗎？')) return
+  try {
+    await withLoading(async () => {
       await api.deleteRecord(recordId)
       await deleteRecord(recordId)
-      router.push('/records')
-      
-      setTimeout(() => {
-        showNotification('success')
-      }, 1000)
-    } catch (error) {
-      console.error(error)
-      showNotification('error')
-    } finally {
-      setTimeout(() => {
-        isLoading.value = false
-      }, 1000)
-    }
+      await router.push('/records')
+    })
+    showNotification('success')
+  } catch (error) {
+    console.error(error)
+    showNotification('error')
   }
 }
 </script>

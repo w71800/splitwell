@@ -90,12 +90,13 @@ import { updateProfile } from '@/utils/api'
 import AvatarCropper from '@/components/AvatarCropper.vue'
 import useClearSession from '@/composables/auth/session'
 import useInviteShare from '@/composables/invite'
+import useLoading from '@/composables/loading'
 import { copyText } from '@/utils/clipboard'
 
 const router = useRouter()
 const clearSession = useClearSession()
 const inviteFriends = useInviteShare()
-const isLoading = inject('isLoading') as Ref<boolean>
+const withLoading = useLoading()
 const userDataStore = useUserDataStore()
 
 const { displayName, email, avatar, role } = storeToRefs(userDataStore)
@@ -197,19 +198,14 @@ const saveAvatar = async (nextAvatar: string) => {
 }
 
 const handleSignout = async () => {
-  const confirm = window.confirm('確定要登出嗎？')
-  if (confirm) {
-    try {
-      isLoading.value = true
+  if (!window.confirm('確定要登出嗎？')) return
+  try {
+    await withLoading(async () => {
       await clearSession()
-      router.push('/auth')
-    } catch (error) {
-      alert(`登出失敗，請稍後再試：${error}`)
-    } finally {
-      setTimeout(() => {
-        isLoading.value = false
-      }, 1000)
-    }
+      await router.push('/auth')
+    })
+  } catch (error) {
+    alert(`登出失敗，請稍後再試：${error}`)
   }
 }
 </script>

@@ -30,6 +30,7 @@ import { useSettlementsStore, transformSettlement } from '@/store/settlements'
 import { useUserDataStore } from '@/store/userData'
 import { useRecordsStore } from '@/store/records';
 import { postRecord } from '@/utils/api';
+import useLoading from '@/composables/loading'
 
 const settlementsStore = useSettlementsStore()
 const { settlements } = storeToRefs(settlementsStore)
@@ -37,7 +38,7 @@ const { toggleSettlementEditor } = settlementsStore
 const recordStore = useRecordsStore()
 const { addRecord } = recordStore
 
-const isLoading = inject('isLoading') as Ref<boolean>
+const withLoading = useLoading()
 const isNotificationShowing = inject('isNotificationShowing') as Ref<boolean>
 const isProcessSuccess = inject('isProcessSuccess') as Ref<boolean>
 
@@ -49,28 +50,23 @@ const isUser = (id: string) => {
 
 const handleClick = async () => {
   const records = settlements.value.map(settlement => transformSettlement(settlement))
-  isLoading.value = true
   try {
-    await Promise.all(records.map( async record => {
-      try {
-        let fetchedId = await postRecord(record)
-        await addRecord({ ...record, id: fetchedId })
-      } catch(error) {
-        throw new Error(`error: ${error} 處理時發生問題`)
-      }
-    }))
-
-    toggleSettlementEditor()
-    
+    await withLoading(async () => {
+      await Promise.all(records.map( async record => {
+        try {
+          let fetchedId = await postRecord(record)
+          await addRecord({ ...record, id: fetchedId })
+        } catch(error) {
+          throw new Error(`error: ${error} 處理時發生問題`)
+        }
+      }))
+      toggleSettlementEditor()
+    })
   } catch(error) {
     console.log(error);
     isProcessSuccess.value = false
-  } finally {
-    setTimeout(() => {
-      isLoading.value = false
-      isNotificationShowing.value = true
-    }, 2000)
   }
+  isNotificationShowing.value = true
 }
 
 // const displayName = (settlement: Settlement) => {

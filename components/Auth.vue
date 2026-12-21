@@ -92,7 +92,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
 const router = useRouter()
-const initApp = inject('initApp') as () => Promise<void>
+const initApp = inject('initApp') as (then?: () => unknown) => Promise<void>
 enum Status {
   IDLE = "idle",
   PENDING = "pending",
@@ -216,13 +216,9 @@ const handleSignup = async () => {
 const handleLogin = async () => {
   try {
     await login({ identifier: formData.email, password: formData.password })
-    setStatus(Status.SUCCESS)
-    setResult('登入成功，請稍等...')
-    setTimeout(async () => {
-      await initApp()
-      const { takeReturnPath } = await import('@/utils/notificationNav')
-      router.push(takeReturnPath() || '/settings')
-    }, 2000)
+    const { takeReturnPath } = await import('@/utils/notificationNav')
+    const target = takeReturnPath() || '/settings'
+    await initApp(() => router.push(target))
   } catch (error: any) {
     throw error
   }

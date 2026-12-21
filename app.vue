@@ -27,6 +27,7 @@ import { useSettlementsStore } from '@/store/settlements'
 import { useNotificationsStore } from '@/store/notifications'
 import useAuth from '@/composables/auth'
 import FeatureGuide from '@/components/FeatureGuide.vue'
+import { runWithLoading } from '@/composables/loading'
 
 
 const { isAuthenticated } = useAuth()
@@ -57,22 +58,14 @@ const handleEditRecord = (record: Record): void => {
   editorStore.openEditor(record)
 }
 
-const initApp = async () => {
-  isLoading.value = true
-  try {
-    await userDataStore.loadUserData()
-    await recordsStore.loadRecords()
-    await editorStore.initializeEditor()
-    await notificationsStore.load().catch((error) => console.error(error))
-  } catch (error) {
-    console.error(error);
-    throw error
-  } finally {
-    setTimeout(() => {
-      isLoading.value = false
-    }, 2000)
-  }
-}
+// then 在載入畫面關掉前執行，例如登入後先換頁，避免閃回原本的頁面
+const initApp = (then?: () => unknown) => runWithLoading(isLoading, async () => {
+  await userDataStore.loadUserData()
+  await recordsStore.loadRecords()
+  await editorStore.initializeEditor()
+  await notificationsStore.load().catch((error) => console.error(error))
+  await then?.()
+})
 
 provide('handleAddNewRecord', handleAddNewRecord)
 provide('handleEditRecord', handleEditRecord)
