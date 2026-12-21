@@ -1,4 +1,5 @@
 import type { AdminUser, AppNotification, FriendRequestView, Group, Record, User, UserSearchHit } from '@/types/types'
+import { normalizeRecordInputMoney, normalizeRecordMoney } from '@/utils/money'
 import useAuth from '@/composables/auth'
 
 interface LoginData {
@@ -14,14 +15,14 @@ interface SignupData {
 
 type RecordResponse = Omit<Record, 'fullDate'> & { fullDate: string }
 
-const toDateRecord = (record: RecordResponse): Record => ({
+const toDateRecord = (record: RecordResponse): Record => normalizeRecordMoney({
   ...record,
   fullDate: new Date(record.fullDate)
 })
 
-const toRecordInput = (record: Omit<Record, 'id'>) => ({
+const toRecordInput = (record: Omit<Record, 'id'>) => normalizeRecordInputMoney({
   title: record.title,
-  value: record.value,
+  value: Number(record.value),
   currency: record.currency,
   fullDate: new Date(record.fullDate).toISOString(),
   splitor: record.splitor,

@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray } from 'drizzle-orm'
 import { createError } from 'h3'
 import type { Group, Record as SplitRecord, User } from '@/types/types'
+import { normalizeRecordInputMoney, normalizeRecordMoney } from '@/utils/money'
 import { getSplitError } from '@/utils/utils'
 import { db, ensureDb } from '../db/client'
 import { notifyNewRecord } from './inbox'
@@ -45,6 +46,10 @@ function toUser(row: UserRow): User {
     email: row.email,
     avatar: row.avatar
   }
+}
+
+function normalizeInput(input: RecordInput): RecordInput {
+  return normalizeRecordInputMoney(input)
 }
 
 function assertInput(input: RecordInput) {
@@ -135,8 +140,9 @@ async function replaceRecordChildren(executor: Pick<typeof db, 'insert' | 'delet
   })))
 }
 
-export async function createRecord(userId: string, input: RecordInput) {
+export async function createRecord(userId: string, rawInput: RecordInput) {
   await ensureDb()
+  const input = normalizeInput(rawInput)
   assertInput(input)
   if (!input.participants.some(participant => participant.userId === userId)) {
     throw createError({ statusCode: 400, message: '帳目必須包含自己' })
@@ -177,8 +183,9 @@ export async function createRecord(userId: string, input: RecordInput) {
   return id
 }
 
-export async function updateRecord(userId: string, recordId: string, input: RecordInput) {
+export async function updateRecord(userId: string, recordId: string, rawInput: RecordInput) {
   await ensureDb()
+  const input = normalizeInput(rawInput)
   assertInput(input)
   await assertParticipant(userId, recordId)
   if (!input.participants.some(participant => participant.userId === userId)) {
@@ -307,7 +314,7 @@ export async function listRecords(userId: string): Promise<Array<Omit<SplitRecor
   return recordRows.map(record => {
     const recordParticipantsRows = participants.filter(participant => participant.recordId === record.id)
     const payer = payers.find(item => item.recordId === record.id)
-    return {
+    return normalizeRecordMoney({
       id: record.id,
       title: record.title,
       value: record.value,
@@ -338,6 +345,6 @@ export async function listRecords(userId: string): Promise<Array<Omit<SplitRecor
         avatar: payer?.avatar ?? null,
         paid: payer?.paid ?? 0
       }
-    }
+    })
   })
 }

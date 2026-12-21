@@ -11,6 +11,7 @@
         .avatar
           img(:src="division.avatar ? division.avatar : '/avatars/default.png'")
         .name {{ division.displayName }}
+          .value-hinter ${{ hinterValue(division.id) }}
         .input_wrapper
           input(
             type='checkbox' 
@@ -21,7 +22,7 @@
           )
   .splitor__hinter
     .title 
-      span {{ activePeopleCount }} 人分擔，每人分擔 ${{ eachValue }}
+      span {{ activePeopleCount }} 人分擔，合計 ${{ formatTwd(Number(record.value) || 0) }}
     .divider
     .select_all
       span 全選
@@ -37,6 +38,8 @@ import { ref, watch, computed } from 'vue'
 import { useEditorStore } from '@/store/editor'
 import { storeToRefs } from 'pinia'
 import type { Division } from '@/types/types'
+import { formatTwd } from '@/utils/money'
+import { splitors } from '@/utils/utils'
 
 const editorStore = useEditorStore()
 const { record, divisionsMapper } = storeToRefs(editorStore)
@@ -49,10 +52,16 @@ const divisions = computed({
 
 const isAllActive = computed(() =>  divisions.value.every((division) => division.value !== 0))
 const activePeopleCount = computed(() => divisions.value.filter((division) => division.value !== 0).length)
-const eachValue = computed(() => {
-  if (activePeopleCount.value === 0) return 0
-  return parseFloat((record.value.value / activePeopleCount.value).toFixed(2))
+const previewShares = computed(() => {
+  const shares = splitors.equal({
+    ...record.value,
+    value: Number(record.value.value) || 0,
+    divisions: divisions.value,
+    splitor: 'equal'
+  })
+  return Object.fromEntries(shares.map(share => [share.id, share.shouldPay]))
 })
+const hinterValue = (id: string) => formatTwd(previewShares.value[id] ?? 0)
 
 
 const isActive = (value: number) => value !== 0 
@@ -114,6 +123,14 @@ label
   top: 0
   left: 0
   z-index: 1
+
+.value-hinter
+  position: absolute
+  bottom: 0
+  transform: translateY(100%)
+  font-size: 12px
+  color: $color_muted
+  font-weight: $font_weight_regular
 
 .splitor__hinter
   display: flex

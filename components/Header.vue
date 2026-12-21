@@ -104,7 +104,7 @@ header.header
     .summary(v-if="relationship || summary?.length")
       p.summary__relation(v-if="relationship")
         span.summary__status(:class="{ isSettled: relationship.settled }") {{ relationship.text }}
-        span.summary__value(v-if="relationship.amount !== null") {{ relationship.amount }} 元
+        span.summary__value(v-if="relationship.amount !== null") {{ formatTwd(relationship.amount) }} 元
       ul.summary__list(v-else)
         li.summary__item(
           v-for="item in summary" 
@@ -112,7 +112,7 @@ header.header
         )
           span.summary__label {{ displayLabel(item) }}
           span.summary__status(:class="statusClass(item)") {{ `${item.status} ` }} 
-          span.summary__value {{ Math.abs(item.value) }} 元
+          span.summary__value {{ formatTwd(Math.abs(item.value)) }} 元
   AvatarCropper(
     v-if="cropFile"
     :file="cropFile"
@@ -127,6 +127,7 @@ header.header
 import { computed } from 'vue'
 import type { Group, Summary } from '@/types/types'
 import { DebtStatus } from '@/utils/utils'
+import { formatTwd } from '@/utils/money'
 import { useUserDataStore } from '@/store/userData'
 import { useRecordsStore } from '@/store/records'
 import { useRoute } from 'vue-router'
@@ -143,7 +144,7 @@ const props = defineProps<{
   summary?: Summary[]
   relationship?: {
     text: string
-    amount: string | null
+    amount: number | null
     settled: boolean
   }
   editable?: boolean

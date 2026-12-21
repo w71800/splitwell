@@ -1,5 +1,8 @@
 import type { Record } from '@/types/types'
+import { formatTwd, roundMoney, sumMoney } from '@/utils/money'
 import { splitors } from '@/utils/utils'
+
+export { formatTwd }
 
 export interface MonthRange {
   from: string
@@ -53,15 +56,6 @@ export function currentMonthRange(date = new Date()): MonthRange {
   return { from: key, to: key }
 }
 
-export function formatTwd(amount: number): string {
-  if (!Number.isFinite(amount)) return '0'
-  const rounded = Math.round(amount * 100) / 100
-  return rounded.toLocaleString('zh-TW', {
-    minimumFractionDigits: Number.isInteger(rounded) ? 0 : 2,
-    maximumFractionDigits: 2
-  })
-}
-
 // 自己的花費是分攤後的 shouldPay。代墊但分攤為 0、結算單、非 TWD 都不算。
 export function getPersonalShare(record: Record, userId: string): number {
   if (record.isSettlement === true) return 0
@@ -69,7 +63,7 @@ export function getPersonalShare(record: Record, userId: string): number {
   if (typeof record.value !== 'number' || !Number.isFinite(record.value)) return 0
   const calculate = splitors[record.splitor]
   if (!calculate) return 0
-  const share = calculate(record).find(item => item.id === userId)?.shouldPay ?? 0
+  const share = roundMoney(calculate(record).find(item => item.id === userId)?.shouldPay ?? 0)
   if (!Number.isFinite(share) || share <= 0) return 0
   return share
 }
@@ -98,12 +92,12 @@ export function selectPersonalSpending(records: Record[], userId: string, range:
     .sort((left, right) => right[0].localeCompare(left[0]))
     .map(([key, monthItems]) => {
       const [year, month] = key.split('-').map(Number)
-      const total = monthItems.reduce((sum, item) => sum + item.share, 0)
+      const total = sumMoney(monthItems.map(item => item.share))
       return { key, year, month, total, items: monthItems }
     })
 
   return {
-    total: months.reduce((sum, month) => sum + month.total, 0),
+    total: sumMoney(months.map(month => month.total)),
     months
   }
 }

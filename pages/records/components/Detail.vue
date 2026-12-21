@@ -16,6 +16,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Debt, Payer } from '@/types/types'
+import { formatTwd } from '@/utils/money'
 
 const props = defineProps<{
   isPayer?: boolean
@@ -45,7 +46,7 @@ const owes = computed(() => {
 
 const amountText = computed(() => {
   const value = props.isPayer ? props.payer?.paid : props.debt?.shouldPay
-  return `$${Math.abs(value || 0)}`
+  return `$${formatTwd(Math.abs(value || 0))}`
 })
 </script>
 

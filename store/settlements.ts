@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import type { Settlement } from '@/types/types'
 import { useUserDataStore } from '@/store/userData'
 import type { Record } from '@/types/types.js'
+import { roundMoney } from '@/utils/money'
 
 
 
@@ -40,14 +41,15 @@ export const createSettlement = (debtorId: string, creditorId: string, value: nu
       id: creditorId,
       displayName: getFriendById(creditorId)?.displayName || userDisplayName.value
     },
-    value,
+    value: roundMoney(value),
     currency: 'TWD'
   }
 }
 
 export const transformSettlement = (settlement: Settlement): Omit<Record, 'id'> => {
   const { creditor, debtor } = settlement
-  const { value: settlementValue, currency } = settlement
+  const settlementValue = roundMoney(settlement.value)
+  const { currency } = settlement
   return {
     title: `結算 ${settlementValue} ${currency}`,
     value: settlementValue,

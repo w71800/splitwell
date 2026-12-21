@@ -3,11 +3,11 @@ import type { Division, Payer, Record as SplitRecord } from '@/types/types'
 import { useRecordsStore } from '@/store/records'
 import { useUserDataStore } from '@/store/userData'
 import {
-  formatTwd,
   getPersonalShare,
   localMonthKey,
   selectPersonalSpending
 } from '@/store/personalSpending'
+import { formatTwd } from '@/utils/money'
 
 const you = { id: 'you', displayName: '你', avatar: null, email: 'you@example.com' }
 const hua = { id: 'hua', displayName: '小華', avatar: null, email: 'hua@example.com' }
@@ -51,6 +51,21 @@ describe('個人花費', () => {
     })
 
     expect(getPersonalShare(bill, you.id)).toBe(50)
+  })
+
+  it('三人平分 200 時，個人花費使用最大餘數法後的一位小數', () => {
+    const fang = { id: 'fang', displayName: '小芳', avatar: null, email: 'fang@example.com' }
+    const bill = record({
+      value: 200,
+      splitor: 'equal',
+      fullDate: new Date(2026, 2, 15),
+      participants: [you, hua, fang],
+      divisions: [share(you, 1), share(hua, 1), share(fang, 1)],
+      payers: payer(you, 200)
+    })
+
+    expect(getPersonalShare(bill, you.id)).toBe(66.6)
+    expect(getPersonalShare(bill, hua.id)).toBe(66.7)
   })
 
   it('自己付了全額但沒有分攤時，花費是 0', () => {

@@ -13,7 +13,7 @@ import { useRoute } from 'vue-router'
 import { useRecordsStore } from '@/store/records'
 import { useUserDataStore } from '@/store/userData'
 import { friendRelationship } from '@/utils/utils'
-import { formatTwd } from '@/store/personalSpending'
+import { sumMoney } from '@/utils/money'
 import { useSettlementsStore, createSettlement } from '@/store/settlements'
 import Button from '@/components/Button.vue'
 
@@ -30,14 +30,14 @@ const isProcessSuccess = inject('isProcessSuccess') as Ref<boolean>
 
 const { id: userId, friends } = storeToRefs(userDataStore)
 const friend = computed(() => friends.value?.find(item => item.id === friendId))
-const balance = computed(() => displayRecords.value.reduce((acc, record) => {
-  return acc + recordsStore.createDebtTracker(record.id).getBalance(friendId as string)
-}, 0))
+const balance = computed(() => sumMoney(displayRecords.value.map(record => {
+  return recordsStore.createDebtTracker(record.id).getBalance(friendId as string)
+})))
 const relationship = computed(() => {
   const summary = friendRelationship(balance.value, friend.value?.displayName ?? '對方')
   return {
     text: summary.text,
-    amount: summary.amount === null ? null : formatTwd(summary.amount),
+    amount: summary.amount,
     settled: summary.settled
   }
 })

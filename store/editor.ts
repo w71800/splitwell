@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import type { Record, Division, Group, Participant } from '@/types/types'
+import { normalizeRecordMoney, roundMoney } from '@/utils/money'
 import { getSplitError } from '@/utils/utils'
 import { useUserDataStore } from '@/store/userData'
 import { v4 as uuidv4 } from 'uuid'
@@ -94,6 +95,14 @@ export const useEditorStore = defineStore('editor', {
       return null
     },
     prepareRecordForSubmit() {
+      this.record = normalizeRecordMoney({
+        ...this.record,
+        value: this.record.value == null ? this.record.value : roundMoney(Number(this.record.value)),
+        payers: {
+          ...this.record.payers,
+          paid: roundMoney(Number(this.record.payers.paid))
+        }
+      })
       if (this.record.isSettlement) return null
       const hasShare = (divisions: { value: number }[]) => divisions.some(division => Number(division.value) > 0)
       const equalDraft = this.divisionsMapper.equal ?? []

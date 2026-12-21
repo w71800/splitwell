@@ -88,3 +88,40 @@ it('computes displayDebt correctly', () => {
   // 登入者 id 是 1，也是付款人，而且比例分攤是 0，所以淨額是他所付的 400
   expect(displayDebt).toBe(400)
 })
+
+it('shows one-decimal shares and payer receivable for a three-way split', () => {
+  const pinia = createPinia()
+  const wrapper = mount(Record, {
+    global: {
+      plugins: [pinia],
+      stubs: { NuxtLink: true }
+    },
+    props: {
+      record: {
+        id: 'split-200',
+        value: 200,
+        currency: 'TWD',
+        fullDate: new Date('2026-03-20'),
+        participants: [
+          { id: '1', displayName: 'Alice', avatar: null },
+          { id: '2', displayName: 'Bob', avatar: null },
+          { id: '3', displayName: 'Cara', avatar: null }
+        ],
+        payers: { id: '1', displayName: 'Alice', avatar: null, paid: 200 },
+        title: '午餐',
+        divisions: [
+          { id: '1', displayName: 'Alice', avatar: null, value: 1 },
+          { id: '2', displayName: 'Bob', avatar: null, value: 1 },
+          { id: '3', displayName: 'Cara', avatar: null, value: 1 }
+        ],
+        splitor: 'equal',
+        group: null
+      }
+    }
+  })
+
+  expect(wrapper.text()).toContain('Alice 付了 200 元')
+  expect(wrapper.text()).toContain('133.4 元')
+  expect(wrapper.text()).not.toContain('133.333')
+  expect(wrapper.vm.displayDebt).toBe(133.4)
+})
