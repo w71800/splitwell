@@ -1,5 +1,5 @@
 import { resolve } from 'path'
-import { brandName, brandTagline } from './utils/brand'
+import { brandName, brandTagline, siteUrl } from './utils/brand'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -11,7 +11,13 @@ export default defineNuxtConfig({
         { name: 'theme-color', content: '#527D70' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-title', content: brandName },
-        { name: 'description', content: brandTagline }
+        { name: 'description', content: brandTagline },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:site_name', content: brandName },
+        { property: 'og:title', content: brandName },
+        { property: 'og:description', content: brandTagline },
+        { property: 'og:url', content: siteUrl },
+        { property: 'og:locale', content: 'zh_TW' }
       ],
       link: [
         { rel: 'icon', href: '/favicon.ico?v=a3-2', sizes: '16x16 32x32 48x48' },

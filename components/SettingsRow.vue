@@ -1,17 +1,24 @@
 <template lang="pug">
-NuxtLink.settings-row(:to="to")
+NuxtLink.settings-row(v-if="to" :to="to")
   UiIcon.icon(:name="icon")
   span.label {{ label }}
   UiIcon.chevron(name="chevron-right")
+button.settings-row(v-else type="button" @click="emit('click')")
+  UiIcon.icon(:name="icon")
+  span.label {{ label }}
 </template>
 
 <script setup lang="ts">
 import type { UiIconName } from '@/components/UiIcon.vue'
 
 defineProps<{
-  to: string
+  to?: string
   icon: UiIconName
   label: string
+}>()
+
+const emit = defineEmits<{
+  click: []
 }>()
 </script>
 
@@ -21,10 +28,16 @@ defineProps<{
   display: flex
   align-items: center
   gap: 14px
+  width: 100%
   min-height: 56px
   padding: 0 16px
+  border: none
+  background: transparent
   color: $color_ink
+  font: inherit
+  text-align: left
   text-decoration: none
+  cursor: pointer
   transition: background-color 0.16s ease
   &:hover
     background: rgba($color_primary, 0.06)

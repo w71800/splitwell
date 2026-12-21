@@ -89,7 +89,7 @@ const refreshNotifications = () => {
 onMounted(async () => {
   await initApp()
   document.addEventListener('visibilitychange', refreshNotifications)
-  if (!await restoreSession()) {
+  if (router.currentRoute.value.path !== '/auth' && !await restoreSession()) {
     rememberReturnPath(router.currentRoute.value.fullPath)
     alert('請先登入！')
     router.push('/auth')

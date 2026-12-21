@@ -51,9 +51,21 @@
             )
               svg(viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true")
                 path(d="M7 7l10 10M17 7L7 17" stroke-linecap="round")
-      p.email {{ email }}
+      .email-line
+        p.email {{ email }}
+        button.icon-button.copy(
+          type="button"
+          :class="{ copied: emailCopied }"
+          :aria-label="emailCopied ? '已複製信箱' : '複製信箱'"
+          @click="copyEmail"
+        )
+          UiIcon(:name="emailCopied ? 'check' : 'copy'")
+        span.sr-only(aria-live="polite") {{ emailCopied ? '已複製信箱' : '' }}
       p.form-error(v-if="nameError") {{ nameError }}
       p.form-error(v-if="avatarError && !cropFile") {{ avatarError }}
+      p.form-error(v-if="copyError") {{ copyError }}
+    SettingsGroup
+      SettingsRow(icon="share" label="邀請朋友" @click="inviteFriends")
     SettingsGroup
       SettingsRow(to="/settings/push" icon="bell" label="系統通知")
       SettingsRow(to="/settings/password" icon="lock" label="更改密碼")
@@ -77,9 +89,12 @@ import { useRecordsStore } from '@/store/records'
 import { updateProfile } from '@/utils/api'
 import AvatarCropper from '@/components/AvatarCropper.vue'
 import useClearSession from '@/composables/auth/session'
+import useInviteShare from '@/composables/invite'
+import { copyText } from '@/utils/clipboard'
 
 const router = useRouter()
 const clearSession = useClearSession()
+const inviteFriends = useInviteShare()
 const isLoading = inject('isLoading') as Ref<boolean>
 const userDataStore = useUserDataStore()
 
@@ -93,6 +108,25 @@ const savingName = ref(false)
 const savingAvatar = ref(false)
 const nameError = ref('')
 const avatarError = ref('')
+const emailCopied = ref(false)
+const copyError = ref('')
+let copiedTimer: ReturnType<typeof setTimeout> | undefined
+
+const copyEmail = async () => {
+  copyError.value = ''
+  try {
+    await copyText(email.value)
+    emailCopied.value = true
+    clearTimeout(copiedTimer)
+    copiedTimer = setTimeout(() => {
+      emailCopied.value = false
+    }, 2000)
+  } catch (error) {
+    copyError.value = error instanceof Error ? error.message : '無法複製信箱'
+  }
+}
+
+onBeforeUnmount(() => clearTimeout(copiedTimer))
 
 const startName = async () => {
   nameDraft.value = displayName.value
@@ -312,9 +346,38 @@ h1
   font-size: 0.85rem
   +status_error
 
-.email
+.email-line
+  display: flex
+  justify-content: center
+  align-items: center
+  gap: 4px
   margin-top: 6px
+
+.email
+  min-width: 0
+  overflow-wrap: anywhere
   color: $color_muted
+
+.copy
+  position: relative
+  border: none
+  background: transparent
+  box-shadow: none
+  // 圖示 32px，點擊範圍撐到 44px
+  &::after
+    content: ''
+    position: absolute
+    inset: -6px
+  &.copied
+    color: $color_dark
+
+.sr-only
+  position: absolute
+  width: 1px
+  height: 1px
+  overflow: hidden
+  clip: rect(0 0 0 0)
+  white-space: nowrap
 
 .footer
   display: flex

@@ -88,8 +88,9 @@ import { brandTagline } from '@/utils/brand'
 import { normalizeResetCode } from '@/utils/resetCode'
 import { useVuelidate } from '@vuelidate/core'
 import { required, email as isEmail, minLength } from '@vuelidate/validators' // 驗證器
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
+const route = useRoute()
 const router = useRouter()
 const initApp = inject('initApp') as () => Promise<void>
 enum Status {
@@ -101,10 +102,10 @@ enum Status {
 
 type AuthMode = 'login' | 'signup' | 'reset' | 'password'
 
-const mode = ref<AuthMode>('login')
+const mode = ref<AuthMode>(route.query.mode === 'signup' ? 'signup' : 'login')
 const formData = reactive({
-  email: 'tester@tester.com',
-  password: '0000',
+  email: '',
+  password: '',
   displayName: '',
 })
 const resetData = reactive({

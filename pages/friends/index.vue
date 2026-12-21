@@ -2,24 +2,27 @@
 .friends(:class="{ 'friends--empty': !people.length }")
   .friends__panel
     .search(ref="searchRef")
-      form.invite(:class="{ open: adding }" @submit.prevent="handleSearch")
-        button.add-toggle(
-          type="button"
-          :class="{ active: adding }"
-          aria-label="加入好友"
-          @click="toggleAdd"
-        )
-          UiIcon(name="member-add")
-        .fields
-          input(
-            ref="queryInput"
-            v-model="query"
-            type="text"
-            placeholder="用名字或信箱找人"
-            autocomplete="off"
-            @focus="suggestOpen = Boolean(feedback || results.length || searched)"
+      .search-row
+        form.invite(:class="{ open: adding }" @submit.prevent="handleSearch")
+          button.add-toggle(
+            type="button"
+            :class="{ active: adding }"
+            aria-label="加入好友"
+            @click="toggleAdd"
           )
-          button(type="submit" :disabled="searching") 搜尋
+            UiIcon(name="member-add")
+          .fields
+            input(
+              ref="queryInput"
+              v-model="query"
+              type="text"
+              placeholder="用名字或信箱找人"
+              autocomplete="off"
+              @focus="suggestOpen = Boolean(feedback || results.length || searched)"
+            )
+            button(type="submit" :disabled="searching") 搜尋
+        button.share-toggle(type="button" aria-label="邀請朋友" @click="inviteFriends")
+          UiIcon(name="share")
       .suggest(v-if="adding && suggestOpen && (feedback || results.length || searched)")
         p.feedback(v-if="feedback") {{ feedback }}
         ul.results(v-if="results.length")
@@ -41,7 +44,9 @@
               @click="accept(person.requestId)"
             ) 接受
             span.waiting(v-else) 已送出
-        p.hint(v-else-if="searched") 找不到這個人
+        .not-found(v-else-if="searched")
+          p.hint 找不到這個人
+          button.invite-link(type="button" @click="inviteFriends") 邀請他加入分得好
   .friends__panel(v-if="incoming.length")
     h2 待處理邀請
     ul.requests
@@ -75,10 +80,12 @@ import { useNotificationsStore } from '@/store/notifications'
 import { storeToRefs } from 'pinia'
 import { acceptFriendRequest, fetchFriendRequests, postFriendRequest, rejectFriendRequest, searchUsers } from '@/utils/api'
 import { onClickOutside } from '@vueuse/core'
+import useInviteShare from '@/composables/invite'
 
 const userDataStore = useUserDataStore()
 const notificationsStore = useNotificationsStore()
 const { friends } = storeToRefs(userDataStore)
+const inviteFriends = useInviteShare()
 
 const query = ref('')
 const adding = ref(false)
@@ -238,12 +245,43 @@ h2
   border-radius: 16px
   box-shadow: $shadow_float
 
+.search-row
+  display: flex
+  align-items: center
+  gap: 8px
+
 .invite
+  flex: 1
+  min-width: 0
   display: flex
   align-items: center
   gap: 0
   &.open
     gap: 8px
+
+.share-toggle
+  display: flex
+  align-items: center
+  justify-content: center
+  width: 40px
+  height: 40px
+  padding: 0
+  line-height: 0
+  border-radius: 50%
+  border: 1px solid $color_line
+  background: #fff
+  color: $color_muted
+  box-shadow: 0 1px 2px rgba(40, 61, 54, 0.06)
+  svg
+    display: block
+    width: 20px
+    height: 20px
+  &:hover:not(:disabled)
+    background: rgba($color_primary, 0.06)
+    color: $color_dark
+  &:active:not(:disabled)
+    background: rgba($color_primary, 0.1)
+    color: $color_dark
 
 .add-toggle
   display: flex
@@ -414,6 +452,20 @@ a.row:hover
   padding: 14px
   color: $color_muted
   font-size: 0.9rem
+
+.not-found .hint
+  padding-bottom: 4px
+
+.invite-link
+  margin: 0 6px 10px
+  padding: 6px 8px
+  background: transparent
+  color: $color_dark
+  text-decoration: underline
+  text-underline-offset: 3px
+  &:hover:not(:disabled),
+  &:active:not(:disabled)
+    background: rgba($color_primary, 0.06)
 
 .friends--empty
   display: flex
