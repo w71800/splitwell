@@ -12,10 +12,10 @@
     .settlements
       .settlement(v-for="(settlement, index) in settlements" :key="index")
         .participants
-          span.person(:class="{ 'is-user': isUser(settlement.debtor.id) }") {{ isUser(settlement.debtor.id) ? '你' : settlement.debtor.displayName }}
+          span.person(:class="{ 'is-user': isUser(settlement.debtor.id) }") {{ isUser(settlement.debtor.id) ? '我' : settlement.debtor.displayName }}
           svg.arrow(viewBox="0 0 24 24" fill="none" aria-hidden="true")
             path(d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round")
-          span.person(:class="{ 'is-user': isUser(settlement.creditor.id) }") {{ isUser(settlement.creditor.id) ? '你' : settlement.creditor.displayName }}
+          span.person(:class="{ 'is-user': isUser(settlement.creditor.id) }") {{ isUser(settlement.creditor.id) ? '我' : settlement.creditor.displayName }}
         .amount
           input(
             type="number"
@@ -70,7 +70,7 @@ const handleClick = async () => {
 }
 
 // const displayName = (settlement: Settlement) => {
-//   return isUser(settlement.debtor.id) ? '你' : settlement.debtor.displayName
+//   return isUser(settlement.debtor.id) ? '我' : settlement.debtor.displayName
 // }
 </script>
 
