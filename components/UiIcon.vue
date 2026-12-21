@@ -31,11 +31,18 @@ svg.ui-icon(
     circle(cx="9" cy="10" r="3")
     path(d="M3.5 21v-.6a5.5 4.6 0 0 1 10.7-1.5M4.4 8.3A2.7 2.7 0 1 1 5.6 4.4M1.6 15q0-3.2 2.8-3.2M13.6 8.3A2.7 2.7 0 1 0 12.4 4.4")
     path(d="M16 16.5h6m-3-3v6")
+  path(v-else-if="name === 'bell'" d="M6 9.5a6 6 0 0 1 12 0c0 4.2 1.6 6 2.5 7h-17c.9-1 2.5-2.8 2.5-7ZM10 20a2.2 2.2 0 0 0 4 0")
+  template(v-else-if="name === 'lock'")
+    rect(x="4.5" y="10.5" width="15" height="10.5" rx="2.5")
+    path(d="M8 10.5v-3a4 4 0 0 1 8 0v3M12 14.8v2.4")
+  path(v-else-if="name === 'chevron-right'" d="M9.5 5.5 16 12l-6.5 6.5")
 </template>
 
 <script setup lang="ts">
+export type UiIconName = 'wallet' | 'receipt' | 'members' | 'settings' | 'trash' | 'group' | 'member-add' | 'group-add' | 'bell' | 'lock' | 'chevron-right'
+
 defineProps<{
-  name: 'wallet' | 'receipt' | 'members' | 'settings' | 'trash' | 'group' | 'member-add' | 'group-add'
+  name: UiIconName
 }>()
 </script>
 

@@ -220,7 +220,7 @@ const handleLogin = async () => {
     setTimeout(async () => {
       await initApp()
       const { takeReturnPath } = await import('@/utils/notificationNav')
-      router.push(takeReturnPath() || '/account')
+      router.push(takeReturnPath() || '/settings')
     }, 2000)
   } catch (error: any) {
     throw error

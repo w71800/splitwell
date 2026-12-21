@@ -3,7 +3,7 @@
   .card
     p.title 開啟系統通知
     p.body 有新的帳目、結算或好友邀請時，就算沒打開分得好，也可以收到通知。
-    p.hint(v-if="iosHint") iPhone 或 iPad 請先到帳戶頁，依說明把分得好加入主畫面，再從主畫面圖示打開。
+    p.hint(v-if="iosHint") iPhone 或 iPad 請先到「設定 › 系統通知」，依說明把分得好加入主畫面，再從主畫面圖示打開。
     p.error(v-if="error") {{ error }}
     .actions
       button.close(type="button" @click="dismiss") 關閉

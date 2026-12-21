@@ -46,7 +46,8 @@ export default defineNuxtConfig({
     }
   },
   routeRules: {
-    '/': { redirect: '/records' }
+    '/': { redirect: '/records' },
+    '/account': { redirect: '/settings' }
   },
   nitro: {
     externals: {

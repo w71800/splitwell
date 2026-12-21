@@ -17,7 +17,7 @@
 <script setup lang="ts">
 import { ref, computed, inject } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import configMapper, { type Config } from '@/utils/topbarConfig'
+import configMapper, { childTitles, type Config } from '@/utils/topbarConfig'
 import type { Record } from '@/types/types'
 import { useRecordsStore } from '@/store/records'
 import { useEditorStore } from '@/store/editor'
@@ -40,9 +40,12 @@ const showNotification = useSideNotification()
 
 const { record: currentRecord, editorMode, isEditorShowing, isEditorScrolled } = storeToRefs(editorStore)
 const currentPath = ref(route.path)
-const previousPath = ref('/records')
-
 const pathList = computed(() => currentPath.value.split("/"))
+const previousPath = ref(
+  pathList.value.length > 2 && pathList.value[1] !== 'records'
+    ? `/${pathList.value[1]}`
+    : '/records'
+)
 
 // 優先使用 props 以串接從父元件來的組態設定。若沒有的話，使用從路由對照取得的組態
 const config = computed(() => {
@@ -51,9 +54,9 @@ const config = computed(() => {
   } else {
     const rootPath = pathList.value[1]
     const temp = configMapper[rootPath as keyof typeof configMapper]
-    return pathList.value.length == 2
-      ? { middle: temp.middle }
-      : temp
+    if (pathList.value.length == 2) return { middle: temp.middle }
+    const childTitle = childTitles[rootPath]?.[pathList.value[2]]
+    return childTitle ? { ...temp, middle: childTitle } : temp
   }
 })
 

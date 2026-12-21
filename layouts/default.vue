@@ -19,8 +19,8 @@ import { useRoute, onBeforeRouteUpdate } from 'vue-router'
 import configMapper from '@/utils/topbarConfig'
 
 const route = useRoute()
-const TOPBAR_ROOTS = ['groups', 'friends', 'records', 'notifications', 'admin']
-const LIST_WITHOUT_TOPBAR = ['friends', 'groups']
+const TOPBAR_ROOTS = ['groups', 'friends', 'records', 'notifications', 'admin', 'settings']
+const LIST_WITHOUT_TOPBAR = ['friends', 'groups', 'settings']
 
 const checkTopbarActive = (path: string): boolean => {
   const parts = path.split('/')

@@ -36,20 +36,12 @@ nav.navbar
       :ref="(el) => setItemRef(item.path, el)"
       :class=`{ 
         'active': isActive(item.path),
-        'navbar__item--spacer': item.spacer, 
-        'profile': item.name === '帳戶'
+        'navbar__item--spacer': item.spacer
       }`
     )
-      template(v-if="!item.spacer")
+      template(v-if="item.icon")
         .img_wrapper
-          UiIcon.nav-icon(v-if="item.path === '/friends'" name="members")
-          UiIcon.nav-icon(v-else-if="item.path === '/groups'" name="group")
-          UiIcon.nav-icon(v-else-if="item.path === '/records'" name="receipt")
-          img(
-            v-else
-            :src="isActive(item.path) ? item.icon.active : item.icon.inactive" 
-            :alt="item.name"
-          )
+          UiIcon.nav-icon(:name="item.icon")
         .text {{ item.name }}
         NuxtLink(:to="item.path")
 </template>
@@ -64,6 +56,7 @@ import { inject } from 'vue'
 import { useEditorStore } from '@/store/editor';
 import { useUserDataStore } from '@/store/userData';
 import { useNotificationsStore } from '@/store/notifications';
+import type { UiIconName } from '@/components/UiIcon.vue';
 
 const route = useRoute()
 const handleAddNewRecord = inject('handleAddNewRecord')
@@ -72,34 +65,22 @@ const { unreadCount } = storeToRefs(useNotificationsStore())
 const userDataStore = useUserDataStore()
 const editorStore = useEditorStore()
 
-const { id: userId, displayName, avatar } = storeToRefs(userDataStore)
+const { id: userId, displayName } = storeToRefs(userDataStore)
 const { editorMode } = storeToRefs(editorStore)
-console.log(avatar);
 
+interface NavItem {
+  name?: string
+  path: string
+  icon?: UiIconName
+  spacer?: boolean
+}
 
-
-const navItems = computed(() => [
-  { 
-    name: '朋友', 
-    path: '/friends'
-  },
-  { 
-    name: '群組', 
-    path: '/groups'
-  },
+const navItems = computed<NavItem[]>(() => [
+  { name: '朋友', path: '/friends', icon: 'members' },
+  { name: '群組', path: '/groups', icon: 'group' },
   { spacer: true, path: '' },
-  { 
-    name: '帳目總表', 
-    path: '/records',
-  },
-  { 
-    name: '帳戶', 
-    path: '/account', 
-    icon: {
-      active: avatar.value ?? '/avatars/default.png',
-      inactive: avatar.value ?? '/avatars/default.png'
-    }
-  },
+  { name: '帳目總表', path: '/records', icon: 'receipt' },
+  { name: '設定', path: '/settings', icon: 'settings' },
 ])
 
 const isActive = (pathString?: string) => !!pathString && route.path.includes(pathString)
@@ -282,13 +263,6 @@ const handleAdd = () => {
       top: 0
       +block_size(100%)
 
-.navbar__item.profile
-  .img_wrapper
-    border-radius: 50%
-    overflow: hidden
-    border: 2px solid $color_muted
-    transition: border-color 0.35s ease
-
 .container
   position: relative
   display: flex
@@ -403,9 +377,6 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
     font-weight: $font_weight_bold
   .nav-icon
     color: $color_dark
-  &.profile
-    .img_wrapper
-      border-color: $color_primary
 
 @media screen and (min-width: $layout_desktop)
   .navbar
@@ -519,10 +490,6 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
     &--spacer
       display: none
 
-    &.profile
-      .img_wrapper
-        +block_size(28px)
-
     &:hover:not(.active)
       background: rgba($color_primary, 0.06)
 
@@ -551,8 +518,7 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
   .navbar__indicator
     transition: none !important
   .nav-icon,
-  .navbar__item .text,
-  .navbar__item.profile .img_wrapper
+  .navbar__item .text
     transition: none !important
 </style>
 

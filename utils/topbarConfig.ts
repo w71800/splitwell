@@ -52,6 +52,14 @@ const configs = {
     },
     middle: '後台',
   },
+  'settings': {
+    left: {
+      type: 'icon',
+      icon: '/icons/back.svg',
+      method: 'back'
+    },
+    middle: '設定',
+  },
   'records': {
     left: {
       type: 'icon',
@@ -67,5 +75,12 @@ const configs = {
   }
 }
 
+// 同一個根路徑底下，子頁各自的標題
+export const childTitles: Record<string, Record<string, string>> = {
+  'settings': {
+    'push': '系統通知',
+    'password': '更改密碼'
+  }
+}
 
 export default configs

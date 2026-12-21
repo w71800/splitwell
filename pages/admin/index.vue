@@ -114,7 +114,7 @@ const toggleRole = async (user: AdminUser) => {
     const index = users.value.findIndex(item => item.id === user.id)
     if (index >= 0) users.value[index] = updated
     await userDataStore.loadUserData().catch(() => {})
-    if (userDataStore.role !== 'admin') await router.replace('/account')
+    if (userDataStore.role !== 'admin') await router.replace('/settings')
   } catch (error) {
     rowError.value = error instanceof Error ? error.message : '無法更新角色'
   } finally {
@@ -146,7 +146,7 @@ const saveEdit = async (user: AdminUser) => {
 
 onMounted(async () => {
   if (role.value !== 'admin') {
-    await router.replace('/account')
+    await router.replace('/settings')
     return
   }
   try {
