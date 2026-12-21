@@ -12,6 +12,7 @@
 - [ ] 分享 `share.svg`：`UiIcon` 的 `share`。設定頁「邀請朋友」列、朋友頁搜尋列旁的邀請按鈕
 - [ ] 複製 `copy.svg`：`UiIcon` 的 `copy`。設定頁信箱旁的複製按鈕
 - [ ] 勾 `check.svg`：`UiIcon` 的 `check`。複製信箱成功後的回饋。和下方「舊的內嵌圖示」的勾共用同一個母檔
+- [ ] 資訊 `info.svg`：`UiIcon` 的 `info`。設定頁「關於」列
 
 ### 舊的內嵌圖示
 

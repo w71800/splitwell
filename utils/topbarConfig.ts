@@ -79,7 +79,8 @@ const configs = {
 export const childTitles: Record<string, Record<string, string>> = {
   'settings': {
     'push': '系統通知',
-    'password': '更改密碼'
+    'password': '更改密碼',
+    'about': '關於'
   }
 }
 

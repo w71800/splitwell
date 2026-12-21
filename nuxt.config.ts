@@ -1,5 +1,6 @@
 import { resolve } from 'path'
 import { brandName, brandTagline, siteUrl } from './utils/brand'
+import pkg from './package.json'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -28,6 +29,11 @@ export default defineNuxtConfig({
     }
   },
   ssr: false,
+  runtimeConfig: {
+    public: {
+      appVersion: pkg.version
+    }
+  },
   compatibilityDate: '2024-04-03',
   // Keep `nuxt build` / `nuxt generate` from overwriting the running dev server's `.nuxt`.
   buildDir: process.argv.includes('build') || process.argv.includes('generate')

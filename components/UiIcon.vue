@@ -41,10 +41,13 @@ svg.ui-icon(
     rect(x="8.5" y="8.5" width="12" height="12" rx="2.5")
     path(d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5")
   path(v-else-if="name === 'check'" d="M5.5 12.4l4.2 4.2L18.6 7.6")
+  template(v-else-if="name === 'info'")
+    circle(cx="12" cy="12" r="9")
+    path(d="M12 11v5.5M12 7.6v.1")
 </template>
 
 <script setup lang="ts">
-export type UiIconName = 'wallet' | 'receipt' | 'members' | 'settings' | 'trash' | 'group' | 'member-add' | 'group-add' | 'bell' | 'lock' | 'chevron-right' | 'share' | 'copy' | 'check'
+export type UiIconName = 'wallet' | 'receipt' | 'members' | 'settings' | 'trash' | 'group' | 'member-add' | 'group-add' | 'bell' | 'lock' | 'chevron-right' | 'share' | 'copy' | 'check' | 'info'
 
 defineProps<{
   name: UiIconName

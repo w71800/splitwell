@@ -1,10 +1,11 @@
 {
   "name": "splitwell",
+  "version": "0.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "nuxt build",
-    "deploy": "NITRO_PRESET=cloudflare-pages nuxt build && printf '%s\\n' '_worker.js' '_worker.js/**' '_routes.json' '_headers' '_redirects' '.DS_Store' '**/.DS_Store' > dist/.assetsignore && wrangler deploy",
+    "deploy": "NITRO_PRESET=cloudflare-pages nuxt build && printf '%s\\n' '_worker.js' '_worker.js/**' '_routes.json' '_headers' '_redirects' '.DS_Store' '**/.DS_Store' > dist/.assetsignore && wrangler deploy --tag v$npm_package_version",
     "dev": "nuxt dev --dotenv .env.develop",
     "generate": "nuxt generate",
     "preview": "nuxt preview",

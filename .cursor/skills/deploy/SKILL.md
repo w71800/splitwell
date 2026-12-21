@@ -21,8 +21,12 @@ description: Deploy the Splitwell Nuxt app to Cloudflare Workers with the projec
 1. 在 repo 根目錄確認 `package.json` 的 `deploy` 仍是：
 
 ```bash
-NITRO_PRESET=cloudflare-pages nuxt build && printf '%s\n' '_worker.js' '_worker.js/**' '_routes.json' '_headers' '_redirects' '.DS_Store' '**/.DS_Store' > dist/.assetsignore && wrangler deploy
+NITRO_PRESET=cloudflare-pages nuxt build && printf '%s\n' '_worker.js' '_worker.js/**' '_routes.json' '_headers' '_redirects' '.DS_Store' '**/.DS_Store' > dist/.assetsignore && wrangler deploy --tag v$npm_package_version
 ```
+
+`--tag` 會把 `package.json` 的 `version` 標在 Cloudflare 的 Worker 版本上。一定要用 `npm run deploy` 執行，`$npm_package_version` 才有值。
+
+部署前用 `git status` 和 `git log -1 --oneline` 看一下：如果最新的 commit 不是版號 commit（`version: release vX.Y.Z`），或還有沒 commit 的改動，在回覆裡告訴使用者，這次部署的內容比 `vX.Y.Z` 新，但不要擋下部署，也不要自己打版。
 
 2. 用完整權限跑 Wrangler 登入檢查。沙盒會讓 `wrangler whoami` 寫 log 失敗，也可能誤判成未登入。
 
@@ -45,6 +49,21 @@ npm run deploy
    - `splitwell.ika-studio.dev (custom domain)`
    - `Current Version ID: ...`
    - bindings 有 `env.DB (splitwell)` 和 `env.ASSETS`
+
+   要確認版號標籤，可以跑 `npx wrangler versions list`，最新一筆的 Tag 應該是 `v` 加上 `package.json` 的版號。
+
+## 打版
+
+版號只放在 `package.json` 的 `version`，使用者說要打版時才改。使用者習慣先把功能 commit 完，再做一個版號專用的 commit：
+
+```bash
+git status                # 必須是乾淨的
+npm version minor         # 或 patch、major
+npm run deploy
+git push --follow-tags    # 只在使用者要求推送時執行
+```
+
+`npm version` 會依 `.npmrc` 建立 commit `version: release vX.Y.Z`，並打上 git tag `vX.Y.Z`。版號顯示在設定 › 關於（`pages/settings/about.vue`），由 `nuxt.config.ts` 的 `runtimeConfig.public.appVersion` 帶入。
 
 ## 部署後檢查
 

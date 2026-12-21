@@ -69,6 +69,8 @@
     SettingsGroup
       SettingsRow(to="/settings/push" icon="bell" label="系統通知")
       SettingsRow(to="/settings/password" icon="lock" label="更改密碼")
+    SettingsGroup
+      SettingsRow(to="/settings/about" icon="info" label="關於")
     .footer
       NuxtLink.admin(v-if="role === 'admin'" to="/admin") 後台
       .signout(@click="handleSignout") 登出
