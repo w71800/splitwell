@@ -54,16 +54,9 @@ npm run deploy
 
 ## 打版
 
-版號只放在 `package.json` 的 `version`，使用者說要打版時才改。使用者習慣先把功能 commit 完，再做一個版號專用的 commit：
+部署不會改版號。使用者要打版時改用 release skill（`.cursor/skills/release/SKILL.md`），它會打版、呼叫這份 skill 部署，再推送。
 
-```bash
-git status                # 必須是乾淨的
-npm version minor         # 或 patch、major
-npm run deploy
-git push --follow-tags    # 只在使用者要求推送時執行
-```
-
-`npm version` 會依 `.npmrc` 建立 commit `version: release vX.Y.Z`，並打上 git tag `vX.Y.Z`。版號顯示在設定 › 關於（`pages/settings/about.vue`），由 `nuxt.config.ts` 的 `runtimeConfig.public.appVersion` 帶入。
+版號只放在 `package.json` 的 `version`，顯示在設定 › 關於（`pages/settings/about.vue`），由 `nuxt.config.ts` 的 `runtimeConfig.public.appVersion` 帶入。
 
 ## 部署後檢查
 
