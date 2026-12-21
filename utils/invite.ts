@@ -7,8 +7,9 @@ export const INVITE_TEXT = `我最近用「${brandName}」記帳分帳，一起�
 export type InviteResult = 'shared' | 'copied' | 'cancelled'
 
 // 網址只放 url；多數 app 會自己把 url 接在 text 後面或做成預覽卡片
+// title 給 iOS 分享面板頂端的預覽用，多數 app 會忽略，郵件會拿來當主旨
 export function inviteShareData(): ShareData {
-  return { text: INVITE_TEXT, url: INVITE_URL }
+  return { title: brandName, text: INVITE_TEXT, url: INVITE_URL }
 }
 
 export function inviteCopyText() {

@@ -26,7 +26,10 @@ describe('invite share data', () => {
     expect(data.url).toBe(INVITE_URL)
     expect(data.text).toBe(INVITE_TEXT)
     expect(data.text).not.toContain('http')
-    expect(data).not.toHaveProperty('title')
+  })
+
+  it('names the app for the share sheet preview', () => {
+    expect(inviteShareData().title).toBe('分得好')
   })
 
   it('puts text and url together when copying', () => {
