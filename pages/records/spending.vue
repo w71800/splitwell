@@ -21,7 +21,7 @@
 
 <script setup lang="ts">
 import { useRecordsStore } from '@/store/records'
-import { formatTwd } from '@/store/personalSpending'
+import { formatTwd } from '@/utils/money'
 
 definePageMeta({
   layout: 'records'

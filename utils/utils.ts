@@ -7,6 +7,13 @@
  */
 
 import type { Record, Division, Debt, Summary } from '@/types/types'
+import {
+  amountsMatch,
+  normalizeRecordMoney,
+  roundMoney,
+  SETTLED_THRESHOLD,
+  splitByLargestRemainder
+} from '@/utils/money'
 
 
 /**
@@ -40,7 +47,12 @@ const splitAmount = (value: unknown) => {
   return Number.isFinite(amount) ? amount : 0
 }
 
-const amountsMatch = (left: number, right: number) => Math.abs(left - right) < 0.005
+const payerIndexOf = (record: Record) => {
+  const index = record.divisions.findIndex(division => division.id === record.payers?.id)
+  return index >= 0 ? index : null
+}
+
+const moneyTotal = (value: unknown) => roundMoney(splitAmount(value))
 
 export const getSplitError = (input: {
   value: number | null
@@ -52,12 +64,14 @@ export const getSplitError = (input: {
   switch (input.splitor) {
     case 'equal':
       return divisions.some(division => splitAmount(division.value) > 0) ? null : '至少要有一個人參加平均分帳'
-    case 'fixed':
-      return amountsMatch(total, splitAmount(input.value)) ? null : '定值加總要等於總額'
+    case 'fixed': {
+      const roundedTotal = divisions.reduce((sum, division) => sum + roundMoney(splitAmount(division.value)), 0)
+      return amountsMatch(roundMoney(roundedTotal), moneyTotal(input.value)) ? null : '定值加總要等於總額'
+    }
     case 'percentage':
-      return amountsMatch(total, 100) ? null : '百分比加總要等於 100%'
+      return amountsMatch(total, 100, 0.005) ? null : '百分比加總要等於 100%'
     case 'ratio':
-      return amountsMatch(total, 0) ? '比例不能全部是 0' : null
+      return amountsMatch(total, 0, 0.005) ? '比例不能全部是 0' : null
     default:
       return null
   }
@@ -70,13 +84,17 @@ export const splitors = {
    * @returns {Array<{id: string, displayName: string, shouldPay: number}>} 每個參與者應付金額的數組
    */
   equal(record: Record): Pick<Debt, 'id' | 'displayName' | 'shouldPay' | 'avatar'>[] {
-    const { divisions, value } = record
-    const activeDivisions = divisions.filter(division => division.value > 0)
-    const shouldPay = value / activeDivisions.length
-    const debts = divisions.map(division => ({
+    const normalized = normalizeRecordMoney(record)
+    const { divisions } = normalized
+    const shares = splitByLargestRemainder(
+      moneyTotal(normalized.value),
+      divisions.map(division => division.value > 0 ? 1 : 0),
+      payerIndexOf(normalized)
+    )
+    const debts = divisions.map((division, index) => ({
       id: division.id,
       displayName: division.displayName,
-      shouldPay: division.value > 0 ? shouldPay : 0,
+      shouldPay: shares[index] ?? 0,
       avatar: division.avatar
     }))
     
@@ -88,11 +106,11 @@ export const splitors = {
    * @returns {Array<{id: string, displayName: string, shouldPay: number}>} 每個參與者應付金額的數組
    */
   fixed(record: Record): Pick<Debt, 'id' | 'displayName' | 'shouldPay' | 'avatar'>[] {
-    const { divisions } = record
+    const { divisions } = normalizeRecordMoney({ ...record, splitor: 'fixed' })
     const debts = divisions.map(division => ({
       id: division.id,
       displayName: division.displayName,
-      shouldPay: division.value,
+      shouldPay: roundMoney(splitAmount(division.value)),
       avatar: division.avatar
     }))
     
@@ -104,11 +122,17 @@ export const splitors = {
    * @returns {Array<{id: string, displayName: string, shouldPay: number}>} 每個參與者應付金額的數組
    */
   percentage(record: Record): Pick<Debt, 'id' | 'displayName' | 'shouldPay' | 'avatar'>[] {
-    const { divisions, value } = record
-    const debts = divisions.map(division => ({
+    const normalized = normalizeRecordMoney(record)
+    const { divisions } = normalized
+    const percents = divisions.map(division => splitAmount(division.value))
+    const percentTotal = percents.reduce((sum, value) => sum + value, 0)
+    const shares = amountsMatch(percentTotal, 100, 0.005)
+      ? splitByLargestRemainder(moneyTotal(normalized.value), percents, payerIndexOf(normalized))
+      : percents.map(percent => roundMoney(moneyTotal(normalized.value) * (percent / 100)))
+    const debts = divisions.map((division, index) => ({
       id: division.id,
       displayName: division.displayName,
-      shouldPay: value * (division.value / 100),
+      shouldPay: shares[index] ?? 0,
       avatar: division.avatar
     }))
     
@@ -120,12 +144,17 @@ export const splitors = {
    * @returns {Array<{id: string, displayName: string, shouldPay: number}>} 每個參與者應付金額的數組
    */
   ratio(record: Record): Pick<Debt, 'id' | 'displayName' | 'shouldPay' | 'avatar'>[] {
-    const { divisions, value } = record
-    const totalRatio = divisions.reduce((sum, division) => sum + division.value, 0)
-    const debts = divisions.map(division => ({
+    const normalized = normalizeRecordMoney(record)
+    const { divisions } = normalized
+    const shares = splitByLargestRemainder(
+      moneyTotal(normalized.value),
+      divisions.map(division => splitAmount(division.value)),
+      payerIndexOf(normalized)
+    )
+    const debts = divisions.map((division, index) => ({
       id: division.id,
       displayName: division.displayName,
-      shouldPay: value * (division.value / totalRatio),
+      shouldPay: shares[index] ?? 0,
       avatar: division.avatar
     }))
     
@@ -176,7 +205,8 @@ export const filterRecords = (records: Record[], conditions: Filter): Record[] =
  */
 export const getDebts = (record: Record, userId?: string): Debt[] => {
   let debts: Debt[] = []
-  const { participants, payers, value, splitor } = record
+  const normalized = normalizeRecordMoney(record)
+  const { participants, payers, value, splitor } = normalized
   // 1. 計算每個參與者應付的金額
   // 2. 計算每個參與者實際支付的金額
   // 3. 計算每個參與者應付金額與實際支付金額的差額
@@ -185,14 +215,14 @@ export const getDebts = (record: Record, userId?: string): Debt[] => {
 
   
   // 先計算每一個參與者的 shouldPay
-  const owes: Omit<Debt, 'creditor' | 'debt'>[] = splitors[splitor](record)
+  const owes: Omit<Debt, 'creditor' | 'debt'>[] = splitors[splitor](normalized)
 
   // 計算每一個參與者的債務狀態。正值為可以得到（債權人），負值為需要支付（債務人）
   debts = owes.map(owe => {
     
-    let debtValue = owe.id === payers.id
+    let debtValue = roundMoney(owe.id === payers.id
       ? payers.paid - owe.shouldPay
-      : -1 * owe.shouldPay
+      : -1 * owe.shouldPay)
     
     return {
       ...owe,
@@ -261,12 +291,12 @@ function getTotalSummary(debts: Debt[], userId: string): {
     const { displayName, debt: debtValue, id } = debt
     const isExist = acc.find(item => item.displayName === displayName)
     if (isExist) {
-      isExist.value += debtValue
+      isExist.value = roundMoney(isExist.value + debtValue)
     } else {
       acc.push({
         id: id,
         displayName,
-        value: debtValue
+        value: roundMoney(debtValue)
       })
     }
     return acc
@@ -274,15 +304,16 @@ function getTotalSummary(debts: Debt[], userId: string): {
 
   const summary = temp.map(obj => {
     let status: DebtStatus
+    const value = roundMoney(obj.value)
 
-    if (obj.value > 0) {
+    if (value > SETTLED_THRESHOLD) {
       status = DebtStatus.Receivable
-    } else if (obj.value < 0) {
+    } else if (value < -SETTLED_THRESHOLD) {
       status = DebtStatus.Payable
     } else {
       status = DebtStatus.Settled
     }
-    return { ...obj, status }
+    return { ...obj, value: roundMoney(obj.value), status }
   })
   
   return summary
@@ -307,12 +338,12 @@ function getPartialSummary(debts: Debt[], userId: string): {
     
     const isExist = summary.find(item => item.displayName === displayName)
     if(isExist) {
-      isExist.value += (-1 * debtValue)
+      isExist.value = roundMoney(isExist.value + (-1 * debtValue))
     } else {
       summary.push({
         id,
         displayName,
-        value: (-1 * debtValue)
+        value: roundMoney(-1 * debtValue)
       })
     }
   })
@@ -322,12 +353,12 @@ function getPartialSummary(debts: Debt[], userId: string): {
     const { displayName, debt: debtValue, id, creditor } = debt
     const isExist = summary.find(item => item.displayName === creditor.displayName)
     if(isExist) {
-      isExist.value += debtValue
+      isExist.value = roundMoney(isExist.value + debtValue)
     } else {
       summary.push({
         id,
         displayName,
-        value: debtValue
+        value: roundMoney(debtValue)
       })
     }
   })
@@ -335,15 +366,16 @@ function getPartialSummary(debts: Debt[], userId: string): {
   const partialSummary = summary.map(obj => {
     let status: DebtStatus
 
-    if (obj.value > 0) {
+    const value = roundMoney(obj.value)
+    if (value > SETTLED_THRESHOLD) {
       status = DebtStatus.Receivable
-    } else if (obj.value < 0) {
+    } else if (value < -SETTLED_THRESHOLD) {
       status = DebtStatus.Payable
     } else {
       status = DebtStatus.Settled
     }
 
-    return { ...obj, status }
+    return { ...obj, value, status }
   })
 
   return partialSummary
@@ -366,11 +398,12 @@ export function friendRelationship(balance: number, friendName: string): {
   settled: boolean
 } {
   const name = friendName.trim() || '對方'
-  if (balance > 0.005) {
-    return { text: `你應收${name}`, amount: balance, settled: false }
+  const rounded = roundMoney(balance)
+  if (rounded > SETTLED_THRESHOLD) {
+    return { text: `你應收${name}`, amount: rounded, settled: false }
   }
-  if (balance < -0.005) {
-    return { text: `你應付${name}`, amount: -balance, settled: false }
+  if (rounded < -SETTLED_THRESHOLD) {
+    return { text: `你應付${name}`, amount: roundMoney(-rounded), settled: false }
   }
   return { text: DebtStatus.Settled, amount: null, settled: true }
 }

@@ -56,4 +56,46 @@ describe('friendRelationship', () => {
       settled: true
     })
   })
+
+  it('treats residuals within 0.05 as settled', () => {
+    expect(friendRelationship(0.04, '潘威利')).toEqual({
+      text: '無欠款',
+      amount: null,
+      settled: true
+    })
+    expect(friendRelationship(-0.04, '潘威利').settled).toBe(true)
+    expect(friendRelationship(0.1, '潘威利')).toEqual({
+      text: '你應收潘威利',
+      amount: 0.1,
+      settled: false
+    })
+  })
+
+  it('rounds legacy settlement amounts to one decimal when computing balance', () => {
+    const bill = sharedRecord(me, 200)
+    bill.divisions = [
+      { ...me, value: 1 },
+      { ...friend, value: 1 }
+    ]
+    const settlement: Record = {
+      id: 'legacy-settlement',
+      title: '結算',
+      value: 100.04,
+      currency: 'TWD',
+      fullDate: new Date('2026-03-21'),
+      participants: [me, friend],
+      divisions: [
+        { ...me, value: 100.04 },
+        { ...friend, value: -100.04 }
+      ],
+      payers: { ...friend, paid: 0 },
+      splitor: 'fixed',
+      group: null,
+      isSettlement: true
+    }
+
+    const balance = net([bill, settlement])
+    expect(balance).toBe(0)
+    expect(friendRelationship(balance, '潘威利').settled).toBe(true)
+  })
 })

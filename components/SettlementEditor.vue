@@ -20,7 +20,7 @@
           input(
             type="number"
             :value="Math.abs(settlements[index].value)"
-            @input="settlements[index].value = Math.abs($event.target.value)"
+            @input="settlements[index].value = Math.abs(Number($event.target.value))"
           )
           span.currency {{ settlement.currency }}
 </template>
@@ -31,6 +31,7 @@ import { useUserDataStore } from '@/store/userData'
 import { useRecordsStore } from '@/store/records';
 import { postRecord } from '@/utils/api';
 import useLoading from '@/composables/loading'
+import { roundMoney } from '@/utils/money'
 
 const settlementsStore = useSettlementsStore()
 const { settlements } = storeToRefs(settlementsStore)
@@ -49,7 +50,10 @@ const isUser = (id: string) => {
 }
 
 const handleClick = async () => {
-  const records = settlements.value.map(settlement => transformSettlement(settlement))
+  const records = settlements.value.map(settlement => transformSettlement({
+    ...settlement,
+    value: roundMoney(settlement.value)
+  }))
   try {
     await withLoading(async () => {
       await Promise.all(records.map( async record => {

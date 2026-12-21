@@ -12,13 +12,13 @@
   .splitor__hinter
     .title 
       span 已分配 
-      span ${{ totalValue }}
+      span ${{ formatTwd(Number(totalValue) || 0) }}
       span &nbsp;中的&nbsp;
-      span ${{ tempTotalValue }}
+      span ${{ formatTwd(tempTotalValue) }}
     .settled(v-if="settled") 全部分配完了！
     .subtitle(v-else) 
       span 剩餘 
-      span ${{ remainingValue }}
+      span ${{ formatTwd(remainingValue) }}
       span &nbsp;未分配
 </template>
   
@@ -27,6 +27,7 @@ import { ref, computed, watch } from 'vue'
 import { useEditorStore } from '@/store/editor'
 import { storeToRefs } from 'pinia'
 import type { Division } from '@/types/types'
+import { amountsMatch, formatTwd, sumMoney } from '@/utils/money'
 
 const editorStore = useEditorStore()
 const { record, divisionsMapper } = storeToRefs(editorStore)
@@ -38,9 +39,9 @@ const divisions = computed({
 })
 
 const totalValue = computed(() => record.value.value)
-const tempTotalValue = computed(() => divisions.value.reduce((acc, curr) => acc + curr.value, 0))
-const remainingValue = computed(() => totalValue.value - tempTotalValue.value)
-const settled = computed(() => remainingValue.value === 0)
+const tempTotalValue = computed(() => sumMoney(divisions.value.map(curr => Number(curr.value || 0))))
+const remainingValue = computed(() => roundMoney((Number(totalValue.value) || 0) - tempTotalValue.value))
+const settled = computed(() => amountsMatch(remainingValue.value, 0))
 
 watch(
   () => [ record.value.participants, record.value.value ], 

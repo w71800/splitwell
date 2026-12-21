@@ -28,7 +28,7 @@
     p.description {{ payerStr }}
   .record__hint
     h3.title(:class="titleClass") {{ hintTitle }}
-    p.value {{ Math.abs(displayDebt) }} 元
+    p.value {{ formatTwd(Math.abs(displayDebt)) }} 元
 .record(v-else :class="{ 'record--settlement': isSettlement }")
   .record__date
     .month {{ getSingleDigitMonth(month) }}月
@@ -42,7 +42,8 @@ import { getSingleDigitMonth, getDebts, DebtStatus } from '@/utils/utils'
 import type { Record as RecordProps } from '@/types/types'
 import { useUserDataStore } from '@/store/userData'
 import { useRouter } from 'vue-router'
-import { formatTwd, localDateParts } from '@/store/personalSpending'
+import { localDateParts } from '@/store/personalSpending'
+import { formatTwd, roundMoney } from '@/utils/money'
 
 
 const props = withDefaults(defineProps<{
@@ -74,13 +75,13 @@ const titleClass = computed(() => ({
   'title--to-pay': !isPayer.value,
   'title--to-receive': isPayer.value
 }))
-const payerStr = computed(() => `${payers.value.displayName} 付了 ${value.value} 元`)
+const payerStr = computed(() => `${payers.value.displayName} 付了 ${formatTwd(Number(value.value) || 0)} 元`)
 // 取得這筆紀錄中，目前使用者於這筆紀錄的 debt
 const displayDebt = computed(() => getDebts(props.record, userId.value)[0].debt)
 const settlementContent = computed(() => {
   const payer = props.record.payers[0] || props.record.payers //  TODO: 之後多於一個以上 payer 的預先接口
   const subject = props.record.participants.filter(participant => participant.id !== payer.id)[0]?.displayName || ""
-  const debt = props.record.value
+  const debt = formatTwd(roundMoney(Number(props.record.value) || 0))
   return `結算：${payer.displayName} 還了 ${subject} ${debt} 元`
 })
 </script>

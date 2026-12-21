@@ -1,3 +1,4 @@
+import { sumMoney } from '@/utils/money'
 import { getDebts, getSplitError, splitors } from '@/utils/utils'
 import type { Division, Payer, Record as SplitRecord } from '@/types/types'
 
@@ -44,7 +45,7 @@ const sharesOf = (rows: ReturnType<typeof splitors.equal>) =>
 const netsOf = (rows: ReturnType<typeof getDebts>) =>
   Object.fromEntries(rows.map(row => [row.id, row.debt]))
 
-const sum = (values: number[]) => values.reduce((total, value) => total + value, 0)
+const sum = (values: number[]) => sumMoney(values)
 
 describe('分帳金額', () => {
   it('平均：兩人平分 200，你先付', () => {
@@ -58,7 +59,7 @@ describe('分帳金額', () => {
     expect(netsOf(getDebts(bill))).toEqual({ you: 100, hua: -100 })
   })
 
-  it('平均：三人平分 100，除不盡時仍用總額均分', () => {
+  it('平均：三人平分 100，最大餘數法讓加總等於總額', () => {
     const bill = record({
       value: 100,
       splitor: 'equal',
@@ -66,11 +67,41 @@ describe('分帳金額', () => {
     })
     const shares = sharesOf(splitors.equal(bill))
 
-    expect(shares.you).toBeCloseTo(100 / 3)
-    expect(shares.hua).toBeCloseTo(100 / 3)
-    expect(shares.fang).toBeCloseTo(100 / 3)
-    expect(sum(Object.values(shares))).toBeCloseTo(100)
-    expect(sum(Object.values(netsOf(getDebts(bill))))).toBeCloseTo(0)
+    expect(shares).toEqual({ you: 33.3, hua: 33.4, fang: 33.3 })
+    expect(sum(Object.values(shares))).toBe(100)
+    expect(sum(Object.values(netsOf(getDebts(bill))))).toBe(0)
+  })
+
+  it('平均：200 元三人平分，付款人吸收尾差', () => {
+    const bill = record({
+      value: 200,
+      splitor: 'equal',
+      divisions: [share(you, 1), share(hua, 1), share(fang, 1)]
+    })
+    const shares = sharesOf(splitors.equal(bill))
+    const nets = netsOf(getDebts(bill))
+
+    expect(shares).toEqual({ you: 66.6, hua: 66.7, fang: 66.7 })
+    expect(sum(Object.values(shares))).toBe(200)
+    expect(nets.you).toBe(133.4)
+    expect(nets.hua).toBe(-66.7)
+    expect(nets.fang).toBe(-66.7)
+  })
+
+  it('平均：付款人未參加時，平手依原始順序分配尾差', () => {
+    const bill = record({
+      value: 200,
+      splitor: 'equal',
+      divisions: [share(you, 0), share(hua, 1), share(fang, 1), share({ id: 'ming', displayName: '小明', avatar: null, email: 'ming@example.com' }, 1)],
+      paidBy: you
+    })
+    const shares = sharesOf(splitors.equal(bill))
+
+    expect(shares.you).toBe(0)
+    expect(shares.hua).toBe(66.7)
+    expect(shares.fang).toBe(66.7)
+    expect(shares.ming).toBe(66.6)
+    expect(sum(Object.values(shares))).toBe(200)
   })
 
   it('平均：一人不參加，300 由其餘兩人平分', () => {
@@ -133,6 +164,18 @@ describe('分帳金額', () => {
     expect(netsOf(getDebts(bill))).toEqual({ you: 100, hua: -60, fang: -40 })
   })
 
+  it('百分比：除不盡時用最大餘數法，加總等於總額', () => {
+    const bill = record({
+      value: 100,
+      splitor: 'percentage',
+      divisions: [share(you, 33.33), share(hua, 33.33), share(fang, 33.34)]
+    })
+    const shares = sharesOf(splitors.percentage(bill))
+
+    expect(shares).toEqual({ you: 33.3, hua: 33.3, fang: 33.4 })
+    expect(sum(Object.values(shares))).toBe(100)
+  })
+
   it('百分比：有人是 0%，250 按 60% 與 40%', () => {
     const bill = record({
       value: 250,
@@ -156,6 +199,19 @@ describe('分帳金額', () => {
 
     expect(sharesOf(splitors.ratio(bill))).toEqual({ you: 100, hua: 100, fang: 200 })
     expect(netsOf(getDebts(bill))).toEqual({ you: 300, hua: -100, fang: -200 })
+  })
+
+  it('比例：1:1:1 分 100，最大餘數法且付款人吸收平手尾差', () => {
+    const bill = record({
+      value: 100,
+      splitor: 'ratio',
+      divisions: [share(you, 1), share(hua, 1), share(fang, 1)]
+    })
+    const shares = sharesOf(splitors.ratio(bill))
+
+    expect(shares).toEqual({ you: 33.3, hua: 33.4, fang: 33.3 })
+    expect(sum(Object.values(shares))).toBe(100)
+    expect(sum(Object.values(netsOf(getDebts(bill))))).toBe(0)
   })
 
   it('比例：1:2:3 分 600', () => {

@@ -9,7 +9,7 @@
 .page(v-if="record")
   .page__header
     .header__title {{ title }}
-    .header__value ${{ value }}
+    .header__value ${{ formatTwd(value) }}
     .header__date {{ displayDate }}
     .bottom
       .left
@@ -41,6 +41,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useRecordsStore } from '@/store/records'
 import { getDebts, getSingleDigitMonth } from '@/utils/utils'
+import { formatTwd } from '@/utils/money'
 import { useUserDataStore } from '@/store/userData'
 import { useRouter } from 'vue-router'
 import * as api from '@/utils/api'
@@ -62,7 +63,7 @@ const { records } = storeToRefs(useRecordsStore())
 const debtTracker = computed(() => createDebtTracker(recordId))
 const record = computed(() => getRecordById(recordId))
 const title = computed(() => record.value?.title || '')
-const value = computed(() => record.value?.value || 0)
+const value = computed(() => Number(record.value?.value) || 0)
 const debts = computed(() => record.value ? getDebts(record.value) : [])
 const tags = computed(() => (record.value?.participants.find(participant => participant.id === userId.value)?.tags || []).map(tag => tag.trim()).filter(Boolean))
 const group = computed(() => record.value?.group?.name || null)

@@ -2,6 +2,7 @@
 import { and, desc, eq, gte, isNull, lt } from 'drizzle-orm'
 import { createError } from 'h3'
 import type { AppNotification } from '@/types/types'
+import { formatTwd, roundMoney } from '@/utils/money'
 import { notificationHref } from '@/utils/notificationNav'
 import { db, ensureDb } from '../db/client'
 import { notifications, users } from '../db/schema'
@@ -73,7 +74,7 @@ export async function notifyNewRecord(actorId: string, record: RecordNotice) {
     userId,
     type: 'record',
     title: `${name} 新增了一筆${kind}`,
-    body: `${titleText}（${record.currency} ${record.value}）`,
+    body: `${titleText}（${record.currency} ${formatTwd(roundMoney(record.value))}）`,
     actorId,
     recordId: record.id,
     friendRequestId: null,

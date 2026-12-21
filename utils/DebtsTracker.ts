@@ -1,4 +1,5 @@
 import type { Record } from '@/types/types'
+import { roundMoney } from './money'
 import { getDebts } from './utils'
 
 
@@ -37,7 +38,7 @@ class DebtsTracker {
   public getBalance(subjectId: string) {
     const shouldGet = -1 * this.getDebt(subjectId, this.userId)
     const shouldPay = this.getDebt(this.userId, subjectId)
-    return shouldGet + shouldPay
+    return roundMoney(shouldGet + shouldPay)
   }
 }
 
