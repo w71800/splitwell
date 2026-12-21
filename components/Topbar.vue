@@ -6,12 +6,24 @@
 
 <template lang="pug">
 .topbar
-  .topbar__left(@click="methodsMapper[config.left?.method]")
+  .topbar__left(
+    :class="{ locked: isSubmitting }"
+    @click="methodsMapper[config.left?.method]"
+  )
     NavigationButton(v-if="config.left" :option="config.left" class="left")
   .topbar__title
     .text {{ displayTitle }}
-  .topbar__right(@click="methodsMapper[config.right?.method]")
-    NavigationButton(v-if="config.right" :option="config.right" class="right")
+  .topbar__right(
+    :class="{ locked: isSubmitting }"
+    :aria-busy="isSubmitting"
+    @click="methodsMapper[config.right?.method]"
+  )
+    NavigationButton(
+      v-if="config.right"
+      :option="config.right"
+      :busy="isSubmitting && config.right.method === 'submit'"
+      class="right"
+    )
 </template>
 
 <script setup lang="ts">
@@ -39,6 +51,7 @@ const { setRecord, loadDivisionsMapper, commitDivisions, prepareRecordForSubmit 
 const showNotification = useSideNotification()
 
 const { record: currentRecord, editorMode, isEditorShowing, isEditorScrolled } = storeToRefs(editorStore)
+const isSubmitting = ref(false)
 const currentPath = ref(route.path)
 const pathList = computed(() => currentPath.value.split("/"))
 const previousPath = ref(
@@ -95,11 +108,13 @@ const methodsMapper = {
     }
   },
   'close': () => {
+    if (isSubmitting.value) return
     isEditorShowing.value = false
     setRecord()
     loadDivisionsMapper()
   },
   'submit': async () => {
+    if (isSubmitting.value) return
     const splitError = prepareRecordForSubmit()
     if (splitError) {
       isEditorScrolled.value = true
@@ -109,32 +124,29 @@ const methodsMapper = {
     currentRecord.value.participants.forEach(participant => {
       participant.tags = normalizeTags(participant.tags)
     })
-    const mode = editorMode.value
-    if (mode === 'add') {
-      try {
+    isSubmitting.value = true
+    try {
+      const mode = editorMode.value
+      if (mode === 'add') {
         const documentId = await api.postRecord(currentRecord.value)
         await addRecord({...currentRecord.value, id: documentId})
-        
         setTimeout(() => {
           router.push(`/records/${documentId}`)
           showNotification('success')
         }, 500)
-      } catch (error) {
-        showNotification('error')
-        throw error
-      }
-    } else {
-      try {
+      } else {
         await updateRecord(currentRecord.value)
         await api.updateRecord(currentRecord.value)
         showNotification('success')
-      } catch (error) {
-        showNotification('error')
-        throw error
       }
+      isEditorShowing.value = false
+      setRecord()
+    } catch (error) {
+      console.error(error)
+      showNotification('error')
+    } finally {
+      isSubmitting.value = false
     }
-    isEditorShowing.value = false
-    setRecord()
   },
   'scrollBack': () => {
     isEditorScrolled.value = false
@@ -167,8 +179,13 @@ const methodsMapper = {
     display: flex
     align-items: center
     cursor: pointer
+  &__left, &__right
+    &.locked
+      cursor: default
   &__left
     justify-content: flex-start
+    &.locked
+      opacity: 0.4
   &__right
     justify-content: flex-end
   &__title
