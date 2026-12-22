@@ -7,18 +7,17 @@
 -->
 
 <template lang="pug">
-#app(v-if="isLoading")
-  Loading
-#app(v-else)
+#app(v-if="ready" :inert="isLoading")
   NuxtLayout
     NuxtPage
   SideNotification
   FeatureGuide
   SettlementEditor(v-if="isSettlementEditorShow")
+Loading(:active="isLoading")
 </template>
 
 <script setup lang="ts">
-import { provide, ref, onErrorCaptured, reactive } from 'vue'
+import { provide, ref, onErrorCaptured, watch } from 'vue'
 import type { Record } from '@/types/types'
 import { useRecordsStore } from '@/store/records'
 import { useUserDataStore } from '@/store/userData'
@@ -43,6 +42,10 @@ const isNotificationShowing = ref(false)
 const isProcessSuccess = ref(true)
 const notificationText = ref<string | null>(null)
 const isLoading = ref(true)
+const ready = ref(false)
+watch(isLoading, loading => {
+  if (!loading) ready.value = true
+}, { once: true })
 
 provide('isNotificationShowing', isNotificationShowing)
 provide('isProcessSuccess', isProcessSuccess)

@@ -1,72 +1,53 @@
 <template lang="pug">
-  #loading
-    .spinner
-      .spinner-dots(v-for="i in 3" :key="i" :style="{ '--index': i - 1 }")
-    p.caption
-      | 載入中
-      span.mark(v-for="i in 3" :key="`mark-${i}`" :style="{ '--index': i - 1 }") .
+Transition(name="loading")
+  #loading(v-if="visible" role="status" aria-live="polite")
+    BrandMark.spinner(mode="loading")
+    p.caption 載入中
 </template>
 
+<script setup lang="ts">
+import { ref, watch } from 'vue'
+
+const props = defineProps<{ active: boolean }>()
+const visible = ref(false)
+watch(() => props.active, (active, _, onCleanup) => {
+  if (!active) {
+    visible.value = false
+    return
+  }
+  const timer = setTimeout(() => { visible.value = true }, 180)
+  onCleanup(() => clearTimeout(timer))
+}, { immediate: true })
+</script>
+
 <style scoped lang="sass">
-@keyframes hop
-  0%, 100%
-    transform: translateY(0) scale(1, 1)
-  12%
-    transform: translateY(4px) scale(1.35, 0.62)
-  30%
-    transform: translateY(-22px) scale(0.92, 1.08)
-  48%
-    transform: translateY(-34px) scale(1, 1)
-  66%
-    transform: translateY(4px) scale(1.4, 0.58)
-  80%
-    transform: translateY(-10px) scale(0.94, 1.08)
-  92%
-    transform: translateY(0) scale(1.1, 0.9)
-
-@keyframes blink
-  0%, 100%
-    opacity: 0.2
-  48%
-    opacity: 1
-
 #loading
-  +block_size(100vw, 100vh)
-  background-color: rgba(#D5D5D5, 0.2)
-  z-index: 999
   position: fixed
-  top: 0
-  left: 0
+  inset: 0
+  z-index: 999
   display: flex
   flex-direction: column
   justify-content: center
   align-items: center
-  backdrop-filter: blur(8px)
-  -webkit-backdrop-filter: blur(8px)
+  background: var(--sw-page)
 
 .spinner
-  display: flex
-  align-items: flex-end
-  justify-content: center
-  gap: 14px
-  height: 72px
-  .spinner-dots
-    +block_size(16px)
-    background-color: $color_primary
-    border-radius: 50%
-    transform-origin: center center
-    animation: hop 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite
-    animation-delay: calc(var(--index) * 0.18s)
+  width: 104px
+  height: 104px
 
 .caption
-  margin-top: 18px
-  color: $color_dark
+  margin: 18px 0 0
+  color: var(--sw-muted)
   font-size: 0.9rem
   font-weight: $font_weight_medium
   letter-spacing: 0.14em
 
-.mark
-  display: inline-block
-  animation: blink 1.15s ease-in-out infinite
-  animation-delay: calc(var(--index) * 0.18s)
+.loading-leave-active
+  pointer-events: none
+
+@media (prefers-reduced-motion: no-preference)
+  .loading-enter-active, .loading-leave-active
+    transition: opacity 160ms ease-out
+  .loading-enter-from, .loading-leave-to
+    opacity: 0
 </style>

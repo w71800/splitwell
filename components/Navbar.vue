@@ -8,8 +8,8 @@
 
 <template lang="pug">
 nav.navbar
-  NuxtLink.navbar__brand(to="/friends")
-    img(src="/brand/mark-on-light.svg?v=a3-2" alt="")
+  NuxtLink.navbar__brand(to="/friends" @mouseenter="brandMark?.play()")
+    BrandMark.navbar__mark(ref="brandMark" mode="nav")
     span 分得好
   NuxtLink.navbar__bell(
     v-if="route.path !== '/auth'"
@@ -62,6 +62,7 @@ const handleAddNewRecord = inject('handleAddNewRecord')
 const { unreadCount } = storeToRefs(useNotificationsStore())
 
 const userDataStore = useUserDataStore()
+const brandMark = ref<{ play: () => void } | null>(null)
 const editorStore = useEditorStore()
 
 const { id: userId, displayName } = storeToRefs(userDataStore)
@@ -396,9 +397,8 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
     align-items: center
     gap: 10px
     padding: 4px 12px 22px
-    img
+    .navbar__mark
       +block_size(36px)
-      object-fit: contain
     span
       font-size: 1.2rem
       font-weight: $font_weight_bold

@@ -1,13 +1,10 @@
 import { inject, type Ref } from 'vue'
 
-// 約動畫跳完半圈，太短會一閃而過
-export const MIN_LOADING_MS = 600
-
-// 等載入畫面關掉才結束，之後顯示的通知或畫面不會被蓋住
+// 預設不為動畫延長工作時間。載入元件自行延後顯示。
 export async function runWithLoading<T>(
   isLoading: Ref<boolean>,
   task: () => Promise<T>,
-  minMs = MIN_LOADING_MS
+  minMs = 0
 ): Promise<T> {
   isLoading.value = true
   const started = Date.now()
