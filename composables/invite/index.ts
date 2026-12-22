@@ -1,15 +1,15 @@
 import { shareInvite } from '@/utils/invite'
-import { useSideNotification } from '@/utils/composable'
+import { useToast } from '@/utils/composable'
 
 export default function useInviteShare() {
-  const showNotification = useSideNotification()
+  const showToast = useToast()
 
   return async () => {
     try {
       const result = await shareInvite()
-      if (result === 'copied') showNotification('success', '邀請連結已複製，貼給朋友就可以了')
+      if (result === 'copied') showToast('success', '邀請連結已複製，貼給朋友就可以了')
     } catch (error) {
-      showNotification('error', error instanceof Error ? error.message : '無法分享邀請')
+      showToast('error', error instanceof Error ? error.message : '無法分享邀請')
     }
   }
 }

@@ -34,7 +34,7 @@ import type { Record } from '@/types/types'
 import { useRecordsStore } from '@/store/records'
 import { useEditorStore } from '@/store/editor'
 import * as api from '@/utils/api'
-import { useSideNotification } from '@/utils/composable'
+import { useToast } from '@/utils/composable'
 import { normalizeTags } from '@/utils/utils'
 import { deepClone } from '@/utils/clone'
 
@@ -49,7 +49,7 @@ const props = defineProps<Config>()
 
 const { getRecordById, addRecord, updateRecord } = userRecordsStore
 const { setRecord, loadDivisionsMapper, commitDivisions, prepareRecordForSubmit } = editorStore
-const showNotification = useSideNotification()
+const showToast = useToast()
 
 const { record: currentRecord, editorMode, isEditorShowing, isEditorScrolled } = storeToRefs(editorStore)
 const isSubmitting = ref(false)
@@ -119,7 +119,7 @@ const methodsMapper = {
     const splitError = prepareRecordForSubmit()
     if (splitError) {
       isEditorScrolled.value = true
-      showNotification('error', splitError)
+      showToast('warning', splitError)
       return
     }
     currentRecord.value.participants.forEach(participant => {
@@ -137,19 +137,19 @@ const methodsMapper = {
         })
         setTimeout(() => {
           router.push(`/records/${created.id}`)
-          showNotification('success')
+          showToast('success', '已新增帳目')
         }, 500)
       } else {
         await api.updateRecord(currentRecord.value)
         await updateRecord(deepClone(currentRecord.value))
-        showNotification('success')
+        showToast('success', '已儲存帳目')
       }
       isEditorShowing.value = false
       setRecord()
       loadDivisionsMapper()
     } catch (error) {
       console.error(error)
-      showNotification('error')
+      showToast('error', '儲存失敗，請稍後再試')
     } finally {
       isSubmitting.value = false
     }
@@ -160,7 +160,7 @@ const methodsMapper = {
   'save': () => {
     const splitError = commitDivisions()
     if (splitError) {
-      showNotification('error', splitError)
+      showToast('warning', splitError)
       return
     }
     isEditorScrolled.value = false

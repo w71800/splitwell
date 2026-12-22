@@ -49,10 +49,12 @@ svg.ui-icon(
     circle(cx="12" cy="13" r="3.5")
   path(v-else-if="name === 'edit'" d="M4.1 15.4 15.6 3.9a2.5 2.5 0 0 1 3.5 0l1 1a2.5 2.5 0 0 1 0 3.5L8.6 19.9 3 21ZM13.5 6l4.5 4.5")
   path(v-else-if="name === 'close'" d="M6 6l12 12M18 6 6 18")
+  path(v-else-if="name === 'alert-triangle'" d="M10.3 4.2a2 2 0 0 1 3.4 0l8 13.8a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3ZM12 9v4.5M12 17v.1")
+  path(v-else-if="name === 'alert-circle'" d="M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18ZM12 7.5v5M12 16v.1")
 </template>
 
 <script setup lang="ts">
-export type UiIconName = 'wallet' | 'receipt' | 'members' | 'settings' | 'trash' | 'group' | 'member-add' | 'group-add' | 'bell' | 'lock' | 'chevron-right' | 'share' | 'copy' | 'check' | 'info' | 'camera' | 'edit' | 'close'
+export type UiIconName = 'wallet' | 'receipt' | 'members' | 'settings' | 'trash' | 'group' | 'member-add' | 'group-add' | 'bell' | 'lock' | 'chevron-right' | 'share' | 'copy' | 'check' | 'info' | 'camera' | 'edit' | 'close' | 'alert-triangle' | 'alert-circle'
 
 defineProps<{
   name: UiIconName

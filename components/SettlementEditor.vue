@@ -30,6 +30,7 @@ import { useSettlementsStore, transformSettlement } from '@/store/settlements'
 import { useUserDataStore } from '@/store/userData'
 import { useRecordsStore } from '@/store/records';
 import { postRecord } from '@/utils/api';
+import { useToast } from '@/utils/composable'
 import useLoading from '@/composables/loading'
 import { roundMoney } from '@/utils/money'
 
@@ -40,8 +41,7 @@ const recordStore = useRecordsStore()
 const { addRecord } = recordStore
 
 const withLoading = useLoading()
-const isNotificationShowing = inject('isNotificationShowing') as Ref<boolean>
-const isProcessSuccess = inject('isProcessSuccess') as Ref<boolean>
+const showToast = useToast()
 
 const userDataStore = useUserDataStore()
 
@@ -68,9 +68,10 @@ const handleClick = async () => {
     })
   } catch(error) {
     console.log(error);
-    isProcessSuccess.value = false
+    showToast('error', '部分結算可能未完成，請核對帳目')
+    return
   }
-  isNotificationShowing.value = true
+  showToast('success', '已完成結算')
 }
 
 // const displayName = (settlement: Settlement) => {

@@ -25,8 +25,6 @@ const userDataStore = useUserDataStore()
 const recordsStore = useRecordsStore()
 const displayRecords = computed(() => recordsStore.getRecordsByFriend(friendId as string))
 
-const isNotificationShowing = inject('isNotificationShowing') as Ref<boolean>
-const isProcessSuccess = inject('isProcessSuccess') as Ref<boolean>
 
 const { id: userId, friends } = storeToRefs(userDataStore)
 const friend = computed(() => friends.value?.find(item => item.id === friendId))

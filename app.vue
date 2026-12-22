@@ -10,7 +10,7 @@
 #app(v-if="ready" :inert="isLoading")
   NuxtLayout
     NuxtPage
-  SideNotification
+  Toast
   FeatureGuide
   SettlementEditor(v-if="isSettlementEditorShow")
 Loading(:active="isLoading")
@@ -27,6 +27,7 @@ import { useSettlementsStore } from '@/store/settlements'
 import { useNotificationsStore } from '@/store/notifications'
 import useAuth from '@/composables/auth'
 import FeatureGuide from '@/components/FeatureGuide.vue'
+import { toastKey, type ToastMessage } from '@/utils/composable'
 import { activeDialog, finishDialog } from '@/utils/feedback'
 import { runWithLoading } from '@/composables/loading'
 
@@ -46,18 +47,13 @@ const notificationsStore = useNotificationsStore()
 
 const { isShow: isSettlementEditorShow } = storeToRefs(settlementsStore)
 
-const isNotificationShowing = ref(false)
-const isProcessSuccess = ref(true)
-const notificationText = ref<string | null>(null)
+provide(toastKey, ref<ToastMessage | null>(null))
 const isLoading = ref(true)
 const ready = ref(false)
 watch(isLoading, loading => {
   if (!loading) ready.value = true
 }, { once: true })
 
-provide('isNotificationShowing', isNotificationShowing)
-provide('isProcessSuccess', isProcessSuccess)
-provide('notificationText', notificationText)
 provide('isLoading', isLoading)
 
 const handleAddNewRecord = (): void => {

@@ -1,29 +1,24 @@
-import { inject, nextTick } from 'vue'
+import { inject, type InjectionKey, type Ref } from 'vue'
 
-let hideTimer: ReturnType<typeof setTimeout> | undefined
+export const toastDuration = { success: 2000, info: 2500, warning: 3500, error: 4000 } as const
+type ToastStatus = keyof typeof toastDuration
+export interface ToastMessage {
+  status: ToastStatus
+  text: string
+}
+export const toastKey: InjectionKey<Ref<ToastMessage | null>> = Symbol('toast')
 
-function useSideNotification() {
-  const isShowing = inject<Ref<boolean>>('isNotificationShowing')
-  const isSuccess = inject<Ref<boolean>>('isProcessSuccess')
-  const notificationText = inject<Ref<string | null>>('notificationText')
+const defaults = {
+  success: '已完成',
+  info: '有新的訊息',
+  warning: '請確認輸入內容',
+  error: '操作失敗，請稍後再試'
+}
 
-  return (status: 'success' | 'error', message?: string) => {
-    clearTimeout(hideTimer)
-    isShowing!.value = false
-    isSuccess!.value = (status === 'success')
-    if (notificationText) notificationText.value = message ?? null
-
-    nextTick(() => {
-      isShowing!.value = true
-      hideTimer = setTimeout(() => {
-        isShowing!.value = false
-      }, 2500)
-    })
+export function useToast() {
+  const toast = inject(toastKey)!
+  return (status: ToastStatus, message?: string) => {
+    // 同文案也更新物件以重設計時，畫面依狀態與文字辨識是否重播。
+    toast.value = { status, text: message?.trim() || defaults[status] }
   }
 }
-
-export { 
-  useSideNotification
-}
-
-

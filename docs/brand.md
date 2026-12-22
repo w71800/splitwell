@@ -178,6 +178,8 @@ primary、secondary 是標誌配色，不要拿來寫一般文字。白字配 pr
 | 相機 | `public/icons/ui/camera.svg` | 更換頭貼 |
 | 編輯 | `public/icons/ui/edit.svg` | 修改名稱 |
 | 關閉 | `public/icons/ui/close.svg` | 取消修改名稱 |
+| 提醒 | `public/icons/ui/alert-triangle.svg` | 分帳資料待確認 |
+| 錯誤 | `public/icons/ui/alert-circle.svg` | 操作失敗 |
 
 旁邊已經有文字時，圖示維持 `aria-hidden="true"`。純圖示按鈕要有具體的 `aria-label`。導覽用現有的選取狀態標出當前頁。加入好友和新增群組都保留名稱。點擊範圍建議至少 44×44 px。
 
@@ -238,3 +240,19 @@ if (!accepted) return
 - 確認視窗優先聚焦取消。單鍵提示聚焦唯一按鈕。原生 dialog 管理背景互動與焦點，關閉後回到仍存在的觸發點。
 - 取消鍵、遮罩、Esc 與站內返回都不執行主操作。從把手或標題往下拖超過面板高度 28% 時取消，未達門檻就回彈。
 - 驗收 390、480、768 px 時，左右預期各留 0、0、144 px，底部無縫。1024 px 起切成置中視窗。另測安全區、長帳名、鍵盤操作、系統返回及網路失敗。
+
+## Toast 輕提示
+
+由 `app.vue` 提供狀態並掛載一次 `components/Toast.vue`。在元件 setup 內呼叫 `const showToast = useToast()`，從 `@/utils/composable` 匯入。使用 `showToast('success', '已儲存帳目')` 等簡短文案，描述操作結果。需要使用者決定的事項交給確認視窗，重要錯誤另保留可查閱的說明。
+
+| 狀態 | 圖示 | 前景／圓底 | 自動關閉 | 範例 |
+|---|---|---|---|---|
+| success | check | success／success-bg | 2 秒 | 已新增帳目 |
+| info | info | link／selected | 2.5 秒 | 已切換帳本 |
+| warning | alert-triangle | attention／attention-bg | 3.5 秒 | 分帳金額尚未分配完畢 |
+| error | alert-circle | error／error-bg | 4 秒 | 儲存失敗，請稍後再試 |
+
+- 手機置於安全區下方 16 px，水平置中，左右各至少留 16 px。1024 px 起靠右上方 20 px。最寬 380 px，長文換行。
+- panel 卡片搭配 line 細框、16 px 圓角、柔和陰影、15 px 中等字重。34 px 圓底內放 20 px 線條圖示，不顯示倒數條。
+- 由上滑入淡顯 240 ms，成功勾線繪製 320 ms。從顯示起算停留時間，到期後往上淡出 180 ms。向上滑動 32 px 可提前關閉。減少動態時停用過渡和勾線動畫。
+- 一次只顯示一則。相同狀態與文案重設計時，不堆疊或重播。新訊息取代舊訊息。以 status 禮貌播報，不移動焦點。

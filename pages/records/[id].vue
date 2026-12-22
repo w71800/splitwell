@@ -46,7 +46,7 @@ import { formatTwd } from '@/utils/money'
 import { useUserDataStore } from '@/store/userData'
 import { useRouter } from 'vue-router'
 import * as api from '@/utils/api'
-import { useSideNotification } from '@/utils/composable'
+import { useToast } from '@/utils/composable'
 import useLoading from '@/composables/loading'
 
 
@@ -56,7 +56,7 @@ const { id: recordId } = route.params as { id: string }
 const userDataStore = useUserDataStore()
 const { id: userId } = storeToRefs(userDataStore)
 
-const showNotification = useSideNotification()
+const showToast = useToast()
 
 const { getRecordById, deleteRecord, createDebtTracker } = useRecordsStore()
 const { records } = storeToRefs(useRecordsStore())
@@ -87,10 +87,10 @@ const handleDeleteRecord = async () => {
       await deleteRecord(recordId)
       await router.push('/records')
     })
-    showNotification('success')
+    showToast('success', '已刪除帳目')
   } catch (error) {
     console.error(error)
-    showNotification('error')
+    showToast('error', '刪除失敗，請稍後再試')
   }
 }
 </script>
