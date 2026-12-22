@@ -6,7 +6,7 @@
   Topbar(:left="topbarConfig.left" :middle="topbarConfig.middle" :right="topbarConfig.right")
   .content__body(:class="{ '--has-other-participants': hasOtherParticipants }")
     .now_splitor {{ displayNowSplitor }}
-    .payer-wrapper(v-if="hasOtherParticipants")
+    .payer-wrapper(v-if="hasOtherParticipants" ref="payerRoot")
       .payer-info
         span 由
         .payer(@click="toggleRecommendPayers")
@@ -41,6 +41,8 @@
 </template>
 
 <script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { onClickOutside } from '@vueuse/core'
 import { useEditorStore } from '@/store/editor'
 import { useUserDataStore } from '@/store/userData'
 import { storeToRefs } from 'pinia'
@@ -59,13 +61,22 @@ const splitorComponents = {
 }
 
 const editorStore = useEditorStore()
-const { record, currentSplitor } = storeToRefs(editorStore)
+const { record, currentSplitor, isEditorShowing } = storeToRefs(editorStore)
 const userDataStore = useUserDataStore()
 const userData = userDataStore.$state
 
 const isRecommendPayerActive = ref(false)
+const payerRoot = ref<HTMLElement | null>(null)
 const recommendPayers = computed(() => getComplementParticipant(record.value.participants, [ record.value.payers ]))
 const hasOtherParticipants = computed(() => record.value.participants.length > 1)
+
+onClickOutside(payerRoot, () => {
+  isRecommendPayerActive.value = false
+})
+
+watch(isEditorShowing, () => {
+  isRecommendPayerActive.value = false
+})
 
 const displayNowSplitor = computed(() => {
   const now = splitorList.find(splitor => splitor.name === currentSplitor.value)

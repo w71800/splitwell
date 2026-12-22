@@ -5,15 +5,16 @@
 
 <template lang="pug">
 .editor__footer
-  .recommend-groups(v-if="isGroupRecommendActive")
-    .recommend-item(v-for="group in recommendGroups" :key="group.id" @click="setGroup(group)")
-      .avatar
-        img(:src="group.avatar")
-      span {{ group.name }}
-  .group(:class="{ 'inactive': isGroupEmpty }" @click="isGroupRecommendActive = !isGroupRecommendActive")
-    .icon
-      GroupIcon
-    .group_name {{ record.group?.name || '無' }}
+  .group-picker(ref="groupPickerRoot")
+    .recommend-groups(v-if="isGroupRecommendActive")
+      .recommend-item(v-for="group in recommendGroups" :key="group.id" @click="setGroup(group)")
+        .avatar
+          img(:src="group.avatar")
+        span {{ group.name }}
+    .group(:class="{ 'inactive': isGroupEmpty }" @click="isGroupRecommendActive = !isGroupRecommendActive")
+      .icon
+        GroupIcon
+      .group_name {{ record.group?.name || '無' }}
   .tags
     .icon.tag-icon(:class="{ 'is-empty': isTagsEmpty }")
       svg(viewBox="0 0 24 24" fill="currentColor" aria-hidden="true")
@@ -40,7 +41,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue'
+import { onClickOutside } from '@vueuse/core'
 import { useEditorStore } from '@/store/editor'
 import { useUserDataStore } from '@/store/userData'
 import { storeToRefs } from 'pinia'
@@ -51,8 +53,17 @@ const editorStore = useEditorStore()
 const userDataStore = useUserDataStore()
 const { id: userId, groups } = storeToRefs(userDataStore)
 
-const { record, editorMode } = storeToRefs(editorStore)
+const { record, editorMode, isEditorShowing } = storeToRefs(editorStore)
 const isGroupRecommendActive = ref(false)
+const groupPickerRoot = ref<HTMLElement | null>(null)
+
+onClickOutside(groupPickerRoot, () => {
+  isGroupRecommendActive.value = false
+})
+
+watch(isEditorShowing, () => {
+  isGroupRecommendActive.value = false
+})
 const measureSpan = ref<HTMLSpanElement | null>(null)
 const tagWidths = ref<number[]>([])
 const tagInputs = ref<HTMLInputElement[]>([])
@@ -191,6 +202,9 @@ onUnmounted(() => {
     display: flex
     align-items: center
     justify-content: center
+
+  .group-picker
+    display: contents
   
   .group, .tags
     margin-right: 10px

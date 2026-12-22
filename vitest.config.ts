@@ -9,6 +9,16 @@ export default defineConfig({
       '@': resolve(__dirname, './')
     },
   },
+  css: {
+    preprocessorOptions: {
+      sass: {
+        additionalData: (source: string, filename: string) => {
+          if (filename.includes('variables.sass')) return source
+          return `@use "@/assets/variables.sass" as *\n${source}`
+        }
+      }
+    }
+  },
   test: {
     globals: true,
     environment: 'jsdom',

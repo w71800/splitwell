@@ -1,5 +1,5 @@
 <template lang="pug">
-.editor__participants
+.editor__participants(ref="participantsRoot")
   .participants-list(@click="toggleRecommendList")
     .label 和：
     .participants-items
@@ -7,7 +7,7 @@
         .avatar
           img(:src="participant.avatar ?? '/avatars/default.png'")
         .name {{ nameOf(participant) }}
-        .remove(@click="removeParticipant(participant)")
+        .remove(@click.stop="removeParticipant(participant)")
           img(:src="'/icons/remove.png'")
   .recommend-participants(:class="{ 'active': isRecommendListActive }")
     .recommend-item(
@@ -21,7 +21,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
+import { onClickOutside } from '@vueuse/core'
+import { storeToRefs } from 'pinia'
 import type { Participant } from '@/types/types'
 import { useEditorStore } from '@/store/editor'
 import { getComplement as getComplementParticipants } from '@/utils/utils'
@@ -31,8 +33,9 @@ import { deepClone } from '@/utils/clone'
 const userData = useUserDataStore().$state
 const editorStore = useEditorStore()
 
-const { record } = storeToRefs(editorStore)
+const { record, isEditorShowing } = storeToRefs(editorStore)
 const isRecommendListActive = ref(false)
+const participantsRoot = ref<HTMLElement | null>(null)
 
 const recommendParticipants = computed(() => getComplementParticipants([ ...userData.friends!, userData ], record.value.participants))
 
@@ -48,8 +51,15 @@ const removeParticipant = (participant: Participant) => {
 
 const toggleRecommendList = () => {
   isRecommendListActive.value = !isRecommendListActive.value
-  console.log(isRecommendListActive.value)
 }
+
+onClickOutside(participantsRoot, () => {
+  isRecommendListActive.value = false
+})
+
+watch(isEditorShowing, () => {
+  isRecommendListActive.value = false
+})
 </script>
 
 <style scoped lang="sass">

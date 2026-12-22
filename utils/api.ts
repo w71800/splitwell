@@ -13,11 +13,12 @@ interface SignupData {
   password: string
 }
 
-type RecordResponse = Omit<Record, 'fullDate'> & { fullDate: string }
+type RecordResponse = Omit<Record, 'fullDate'> & { fullDate: string, createdAt?: number }
 
 const toDateRecord = (record: RecordResponse): Record => normalizeRecordMoney({
   ...record,
-  fullDate: new Date(record.fullDate)
+  fullDate: new Date(record.fullDate),
+  createdAt: record.createdAt
 })
 
 const toRecordInput = (record: Omit<Record, 'id'>) => normalizeRecordInputMoney({
@@ -123,12 +124,11 @@ const postGroup = (input: { name: string, memberIds: string[] }) => {
   })
 }
 
-const postRecord = async (record: Omit<Record, 'id'>): Promise<string> => {
-  const response = await request<{ id: string }>('/api/records', {
+const postRecord = async (record: Omit<Record, 'id'>): Promise<{ id: string, createdAt: number }> => {
+  return request<{ id: string, createdAt: number }>('/api/records', {
     method: 'POST',
     body: JSON.stringify(toRecordInput(record))
   })
-  return response.id
 }
 
 const deleteRecord = async (id: string) => {

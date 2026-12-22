@@ -38,14 +38,14 @@ import GroupMemberPicker from '@/components/GroupMemberPicker.vue'
 
 const { id: groupId } = useRoute().params
 const userDataStore = useUserDataStore()
-const { getRecordsByGroup, createDebtTracker } = useRecordsStore()
+const recordsStore = useRecordsStore()
 const { id: userId, groups } = storeToRefs(userDataStore)
 
-const records = getRecordsByGroup(groupId as string)
-const { partial: partialSummary } = getSummary(records, userId.value)
+const records = computed(() => recordsStore.getRecordsByGroup(groupId as string))
+const { partial: partialSummary } = getSummary(records.value, userId.value)
 const group = computed(() => groups.value?.find(item => item.id === groupId) ?? null)
 const isAddingMembers = ref(false)
-const debtTrackers = computed(() => records.map(record => createDebtTracker(record.id)))
+const debtTrackers = computed(() => records.value.map(record => recordsStore.createDebtTracker(record.id)))
 // const balance = computed(() => debtTrackers.value.reduce((acc, debtTracker) => acc + debtTracker.getBalance(groupId as string), 0))
 
 // const handleSettleUp = () => {

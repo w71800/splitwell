@@ -129,10 +129,14 @@ const methodsMapper = {
     try {
       const mode = editorMode.value
       if (mode === 'add') {
-        const documentId = await api.postRecord(currentRecord.value)
-        await addRecord({...deepClone(currentRecord.value), id: documentId})
+        const created = await api.postRecord(currentRecord.value)
+        await addRecord({
+          ...deepClone(currentRecord.value),
+          id: created.id,
+          createdAt: created.createdAt
+        })
         setTimeout(() => {
-          router.push(`/records/${documentId}`)
+          router.push(`/records/${created.id}`)
           showNotification('success')
         }, 500)
       } else {

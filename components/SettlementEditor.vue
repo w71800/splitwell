@@ -58,8 +58,8 @@ const handleClick = async () => {
     await withLoading(async () => {
       await Promise.all(records.map( async record => {
         try {
-          let fetchedId = await postRecord(record)
-          await addRecord({ ...record, id: fetchedId })
+          const created = await postRecord(record)
+          await addRecord({ ...record, id: created.id, createdAt: created.createdAt })
         } catch(error) {
           throw new Error(`error: ${error} 處理時發生問題`)
         }

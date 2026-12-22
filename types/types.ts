@@ -79,6 +79,7 @@ export interface Record {
   value: number | null;
   currency: string;
   fullDate: Date;
+  createdAt?: number;
   participants: Participant[];
   divisions: Division[];
   payers: Payer; // NOTE: 資料庫可存多位付款人，畫面目前只用第一位。
