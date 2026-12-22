@@ -17,8 +17,7 @@ nav.navbar
     :class="{ active: route.path.startsWith('/notifications') }"
     :aria-label="unreadCount ? `通知，${unreadCount} 則未讀` : '通知'"
   )
-    svg(viewBox="0 0 24 24" fill="currentColor" aria-hidden="true")
-      path(d="M12 2a6 6 0 0 0-6 6v3.1L4.3 14.2A1.5 1.5 0 0 0 5.4 16.5h13.2a1.5 1.5 0 0 0 1.1-2.3L18 11.1V8a6 6 0 0 0-6-6zm0 20a3 3 0 0 0 2.8-2H9.2A3 3 0 0 0 12 22z")
+    UiIcon(name="bell")
     span.label 通知
     span.badge(v-if="unreadCount") {{ unreadCount > 99 ? '99+' : unreadCount }}
   .navbar__add-button(@click="handleAddNewRecord")

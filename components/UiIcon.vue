@@ -31,23 +31,28 @@ svg.ui-icon(
     circle(cx="9" cy="10" r="3")
     path(d="M3.5 21v-.6a5.5 4.6 0 0 1 10.7-1.5M4.4 8.3A2.7 2.7 0 1 1 5.6 4.4M1.6 15q0-3.2 2.8-3.2M13.6 8.3A2.7 2.7 0 1 0 12.4 4.4")
     path(d="M16 16.5h6m-3-3v6")
-  path(v-else-if="name === 'bell'" d="M6 9.5a6 6 0 0 1 12 0c0 4.2 1.6 6 2.5 7h-17c.9-1 2.5-2.8 2.5-7ZM10 20a2.2 2.2 0 0 0 4 0")
+  path(v-else-if="name === 'bell'" d="M12 2.5V4M5.5 10.5a6.5 6.5 0 0 1 13 0c0 3.3.8 4.3 1.7 5.6.5.8 0 1.7-1 1.7H4.8c-1 0-1.5-.9-1-1.7.9-1.3 1.7-2.3 1.7-5.6ZM10 20.5q2 2.3 4 0")
   template(v-else-if="name === 'lock'")
-    rect(x="4.5" y="10.5" width="15" height="10.5" rx="2.5")
-    path(d="M8 10.5v-3a4 4 0 0 1 8 0v3M12 14.8v2.4")
-  path(v-else-if="name === 'chevron-right'" d="M9.5 5.5 16 12l-6.5 6.5")
-  path(v-else-if="name === 'share'" d="M12 3.5v11M7.5 8 12 3.5 16.5 8M8 11.5H6.5a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5.5a2 2 0 0 0-2-2H16")
+    rect(x="4.5" y="10" width="15" height="11" rx="2.8")
+    path(d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10M12 14.3v2.5")
+  path(v-else-if="name === 'chevron-right'" d="M9 5.5 15.5 12 9 18.5")
+  path(v-else-if="name === 'share'" d="M12 14V3M7.5 7.5 12 3l4.5 4.5M8 11H6.8A2.8 2.8 0 0 0 4 13.8v4.4A2.8 2.8 0 0 0 6.8 21h10.4a2.8 2.8 0 0 0 2.8-2.8v-4.4a2.8 2.8 0 0 0-2.8-2.8H16")
   template(v-else-if="name === 'copy'")
-    rect(x="8.5" y="8.5" width="12" height="12" rx="2.5")
-    path(d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5")
-  path(v-else-if="name === 'check'" d="M5.5 12.4l4.2 4.2L18.6 7.6")
+    rect(x="8" y="8" width="13" height="13" rx="2.8")
+    path(d="M16 8V5.8A2.8 2.8 0 0 0 13.2 3H5.8A2.8 2.8 0 0 0 3 5.8v7.4A2.8 2.8 0 0 0 5.8 16H8")
+  path(v-else-if="name === 'check'" d="M4.5 12.4 9.5 17.4 19.5 7.4")
   template(v-else-if="name === 'info'")
     circle(cx="12" cy="12" r="9")
-    path(d="M12 11v5.5M12 7.6v.1")
+    path(d="M12 11.3v5M12 7.7v.15")
+  template(v-else-if="name === 'camera'")
+    path(d="M8.6 4.8A2 2 0 0 1 10.3 4h3.4a2 2 0 0 1 1.7.8L17 7h1.7a2.8 2.8 0 0 1 2.8 2.8v7.4a2.8 2.8 0 0 1-2.8 2.8H5.3a2.8 2.8 0 0 1-2.8-2.8V9.8A2.8 2.8 0 0 1 5.3 7H7Z")
+    circle(cx="12" cy="13" r="3.5")
+  path(v-else-if="name === 'edit'" d="M4.1 15.4 15.6 3.9a2.5 2.5 0 0 1 3.5 0l1 1a2.5 2.5 0 0 1 0 3.5L8.6 19.9 3 21ZM13.5 6l4.5 4.5")
+  path(v-else-if="name === 'close'" d="M6 6l12 12M18 6 6 18")
 </template>
 
 <script setup lang="ts">
-export type UiIconName = 'wallet' | 'receipt' | 'members' | 'settings' | 'trash' | 'group' | 'member-add' | 'group-add' | 'bell' | 'lock' | 'chevron-right' | 'share' | 'copy' | 'check' | 'info'
+export type UiIconName = 'wallet' | 'receipt' | 'members' | 'settings' | 'trash' | 'group' | 'member-add' | 'group-add' | 'bell' | 'lock' | 'chevron-right' | 'share' | 'copy' | 'check' | 'info' | 'camera' | 'edit' | 'close'
 
 defineProps<{
   name: UiIconName

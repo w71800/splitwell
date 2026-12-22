@@ -124,7 +124,9 @@ primary、secondary 是標誌配色，不要拿來寫一般文字。白字配 pr
 
 ## 介面圖示
 
-![八款圖示](ui-icons.png)
+![原有八款圖示](ui-icons.png)
+
+![新增十款圖示](ui-icons-phase1.png)
 
 畫布 24×24，線寬 1.9，圓端點、圓角接合。母檔在 `public/icons/ui/`。站內由 `components/UiIcon.vue` 內嵌，`stroke` 使用 `currentColor`，顏色跟著周圍文字走。深色主題用同一版，不要反轉圖示。建議以 24 或 36 px 顯示，維持正方形，保留內距。
 
@@ -140,6 +142,16 @@ primary、secondary 是標誌配色，不要拿來寫一般文字。白字配 pr
 | 群組 | `public/icons/ui/group.svg` | `components/GroupIcon.vue`：導覽「群組」、帳目上的群組、編輯器的群組、群組空狀態 |
 | 新增成員 | `public/icons/ui/member-add.svg` | 加入好友 |
 | 新增群組 | `public/icons/ui/group-add.svg` | 新增群組 |
+| 通知 | `public/icons/ui/bell.svg` | 導覽列通知、設定頁系統通知 |
+| 密碼 | `public/icons/ui/lock.svg` | 更改密碼 |
+| 前往 | `public/icons/ui/chevron-right.svg` | 設定選單列尾端 |
+| 分享 | `public/icons/ui/share.svg` | 邀請朋友 |
+| 複製 | `public/icons/ui/copy.svg` | 複製信箱 |
+| 勾選 | `public/icons/ui/check.svg` | 複製成功、儲存名稱 |
+| 資訊 | `public/icons/ui/info.svg` | 關於 |
+| 相機 | `public/icons/ui/camera.svg` | 更換頭貼 |
+| 編輯 | `public/icons/ui/edit.svg` | 修改名稱 |
+| 關閉 | `public/icons/ui/close.svg` | 取消修改名稱 |
 
 旁邊已經有文字時，圖示維持 `aria-hidden="true"`。純圖示按鈕要有具體的 `aria-label`。導覽用現有的選取狀態標出當前頁。加入好友和新增群組都保留名稱。點擊範圍建議至少 44×44 px。
 

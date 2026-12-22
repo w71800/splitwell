@@ -6,9 +6,7 @@
         .img__wrapper
           img(:src="avatar ?? '/avatars/default.png'" alt="")
         button.icon-button.avatar-edit(type="button" aria-label="更換頭貼" @click="pickAvatar")
-          svg(viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true")
-            path(d="M4.8 8.6h2.1l1.1-1.8h8l1.1 1.8h2.1A1.4 1.4 0 0 1 20.6 10v7.2a1.4 1.4 0 0 1-1.4 1.4H4.8a1.4 1.4 0 0 1-1.4-1.4V10a1.4 1.4 0 0 1 1.4-1.4z" stroke-linejoin="round")
-            circle(cx="12" cy="13.2" r="2.7")
+          UiIcon(name="camera")
       input.file(
         ref="fileInput"
         type="file"
@@ -37,11 +35,7 @@
               :disabled="savingName"
               @click="editingName ? saveName() : startName()"
             )
-              svg(v-if="editingName" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true")
-                path(d="M5.5 12.4l4.2 4.2L18.6 7.6" stroke-linecap="round" stroke-linejoin="round")
-              svg(v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true")
-                path(d="M4 16.6V20h3.4L19 8.4 15.6 5 4 16.6z" stroke-linejoin="round")
-                path(d="M13.6 7l3.4 3.4")
+              UiIcon(:name="editingName ? 'check' : 'edit'")
             button.icon-button(
               v-if="editingName"
               type="button"
@@ -49,8 +43,7 @@
               :disabled="savingName"
               @click="cancelName"
             )
-              svg(viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true")
-                path(d="M7 7l10 10M17 7L7 17" stroke-linecap="round")
+              UiIcon(name="close")
       .email-line
         p.email {{ email }}
         button.icon-button.copy(
