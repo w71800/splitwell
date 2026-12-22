@@ -6,6 +6,24 @@ import { normalizeRecordMoney } from '@/utils/money'
 import { useUserDataStore } from './userData'
 import { currentMonthRange, isMonthKey, selectPersonalSpending, type PersonalSpending } from './personalSpending'
 
+function recordTimestamp(record: Record): number {
+  const time = record.fullDate instanceof Date
+    ? record.fullDate.getTime()
+    : new Date(record.fullDate).getTime()
+  return Number.isFinite(time) ? time : 0
+}
+
+// 與 GET /api/records 的 orderBy(desc(fullDate), desc(createdAt)) 相同：新上舊下，同日依建立時間新到舊。
+export function compareRecordsNewestFirst(left: Record, right: Record): number {
+  const byDate = recordTimestamp(right) - recordTimestamp(left)
+  if (byDate !== 0) return byDate
+  return (right.createdAt ?? 0) - (left.createdAt ?? 0)
+}
+
+function sortRecordsNewestFirst(records: Record[]): Record[] {
+  return [...records].sort(compareRecordsNewestFirst)
+}
+
 export const useRecordsStore = defineStore('records', {
   state: () => ({
     records: [] as Record[],
@@ -15,11 +33,14 @@ export const useRecordsStore = defineStore('records', {
   }),
   actions: {
     setRecords(newRecords: Record[]) { // 載入紀錄s
-      this.records = newRecords.map(record => normalizeRecordMoney(record))
+      this.records = sortRecordsNewestFirst(newRecords.map(record => normalizeRecordMoney(record)))
     },
     addRecord(record: Record) { // 新增紀錄
-      const normalized = normalizeRecordMoney(record)
-      this.records.push(normalized)
+      const normalized = normalizeRecordMoney({
+        ...record,
+        createdAt: record.createdAt ?? Date.now()
+      })
+      this.records = sortRecordsNewestFirst([...this.records, normalized])
       return normalized.id
     },
     deleteRecord(recordId: string) { // 刪除紀錄
@@ -27,7 +48,14 @@ export const useRecordsStore = defineStore('records', {
     },
     updateRecord(record: Record) {  // 替換紀錄
       const { id: targetId } = record
-      this.records = this.records.map(r => r.id == targetId ? normalizeRecordMoney(record) : r)
+      const previous = this.records.find(item => item.id == targetId)
+      const normalized = normalizeRecordMoney({
+        ...record,
+        createdAt: record.createdAt ?? previous?.createdAt
+      })
+      this.records = sortRecordsNewestFirst(
+        this.records.map(item => item.id == targetId ? normalized : item)
+      )
       return targetId
     },
     clearRecords() {

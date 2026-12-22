@@ -156,6 +156,7 @@ export async function createRecord(userId: string, rawInput: RecordInput) {
   await assertGroup(input.groupId, userId)
 
   const id = crypto.randomUUID()
+  const createdAt = Date.now()
   await db.transaction(async (tx) => {
     await tx.insert(records).values({
       id,
@@ -166,7 +167,7 @@ export async function createRecord(userId: string, rawInput: RecordInput) {
       fullDate: new Date(input.fullDate).toISOString(),
       groupId: input.groupId ?? null,
       isSettlement: Boolean(input.isSettlement),
-      createdAt: Date.now()
+      createdAt
     })
     await replaceRecordChildren(tx, id, input)
   })
@@ -180,7 +181,7 @@ export async function createRecord(userId: string, rawInput: RecordInput) {
     payers: input.payers,
     divisions: input.divisions
   })
-  return id
+  return { id, createdAt }
 }
 
 export async function updateRecord(userId: string, recordId: string, rawInput: RecordInput) {
@@ -320,6 +321,7 @@ export async function listRecords(userId: string): Promise<Array<Omit<SplitRecor
       value: record.value,
       currency: record.currency,
       fullDate: record.fullDate,
+      createdAt: record.createdAt,
       splitor: record.splitor as SplitRecord['splitor'],
       isSettlement: record.isSettlement,
       group: record.groupId ? groupById.get(record.groupId) ?? null : null,

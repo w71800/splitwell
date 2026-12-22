@@ -63,6 +63,18 @@ describe('normalize money fields', () => {
     expect(normalized.divisions.map(division => division.value)).toEqual([133.3, -133.3])
   })
 
+  it('正規化時保留 createdAt', () => {
+    const normalized = normalizeRecordMoney({
+      value: 10,
+      splitor: 'equal',
+      payers: { paid: 10 },
+      divisions: [{ value: 10 }],
+      createdAt: 1_700_000_000_000
+    })
+
+    expect(normalized.createdAt).toBe(1_700_000_000_000)
+  })
+
   it('存檔時四捨五入總額、付款與固定分攤', () => {
     const normalized = normalizeRecordInputMoney({
       value: 200.16,
