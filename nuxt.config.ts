@@ -18,7 +18,12 @@ export default defineNuxtConfig({
         { property: 'og:title', content: brandName },
         { property: 'og:description', content: brandTagline },
         { property: 'og:url', content: siteUrl },
-        { property: 'og:locale', content: 'zh_TW' }
+        { property: 'og:locale', content: 'zh_TW' },
+        { property: 'og:image', content: `${siteUrl}/og-image.png` },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
+        { property: 'og:image:alt', content: `${brandName}｜${brandTagline}` },
+        { name: 'twitter:card', content: 'summary_large_image' }
       ],
       link: [
         { rel: 'icon', href: '/favicon.ico?v=a3-2', sizes: '16x16 32x32 48x48' },
