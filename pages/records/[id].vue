@@ -23,7 +23,7 @@
               path(d="M3.2 12.1V4.6A1.4 1.4 0 0 1 4.6 3.2h7.5a1.4 1.4 0 0 1 1 .4l7.9 7.9a1.4 1.4 0 0 1 0 2l-6.4 6.4a1.4 1.4 0 0 1-2 0L3.6 13.1a1.4 1.4 0 0 1-.4-1z")
               circle(cx="8.1" cy="8.1" r="1.35" fill="#fff")
           span.tag(v-for="(tag, index) in tags" :key="`${tag}-${index}`") {{ `#${tag}` }}
-      .header__trashcan(@click="handleDeleteRecord")
+      button.header__trashcan(type="button" aria-label="刪除帳目" @click="handleDeleteRecord")
         .icon
           UiIcon(name="trash")
   .page__body
@@ -36,6 +36,7 @@
 </template>
 
 <script setup lang="ts">
+import { askUser } from '@/utils/feedback'
 import Detail from './components/Detail.vue'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
@@ -75,7 +76,11 @@ const displayDate = computed(() => {
 })
 
 const handleDeleteRecord = async () => {
-  if (!confirm('確定要刪除這筆紀錄嗎？')) return
+  if (!record.value || !await askUser({
+    title: '刪除這筆帳目？',
+    message: `${title.value} · $${formatTwd(value.value)}\n刪除後無法復原這筆紀錄。`,
+    icon: 'trash', tone: 'danger', action: '刪除帳目'
+  })) return
   try {
     await withLoading(async () => {
       await api.deleteRecord(recordId)
@@ -164,6 +169,9 @@ const handleDeleteRecord = async () => {
       border: 1px solid $color_primary
       color: $color_ink
   &__trashcan
+    padding: 0
+    background: transparent
+    border: 0
     +block_size(36px)
     display: flex
     align-items: center

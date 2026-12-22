@@ -3,6 +3,7 @@
   .logo
     img(src="/brand/mark-on-light.svg?v=a3-2" alt="分得好")
     p.tagline {{ brandTagline }}
+    p.login-hint(v-if="loginHint && mode === 'login'" role="status") 請先登入以繼續。
   form(@submit.prevent="handleSubmit")
     template(v-if="mode === 'login' || mode === 'signup'")
       .wrapper
@@ -83,6 +84,7 @@
 </template>
 
 <script setup lang="ts">
+import { loginHint } from '@/utils/feedback'
 import { completePasswordReset, login, signup, verifyPasswordReset } from '@/utils/api'
 import { brandTagline } from '@/utils/brand'
 import { normalizeResetCode } from '@/utils/resetCode'
@@ -279,6 +281,7 @@ const handleSubmit = async () => {
     }, 2000)
   }
 }
+onBeforeUnmount(() => { loginHint.value = false })
 </script>
 
 <style scoped lang="sass">
@@ -313,6 +316,14 @@ const handleSubmit = async () => {
     display: block
     margin: 0 auto 8px
     object-fit: contain
+
+.login-hint
+  margin: 12px 0 0
+  padding: 8px 16px
+  border-radius: 12px
+  background: var(--sw-selected)
+  color: var(--sw-body)
+  text-align: center
 
 .tagline
   margin: 0

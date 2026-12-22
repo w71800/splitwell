@@ -55,6 +55,7 @@
 </template>
 
 <script setup lang="ts">
+import { askUser } from '@/utils/feedback'
 import type { AdminUser } from '@/types/types'
 import { useUserDataStore } from '@/store/userData'
 import { useRecordsStore } from '@/store/records'
@@ -105,7 +106,13 @@ const issueResetCode = async (user: AdminUser) => {
 const toggleRole = async (user: AdminUser) => {
   const nextRole = user.role === 'admin' ? 'user' : 'admin'
   const action = nextRole === 'admin' ? '設為管理員' : '取消管理員'
-  if (!window.confirm(`確定要將 ${user.displayName} ${action}嗎？`)) return
+  if (roleSavingId.value || !await askUser({
+    title: nextRole === 'admin' ? '授予管理員權限？' : '移除管理員權限？',
+    message: nextRole === 'admin'
+      ? `${user.displayName} 將取得管理員權限。`
+      : `${user.displayName} 將失去管理員權限。`,
+    icon: 'members', tone: 'warning', action
+  })) return
 
   roleSavingId.value = user.id
   rowError.value = ''

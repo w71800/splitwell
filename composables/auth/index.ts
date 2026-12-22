@@ -13,7 +13,8 @@ export default function useAuth() {
     try {
       const { disablePushSubscription } = await import('@/composables/push')
       await disablePushSubscription().catch((error) => console.error(error))
-      await fetch('/api/auth/logout', { method: 'POST' })
+      const response = await fetch('/api/auth/logout', { method: 'POST' })
+      if (!response.ok) throw new Error('登出失敗')
     } finally {
       authCookie.value = null
     }

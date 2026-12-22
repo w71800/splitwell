@@ -78,6 +78,7 @@
 </template>
 
 <script setup lang="ts">
+import { askUser, showNotice } from '@/utils/feedback'
 import { useRouter } from 'vue-router'
 import { useUserDataStore } from '@/store/userData'
 import { useRecordsStore } from '@/store/records'
@@ -193,14 +194,20 @@ const saveAvatar = async (nextAvatar: string) => {
 }
 
 const handleSignout = async () => {
-  if (!window.confirm('確定要登出嗎？')) return
+  if (!await askUser({
+    title: '要登出分得好嗎？', message: '下次使用時需要重新登入。',
+    icon: 'lock', tone: 'normal', action: '登出'
+  })) return
   try {
     await withLoading(async () => {
-      await clearSession()
+      if (!await clearSession()) throw new Error('登出失敗')
       await router.push('/auth')
     })
   } catch (error) {
-    alert(`登出失敗，請稍後再試：${error}`)
+    await showNotice({
+      title: '登出失敗', message: '請檢查網路連線，稍後再試。',
+      icon: 'info', tone: 'danger', action: '我知道了'
+    })
   }
 }
 </script>

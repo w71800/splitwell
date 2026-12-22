@@ -14,6 +14,7 @@
   FeatureGuide
   SettlementEditor(v-if="isSettlementEditorShow")
 Loading(:active="isLoading")
+FeedbackDialog
 </template>
 
 <script setup lang="ts">
@@ -26,9 +27,16 @@ import { useSettlementsStore } from '@/store/settlements'
 import { useNotificationsStore } from '@/store/notifications'
 import useAuth from '@/composables/auth'
 import FeatureGuide from '@/components/FeatureGuide.vue'
+import { activeDialog, finishDialog } from '@/utils/feedback'
 import { runWithLoading } from '@/composables/loading'
 
 
+// 瀏覽器返回時先取消視窗，避免在其他頁面執行先前的操作。
+const removeDialogGuard = useRouter().beforeEach(() => {
+  if (!activeDialog.value) return
+  finishDialog()
+  return false
+})
 const { isAuthenticated } = useAuth()
 const recordsStore = useRecordsStore()
 const editorStore = useEditorStore()
@@ -90,6 +98,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  removeDialogGuard()
   document.removeEventListener('visibilitychange', refreshNotifications)
 })
 

@@ -1,6 +1,26 @@
 import type { AdminUser, AppNotification, FriendRequestView, Group, Record, User, UserSearchHit } from '@/types/types'
 import { normalizeRecordInputMoney, normalizeRecordMoney } from '@/utils/money'
 import useAuth from '@/composables/auth'
+import { finishDialog, loginHint, showNotice } from '@/utils/feedback'
+import { rememberReturnPath } from '@/utils/notificationNav'
+
+let expiring: Promise<void> | undefined
+
+async function expireSession() {
+  const router = useRouter()
+  const route = router.currentRoute.value
+  const { clearToken } = useAuth()
+  rememberReturnPath(route.fullPath)
+  finishDialog()
+  await clearToken().catch(() => {})
+  await router.replace('/auth')
+  if (router.currentRoute.value.path !== '/auth') return
+  loginHint.value = false
+  void showNotice({
+    title: '登入已過期', message: '請重新登入，繼續查看你的分帳紀錄。',
+    action: '重新登入', tone: 'normal', icon: 'info'
+  })
+}
 
 interface LoginData {
   identifier: string
@@ -57,13 +77,10 @@ const request = async <T>(path: string, options: RequestInit = {}): Promise<T> =
   const body = await response.json().catch(() => null)
   if (!response.ok) {
     if (response.status === 401) {
-      const { clearToken } = useAuth()
-      await clearToken()
-      if (useRoute().path !== '/auth') {
-        const { rememberReturnPath } = await import('@/utils/notificationNav')
-        rememberReturnPath(useRoute().fullPath)
-        alert('登入權限已過期，請重新登入！')
-        await useRouter().push('/auth')
+      // 清除登入狀態也會取消推播訂閱，避免該請求的 401 等待自身。
+      if (path !== '/api/push/unsubscribe' && useRouter().currentRoute.value.path !== '/auth') {
+        expiring ??= expireSession().finally(() => { expiring = undefined })
+        await expiring
       }
       throw new Error('登入權限已過期，請重新登入！')
     }

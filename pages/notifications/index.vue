@@ -1,7 +1,7 @@
 <template lang="pug">
 .notices
   .toolbar(v-if="items.length")
-    button.clear(type="button" @click="clearAll") 清空
+    button.clear(:disabled="clearing" type="button" @click="clearAll") 清空
   p.empty(v-if="!items.length") 目前沒有通知
   p.error(v-if="actionError") {{ actionError }}
   .item(
@@ -17,6 +17,7 @@
 </template>
 
 <script setup lang="ts">
+import { askUser } from '@/utils/feedback'
 import type { AppNotification } from '@/types/types'
 import { useNotificationsStore } from '@/store/notifications'
 import { storeToRefs } from 'pinia'
@@ -47,14 +48,21 @@ const remove = async (id: string) => {
   }
 }
 
+const clearing = ref(false)
 const clearAll = async () => {
-  if (!window.confirm('確定要清空全部通知嗎？')) return
+  if (clearing.value || !await askUser({
+    title: '清空全部通知？', message: '所有通知都會移除，帳目和分帳紀錄會保留。',
+    icon: 'bell', tone: 'danger', action: '清空通知'
+  })) return
+  clearing.value = true
   actionError.value = ''
   try {
     await notificationsStore.clearAll()
     freshIds.value = []
   } catch (error) {
-    actionError.value = error instanceof Error ? error.message : '無法清空通知'
+    actionError.value = '無法清空通知，請稍後再試。'
+  } finally {
+    clearing.value = false
   }
 }
 

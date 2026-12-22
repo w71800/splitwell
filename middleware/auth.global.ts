@@ -1,3 +1,4 @@
+import { loginHint } from '@/utils/feedback'
 import useAuth from '@/composables/auth'
 import { rememberReturnPath } from '@/utils/notificationNav'
 
@@ -16,6 +17,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (isAuthenticated.value || await restoreSession()) return
 
   rememberReturnPath(to.fullPath)
-  alert('請先登入！')
+  loginHint.value = true
   return navigateTo('/auth', { replace: true })
 })
