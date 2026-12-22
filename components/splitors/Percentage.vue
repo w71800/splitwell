@@ -79,6 +79,9 @@ watch(
   span:nth-child(2)
     color: $color_ink
 
+.splitor__hinter
+  text-align: center
+
 .settled
   display: inline-block
   margin-top: 6px

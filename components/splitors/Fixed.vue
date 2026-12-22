@@ -56,6 +56,9 @@ watch(
 </script>
 
 <style scoped lang="sass">
+.splitor__hinter
+  text-align: center
+
 .settled
   display: inline-block
   margin-top: 6px

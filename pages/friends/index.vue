@@ -332,8 +332,15 @@ h2
   border-radius: 999px
   padding: 0 14px
   background: #fff
+  // 全局 :focus-visible 會畫出帶 offset 的外環；.fields 為了展開動畫設了 overflow: hidden，
+  // 外環上下會被裁掉，只剩左右弧線疊在原本的膠囊邊框上。改成貼齊膠囊內緣的單層 focus。
   &:focus
     border-color: $color_primary
+    box-shadow: none
+  &:focus-visible
+    outline: 2px solid $color_dark
+    outline-offset: -2px
+    border-color: $color_dark
     box-shadow: none
 
 @media (prefers-reduced-motion: reduce)
