@@ -219,6 +219,7 @@ const topbarConfig = {
   background-color: #fff
   padding: 14px 18px
   border-top: 1px solid $color_line
+  text-align: center
   >*
     text-align: center
   .title
