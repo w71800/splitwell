@@ -180,7 +180,7 @@ const topbarConfig = {
     border-color: $color_primary
     color: #fff
   &:hover:not(.active)
-    border-color: rgba($color_primary, 0.4)
+    border-color: primary-alpha(0.4)
     color: $color_dark
 
 </style>
@@ -324,6 +324,6 @@ const topbarConfig = {
     color: $color_ink
     cursor: pointer
     &:hover
-      background: rgba($color_primary, 0.06)
+      background: primary-alpha(0.06)
 
 </style>

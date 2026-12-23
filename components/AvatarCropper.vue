@@ -234,7 +234,7 @@ onUnmounted(() => {
     height: 112px
     border-radius: 50%
     border: 4px solid #fff
-    box-shadow: 0 0 0 3px rgba($color_primary, 0.85)
+    box-shadow: 0 0 0 3px primary-alpha(0.85)
 
 .zoom
   display: flex

@@ -17,11 +17,11 @@ nav.navbar
     :class="{ active: route.path.startsWith('/notifications') }"
     :aria-label="unreadCount ? `通知，${unreadCount} 則未讀` : '通知'"
   )
-    UiIcon(name="bell")
+    UiIcon(name="bell" :festive="true")
     span.label 通知
     span.badge(v-if="unreadCount") {{ unreadCount > 99 ? '99+' : unreadCount }}
   .navbar__add-button(@click="handleAddNewRecord")
-    span.plus +
+    span.plus(:class="{ festive: christmas }") +
     span.label 新增帳目
   .container(ref="navListRef")
     .navbar__indicator(
@@ -40,9 +40,10 @@ nav.navbar
     )
       template(v-if="item.icon")
         .img_wrapper
-          UiIcon.nav-icon(:name="item.icon")
+          UiIcon.nav-icon(:name="item.icon" :festive="true")
         .text {{ item.name }}
         NuxtLink(:to="item.path")
+  img.pine(v-if="christmas" src="/brand/christmas/branch.svg" alt="")
 </template>
 
 <script lang="ts">
@@ -51,6 +52,7 @@ let sharedFromPath: string | null = null
 </script>
 
 <script setup lang="ts">
+import { christmas } from '@/composables/season'
 import { inject } from 'vue'
 import { useEditorStore } from '@/store/editor';
 import { useUserDataStore } from '@/store/userData';
@@ -227,7 +229,7 @@ const handleAdd = () => {
 .navbar
   position: fixed
   bottom: 0
-  background-color: rgba(#fff, 0.96)
+  background-color: rgba(var(--surface-rgb, 255, 255, 255), 0.96)
   box-shadow: 0 -1px 0 $color_line, 0 -12px 32px rgba(40, 61, 54, 0.06)
   backdrop-filter: blur(12px)
   -webkit-backdrop-filter: blur(12px)
@@ -299,7 +301,7 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
   height: 40px
   border-radius: 50%
   border: 1px solid $color_line
-  background: #fff
+  background: $color_surface
   color: $color_ink
   display: flex
   align-items: center
@@ -341,7 +343,7 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
   align-items: center
   justify-content: center
   cursor: pointer
-  box-shadow: 0 8px 20px rgba($color_primary, 0.38)
+  box-shadow: 0 8px 20px primary-alpha(0.38)
   transition: background-color 0.16s ease, transform 0.16s ease
   +press_primary
 
@@ -390,7 +392,7 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
     padding: 24px 16px 20px
     border-right: 1px solid $color_line
     box-shadow: none
-    background: #fff
+    background: $color_surface
 
   .navbar__brand
     display: flex
@@ -433,9 +435,9 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
       position: static
       margin-left: auto
     &:hover
-      background: rgba($color_primary, 0.06)
+      background: primary-alpha(0.06)
     &.active
-      background: rgba($color_primary, 0.1)
+      background: primary-alpha(0.1)
       .label
         color: $color_dark
         font-weight: $font_weight_bold
@@ -490,13 +492,13 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
       display: none
 
     &:hover:not(.active)
-      background: rgba($color_primary, 0.06)
+      background: primary-alpha(0.06)
 
 @media screen and (min-width: $layout_desktop)
   .navbar__indicator
     top: 0
     height: var(--h)
-    background: rgba($color_primary, 0.1)
+    background: primary-alpha(0.1)
     border-radius: 12px
 
     &.is-animated
@@ -519,5 +521,26 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
   .nav-icon,
   .navbar__item .text
     transition: none !important
+
+.pine
+  display: none
+  pointer-events: none
+  @media (min-width: $layout_desktop) and (min-height: 640px)
+    display: block
+    position: absolute
+    width: 180px
+    bottom: 0
+    left: 0
+    transform: scaleY(-1)
+
+.plus.festive::after
+  content: ''
+  position: absolute
+  width: .3em
+  height: .4em
+  top: 10%
+  right: -.12em
+  pointer-events: none
+  background: url('/brand/christmas/star.svg') center / contain no-repeat
 </style>
 

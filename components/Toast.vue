@@ -12,10 +12,12 @@
         .badge
           UiIcon(:name="icons[toast.status]")
         span {{ toast.text }}
+        .sparkles(v-if="christmas && toast.status === 'success'" aria-hidden="true")
 </template>
 
 <script setup lang="ts">
 import { inject, ref, watch } from 'vue'
+import { christmas } from '@/composables/season'
 import { toastDuration, toastKey } from '@/utils/composable'
 import UiIcon from './UiIcon.vue'
 
@@ -118,7 +120,24 @@ function release(event: PointerEvent) {
 .toast-leave-active .toast-body
   pointer-events: none
 
+.sparkles
+  position: absolute
+  top: -10px
+  right: -5px
+  width: 32px
+  height: 26px
+  pointer-events: none
+  background: url('/brand/christmas/star.svg') right 3px top 1px / 16px 20px no-repeat, url('/brand/christmas/star.svg') left 2px bottom 2px / 9px 12px no-repeat
+
+@keyframes glint
+  0%, 100%
+    opacity: .45
+  50%
+    opacity: 1
+
 @media (prefers-reduced-motion: no-preference)
+  .sparkles
+    animation: glint 1.1s ease-in-out 2
   .toast-enter-active
     transition: opacity 240ms ease-out, transform 240ms cubic-bezier(.2,.75,.24,1)
   .toast-leave-active

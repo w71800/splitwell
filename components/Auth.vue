@@ -1,7 +1,8 @@
 <template lang="pug">
 #auth
-  .logo
-    img(src="/brand/mark-on-light.svg?v=a3-2" alt="分得好")
+  .logo(aria-label="分得好")
+    BrandMark.festive-logo(v-if="christmas" mode="nav")
+    img(v-else src="/brand/mark-on-light.svg?v=a3-2" alt="分得好")
     p.tagline {{ brandTagline }}
     p.login-hint(v-if="loginHint && mode === 'login'" role="status") 請先登入以繼續。
   form(@submit.prevent="handleSubmit")
@@ -84,6 +85,7 @@
 </template>
 
 <script setup lang="ts">
+import { christmas } from '@/composables/season'
 import { loginHint } from '@/utils/feedback'
 import { completePasswordReset, login, signup, verifyPasswordReset } from '@/utils/api'
 import { brandTagline } from '@/utils/brand'
@@ -303,7 +305,7 @@ onBeforeUnmount(() => { loginHint.value = false })
   border-radius: 24px
   border: 1px solid $color_line
   box-shadow: 0 24px 60px rgba(40, 61, 54, 0.12)
-  background-color: white
+  background-color: $color_surface
   
 
 .logo
@@ -311,6 +313,10 @@ onBeforeUnmount(() => { loginHint.value = false })
   width: 100%
   margin: 0 auto 8px
   text-align: center
+  .festive-logo
+    width: 64px
+    height: 64px
+    margin: 0 auto 8px
   img
     +block_size(48px)
     display: block

@@ -80,6 +80,7 @@ export const childTitles: Record<string, Record<string, string>> = {
   'settings': {
     'push': '系統通知',
     'password': '更改密碼',
+    'appearance': '外觀設定',
     'about': '關於'
   }
 }

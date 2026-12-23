@@ -1,10 +1,10 @@
 <template lang="pug">
 NuxtLink.settings-row(v-if="to" :to="to")
-  UiIcon.icon(:name="icon")
+  UiIcon.icon(:name="icon" :festive="true")
   span.label {{ label }}
   UiIcon.chevron(name="chevron-right")
 button.settings-row(v-else type="button" @click="emit('click')")
-  UiIcon.icon(:name="icon")
+  UiIcon.icon(:name="icon" :festive="true")
   span.label {{ label }}
 </template>
 
@@ -40,11 +40,11 @@ const emit = defineEmits<{
   cursor: pointer
   transition: background-color 0.16s ease
   &:hover
-    background: rgba($color_primary, 0.06)
+    background: primary-alpha(0.06)
   &:active
-    background: rgba($color_primary, 0.1)
+    background: primary-alpha(0.1)
 
-.icon
+.settings-row .icon
   flex-shrink: 0
   width: 24px
   height: 24px
@@ -55,7 +55,7 @@ const emit = defineEmits<{
   font-size: 1rem
   font-weight: $font_weight_medium
 
-.chevron
+.settings-row .chevron
   flex-shrink: 0
   width: 18px
   height: 18px

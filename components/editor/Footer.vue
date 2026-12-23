@@ -318,7 +318,7 @@ onUnmounted(() => {
     gap: 8px
     color: $color_ink
     &:hover
-      background: rgba($color_primary, 0.06)
+      background: primary-alpha(0.06)
   img
     +block_size(100%)
     object-fit: cover

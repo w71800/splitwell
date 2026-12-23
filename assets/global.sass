@@ -1,4 +1,18 @@
 @import './variables.sass'
+:root[data-season="christmas"]
+  --primary-rgb: 47, 96, 77
+  --surface-rgb: 255, 254, 250
+  --season-primary: rgb(var(--primary-rgb))
+  --season-dark: #214638
+  --season-brand-secondary: #BFD3BF
+  --season-soft: #E6EEE5
+  --season-canvas: #FAF7EF
+  --season-surface: rgb(var(--surface-rgb))
+  --season-action-pressed: #19382B
+  --empty-snow-height: 180px
+  --season-berry: #A33E42
+  --season-gold: #C9A663
+
 :root
   interpolate-size: allow-keywords // safari 尚不支援
   // 介面是淺色表面。鎖定 light，避免系統深色把原生控制項染暗後對比失準。
@@ -102,7 +116,7 @@ html, body
 .layout
   +max_width
   margin: 0 auto
-  background: #fff
+  background: $color_surface
   box-shadow: 0 0 0 1px rgba(40, 61, 54, 0.05), 0 18px 50px rgba(40, 61, 54, 0.08)
 
 .scroll-contents__left, .scroll-contents__right
@@ -202,21 +216,21 @@ input[type='number']
   --dp-font-family: ui-sans-serif, system-ui, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif
   --dp-background-color: #fff
   --dp-text-color: #{$color_ink}
-  --dp-hover-color: #{rgba($color_primary, 0.12)}
+  --dp-hover-color: #{primary-alpha(0.12)}
   --dp-hover-text-color: #{$color_ink}
   --dp-hover-icon-color: #{$color_primary}
   --dp-primary-color: #{$color_primary}
-  --dp-primary-disabled-color: #{rgba($color_primary, 0.4)}
+  --dp-primary-disabled-color: #{primary-alpha(0.4)}
   --dp-primary-text-color: #fff
   --dp-secondary-color: #{$color_muted}
   --dp-border-color: #{$color_line}
   --dp-menu-border-color: #{$color_line}
-  --dp-border-color-hover: #{rgba($color_primary, 0.45)}
+  --dp-border-color-hover: #{primary-alpha(0.45)}
   --dp-border-color-focus: #{$color_primary}
   --dp-icon-color: #{$color_muted}
   --dp-disabled-color: #{$color_soft}
   --dp-disabled-color-text: #{$color_ink}
-  --dp-highlight-color: #{rgba($color_primary, 0.14)}
+  --dp-highlight-color: #{primary-alpha(0.14)}
   --dp-border-radius: 16px
   --dp-cell-border-radius: 999px
   --dp-cell-size: 36px
@@ -289,7 +303,7 @@ input[type='number']
     min-height: 0
     margin-top: 0
     margin-bottom: 0
-    background: #fff
+    background: $color_surface
     border: 1px solid $color_line
     border-radius: 20px
     box-shadow: $shadow_float
@@ -327,7 +341,7 @@ input[type='number']
     min-width: 0
     margin: 0
     box-shadow: none
-    background: #fff
+    background: $color_surface
     overflow: auto
 
   .editor .topbar

@@ -1,5 +1,6 @@
 <template lang="pug">
 .page.friends-page
+  SeasonSnow(ledger)
   .container
     Header(:title="friend?.displayName || ''" :relationship="relationship")
     Button.settleup-button(@click="handleSettleUp" themeColor="primary") 結算

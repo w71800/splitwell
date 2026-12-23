@@ -15,6 +15,7 @@
   SettlementEditor(v-if="isSettlementEditorShow")
 Loading(:active="isLoading")
 FeedbackDialog
+SeasonConfetti(v-if="christmas")
 </template>
 
 <script setup lang="ts">
@@ -30,7 +31,9 @@ import FeatureGuide from '@/components/FeatureGuide.vue'
 import { toastKey, type ToastMessage } from '@/utils/composable'
 import { activeDialog, finishDialog } from '@/utils/feedback'
 import { runWithLoading } from '@/composables/loading'
+import { christmas, useSeasonSettings } from '@/composables/season'
 
+useSeasonSettings()
 
 // 瀏覽器返回時先取消視窗，避免在其他頁面執行先前的操作。
 const removeDialogGuard = useRouter().beforeEach(() => {

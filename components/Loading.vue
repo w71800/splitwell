@@ -1,11 +1,13 @@
 <template lang="pug">
 Transition(name="loading")
   #loading(v-if="visible" role="status" aria-live="polite")
+    SeasonSnow
     BrandMark.spinner(mode="loading")
     p.caption 載入中
 </template>
 
 <script setup lang="ts">
+import SeasonSnow from './SeasonSnow.vue'
 import { ref, watch } from 'vue'
 
 const props = defineProps<{ active: boolean }>()

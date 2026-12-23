@@ -1,5 +1,6 @@
 <template lang="pug">
 .page
+  SeasonSnow(ledger)
   .summary(v-if="personalSpending.months.length > 1")
     span 合計
     strong {{ formatTwd(personalSpending.total) }} 元

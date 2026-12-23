@@ -8,7 +8,7 @@
   overflow: hidden
   border: 1px solid $color_line
   border-radius: 20px
-  background: #fff
+  background: $color_surface
   :deep(.settings-row + .settings-row)
     &::before
       content: ''

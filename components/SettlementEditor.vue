@@ -30,6 +30,7 @@ import { useSettlementsStore, transformSettlement } from '@/store/settlements'
 import { useUserDataStore } from '@/store/userData'
 import { useRecordsStore } from '@/store/records';
 import { postRecord } from '@/utils/api';
+import { celebrateSettlement } from '@/composables/season'
 import { useToast } from '@/utils/composable'
 import useLoading from '@/composables/loading'
 import { roundMoney } from '@/utils/money'
@@ -72,6 +73,7 @@ const handleClick = async () => {
     return
   }
   showToast('success', '已完成結算')
+  if (records.length) celebrateSettlement()
 }
 
 // const displayName = (settlement: Settlement) => {

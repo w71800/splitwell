@@ -69,6 +69,7 @@
           strong {{ person.name }}
           span.status 等待同意
   .empty(v-if="!people.length")
+    SeasonSnow
     UiIcon(name="members")
     p 目前尚未有好友
 </template>
@@ -277,10 +278,10 @@ h2
     width: 20px
     height: 20px
   &:hover:not(:disabled)
-    background: rgba($color_primary, 0.06)
+    background: primary-alpha(0.06)
     color: $color_dark
   &:active:not(:disabled)
-    background: rgba($color_primary, 0.1)
+    background: primary-alpha(0.1)
     color: $color_dark
 
 .add-toggle
@@ -415,7 +416,7 @@ button
     white-space: nowrap
 
 a.row:hover
-  background: rgba($color_primary, 0.06)
+  background: primary-alpha(0.06)
 
 .status
   flex-shrink: 0
@@ -472,7 +473,7 @@ a.row:hover
   text-underline-offset: 3px
   &:hover:not(:disabled),
   &:active:not(:disabled)
-    background: rgba($color_primary, 0.06)
+    background: primary-alpha(0.06)
 
 .friends--empty
   display: flex

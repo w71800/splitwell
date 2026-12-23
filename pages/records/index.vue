@@ -1,5 +1,6 @@
 <template lang="pug">
 .page
+  SeasonSnow(ledger)
   NuxtLink.spending-entry(to="/records/spending")
     span.label 個人花費
     span.meta 依月份查看
@@ -36,7 +37,7 @@ const displayRecords = computed(() => filterRecords(records.value, { tags: activ
   margin-bottom: 12px
   padding: 12px 14px
   border-radius: 12px
-  background: rgba($color_primary, 0.1)
+  background: var(--season-soft, #{primary-alpha(0.1)})
   color: $color_ink
   .label
     font-size: .95rem
@@ -46,6 +47,7 @@ const displayRecords = computed(() => filterRecords(records.value, { tags: activ
     font-weight: $font_weight_medium
     color: $color_dark
 .no-records
+  min-height: var(--empty-snow-height, auto)
   text-align: center
   margin-top: 48px
   font-size: 1rem

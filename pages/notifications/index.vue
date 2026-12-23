@@ -2,7 +2,9 @@
 .notices
   .toolbar(v-if="items.length")
     button.clear(:disabled="clearing" type="button" @click="clearAll") 清空
-  p.empty(v-if="!items.length") 目前沒有通知
+  .empty(v-if="!items.length")
+    SeasonSnow
+    span 目前沒有通知
   p.error(v-if="actionError") {{ actionError }}
   .item(
     v-for="item in items"

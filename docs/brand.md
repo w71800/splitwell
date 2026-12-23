@@ -39,7 +39,7 @@ primary、secondary 是標誌配色，不要拿來寫一般文字。白字配 pr
 |---|---|---|
 | page | `#F5F7F3` | 頁面底 |
 | panel | `#FFFFFF` | 卡片、輸入框底 |
-| body | `#283D36` | 內文、金額、應收、應付 |
+| body | `#283D36` | 內文、一般金額、應收、餘額 |
 | muted | `#3D6357` | 米白底上的輔助說明 |
 | line | `#DCE5DD` | 裝飾分隔線 |
 | outline | `#527D70` | 表單與按鈕的必要外框 |
@@ -52,7 +52,7 @@ primary、secondary 是標誌配色，不要拿來寫一般文字。白字配 pr
 | selected | `#E7EFE9` | 選取列、次要按鈕按下 |
 | success | `#3D6357` | 已結清文字 |
 | success-bg | `#E7EFE9` | 已結清底 |
-| attention | `#AC482B` | 待付款、未讀、逾期 |
+| attention | `#AC482B` | 帳目列表的應付標籤與金額、待付款、未讀、逾期 |
 | attention-bg | `#FFEDDF` | 提醒底、未讀數字底 |
 | error | `#B3263E` | 錯誤文字 |
 | error-bg | `#FCEBEC` | 錯誤底 |
@@ -67,12 +67,15 @@ primary、secondary 是標誌配色，不要拿來寫一般文字。白字配 pr
 
 ## 分帳情境
 
-應收、應付是方向，用 body，並保留這兩個詞。交易失敗另用錯誤色，餘額仍用一般文字。
+帳目列表中，「應付」與對應金額一起使用 `--sw-attention`（淺色為陶土紅 `#AC482B`，深色為 `#FFD1AE`），沿用列表底色。「應收」與對應金額使用 `--sw-body`。經典與聖誕主題都適用，並保留「應收」「應付」文字，讓使用者不靠顏色也能辨識方向。
+
+陶土紅用來提醒使用者留意應付金額，單憑應付方向不能判定逾期或付款失敗。逾期應加上明確文字，付款失敗使用 error。列表以外的一般金額與餘額維持 body。
 
 | 情境 | 文案示例 | 角色 |
 |---|---|---|
 | 一般帳目 | 午餐 · NT$350 | body |
-| 金額方向 | 應收 NT$350／應付 NT$350 | body |
+| 帳目列表・應收 | 應收 NT$350 | body |
+| 帳目列表・應付 | 應付 NT$350 | attention，沿用列表底色 |
 | 待付款 | 你還需支付 NT$350 | attention 配 attention-bg |
 | 待確認、未讀 | 有 2 筆分帳待確認 | attention，搭數字或圖示 |
 | 處理中 | 正在確認付款結果 | muted，搭進度指示 |
@@ -179,6 +182,7 @@ primary、secondary 是標誌配色，不要拿來寫一般文字。白字配 pr
 | 編輯 | `public/icons/ui/edit.svg` | 修改名稱 |
 | 關閉 | `public/icons/ui/close.svg` | 取消修改名稱 |
 | 提醒 | `public/icons/ui/alert-triangle.svg` | 分帳資料待確認 |
+| 調色盤 | `public/icons/ui/palette.svg` | 外觀設定 |
 | 錯誤 | `public/icons/ui/alert-circle.svg` | 操作失敗 |
 
 旁邊已經有文字時，圖示維持 `aria-hidden="true"`。純圖示按鈕要有具體的 `aria-label`。導覽用現有的選取狀態標出當前頁。加入好友和新增群組都保留名稱。點擊範圍建議至少 44×44 px。
@@ -256,3 +260,7 @@ if (!accepted) return
 - panel 卡片搭配 line 細框、16 px 圓角、柔和陰影、15 px 中等字重。34 px 圓底內放 20 px 線條圖示，不顯示倒數條。
 - 由上滑入淡顯 240 ms，成功勾線繪製 320 ms。從顯示起算停留時間，到期後往上淡出 180 ms。向上滑動 32 px 可提前關閉。減少動態時停用過渡和勾線動畫。
 - 一次只顯示一則。相同狀態與文案重設計時，不堆疊或重播。新訊息取代舊訊息。以 status 禮貌播報，不移動焦點。
+
+## 季節限定主題
+
+[北歐森林聖誕設計規範](nordic-christmas.md)涵蓋限定色票、圖示、動效與主題切換。

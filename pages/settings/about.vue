@@ -49,7 +49,7 @@ h1
   margin-top: 20px
   padding: 4px 12px
   border-radius: 999px
-  background: rgba($color_primary, 0.1)
+  background: primary-alpha(0.1)
   color: $color_dark
   font-size: 0.85rem
   font-weight: $font_weight_semibold

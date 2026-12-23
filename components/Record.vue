@@ -1,6 +1,5 @@
 <!-- 
  @todo:
- * - title 的樣式，是根據看到這個 record 的使用者，是否為債權人，還是債務人，來決定顏色
  * - 從該資料的 payer 是否是使用者，來決定 isPayer 的值 
  * - 完善計算的邏輯
  * - 從朋友端那邊進來，顯示的債務值，應該是只有針對該朋友，而非總和的債務
@@ -98,7 +97,7 @@ const settlementContent = computed(() => {
   border-radius: 12px
   transition: background-color 0.16s ease
   &:hover
-    background: rgba($color_primary, 0.06)
+    background: primary-alpha(0.06)
   &__date
     flex-shrink: 0
     width: 40px
@@ -132,9 +131,9 @@ const settlementContent = computed(() => {
       font-size: 0.75rem
       font-weight: $font_weight_semibold
       margin-bottom: 2px
+      &--to-pay, &--to-pay + .value
+        color: var(--sw-attention)
       &--to-receive,
-      &--to-pay
-        color: $color_ink
       &--spent
         color: $color_ink
     .value

@@ -1,9 +1,11 @@
+import { themeChoice } from '@/composables/season'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import BrandMark from '../BrandMark.vue'
 import Loading from '../Loading.vue'
 
 afterEach(() => {
+  themeChoice.value = 'auto'
   vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -27,6 +29,7 @@ describe('brand motion', () => {
   })
 
   it('plays both halves once on entry, ignores overlap and respects reduced motion', () => {
+    themeChoice.value = 'classic'
     const animate = vi.fn()
     let playing = false
     let enabled = true

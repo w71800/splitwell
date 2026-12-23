@@ -433,7 +433,7 @@ const statusClass = computed(() => {
     +block_size(100%)
     border-radius: 50%
     border: 4px solid #fff
-    box-shadow: 0 0 0 3px rgba($color_primary, 0.9), 0 10px 24px rgba(40, 61, 54, 0.16)
+    box-shadow: 0 0 0 3px primary-alpha(0.9), 0 10px 24px rgba(40, 61, 54, 0.16)
     background-color: white
     overflow: hidden
     img

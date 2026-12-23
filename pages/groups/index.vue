@@ -9,6 +9,7 @@
     )
       UiIcon(name="group-add")
   .empty(v-if="!groups?.length")
+    SeasonSnow
     UiIcon(name="group")
     p 目前尚未有群組
   .groups__list(v-if="groups?.length")

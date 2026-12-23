@@ -60,6 +60,7 @@
     SettingsGroup
       SettingsRow(icon="share" label="邀請朋友" @click="inviteFriends")
     SettingsGroup
+      SettingsRow(to="/settings/appearance" icon="palette" label="外觀設定")
       SettingsRow(to="/settings/push" icon="bell" label="系統通知")
       SettingsRow(to="/settings/password" icon="lock" label="更改密碼")
     SettingsGroup
@@ -231,7 +232,7 @@ const handleSignout = async () => {
   text-align: center
   border: 1px solid $color_line
   border-radius: 24px
-  background: linear-gradient(180deg, rgba($color_primary, 0.1), #fff 42%)
+  background: linear-gradient(180deg, primary-alpha(0.1), #fff 42%)
 
 .greeting
   margin-top: 18px
@@ -275,7 +276,7 @@ h1
   overflow: hidden
   border: 4px solid #fff
   background: transparent
-  box-shadow: 0 0 0 3px rgba($color_primary, 0.85), 0 12px 28px rgba(40, 61, 54, 0.14)
+  box-shadow: 0 0 0 3px primary-alpha(0.85), 0 12px 28px rgba(40, 61, 54, 0.14)
   img
     +block_size(100%)
     object-fit: cover
@@ -297,7 +298,7 @@ h1
   line-height: 0
   border: 1px solid $color_line
   border-radius: 50%
-  background: #fff
+  background: $color_surface
   color: $color_muted
   box-shadow: 0 1px 2px rgba(40, 61, 54, 0.06)
   cursor: pointer
@@ -391,7 +392,7 @@ h1
   font-weight: $font_weight_semibold
   padding: 8px 18px
   border-radius: 999px
-  background: rgba($color_primary, 0.1)
+  background: primary-alpha(0.1)
 
 .signout
   width: fit-content

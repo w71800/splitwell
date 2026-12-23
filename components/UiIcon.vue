@@ -1,5 +1,6 @@
 <template lang="pug">
 svg.ui-icon(
+  :class="{ festive: !!decoration }"
   viewBox="0 0 24 24"
   width="24"
   height="24"
@@ -50,15 +51,36 @@ svg.ui-icon(
   path(v-else-if="name === 'edit'" d="M4.1 15.4 15.6 3.9a2.5 2.5 0 0 1 3.5 0l1 1a2.5 2.5 0 0 1 0 3.5L8.6 19.9 3 21ZM13.5 6l4.5 4.5")
   path(v-else-if="name === 'close'" d="M6 6l12 12M18 6 6 18")
   path(v-else-if="name === 'alert-triangle'" d="M10.3 4.2a2 2 0 0 1 3.4 0l8 13.8a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3ZM12 9v4.5M12 17v.1")
+  template(v-else-if="name === 'palette'")
+    path(d="M21.5 11.5C21.5 6.4 17.3 2.5 12 2.5a9.5 9.5 0 0 0 0 19c1.9 0 2.9-1.8 2-3.3a2.2 2.2 0 0 1 1.9-3.4h2.3c2 0 3.3-1.3 3.3-3.3Z")
+    g(fill="currentColor" stroke="none")
+      circle(cx="6.6" cy="12" r="1.35")
+      circle(cx="8.4" cy="8" r="1.35")
+      circle(cx="12.8" cy="6.6" r="1.35")
+      circle(cx="17" cy="9.6" r="1.35")
   path(v-else-if="name === 'alert-circle'" d="M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18ZM12 7.5v5M12 16v.1")
+  image(v-if="decoration" :href="'/brand/christmas/' + decoration.file + '.svg'" :x="decoration.x" :y="decoration.y" :width="decoration.w" :height="decoration.h" :transform="decoration.transform" pointer-events="none")
 </template>
 
 <script setup lang="ts">
-export type UiIconName = 'wallet' | 'receipt' | 'members' | 'settings' | 'trash' | 'group' | 'member-add' | 'group-add' | 'bell' | 'lock' | 'chevron-right' | 'share' | 'copy' | 'check' | 'info' | 'camera' | 'edit' | 'close' | 'alert-triangle' | 'alert-circle'
+import { computed } from 'vue'
+import { christmas } from '@/composables/season'
 
-defineProps<{
+export type UiIconName = 'wallet' | 'receipt' | 'members' | 'settings' | 'trash' | 'group' | 'member-add' | 'group-add' | 'bell' | 'lock' | 'chevron-right' | 'share' | 'copy' | 'check' | 'info' | 'camera' | 'edit' | 'close' | 'alert-triangle' | 'alert-circle' | 'palette'
+
+const props = defineProps<{
   name: UiIconName
+  festive?: boolean
 }>()
+
+const decoration = computed(() => {
+  if (!props.festive || !christmas.value) return undefined
+  switch (props.name) {
+    case 'members': return { file: 'hat', x: 3, y: -3, w: 14, h: 9, transform: 'rotate(9 4 -3)' }
+    case 'receipt': return { file: 'holly', x: 10.5, y: -3.4, w: 17, h: 13 }
+    case 'bell': return { file: 'bow', x: 4, y: -3, w: 16, h: 11 }
+  }
+})
 </script>
 
 <style scoped lang="sass">
@@ -66,4 +88,6 @@ defineProps<{
   display: block
   width: 100%
   height: 100%
+  &.festive
+    overflow: visible
 </style>

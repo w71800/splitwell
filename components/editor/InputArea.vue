@@ -150,7 +150,7 @@ watch(record, (current) => {
           transition: transform 0.16s ease, color 0.16s ease
         &:hover
           border-color: $color_primary
-          background: rgba($color_primary, 0.08)
+          background: primary-alpha(0.08)
         &.active
           border-color: $color_primary
           background: $color_soft
@@ -183,7 +183,7 @@ watch(record, (current) => {
       color: $color_ink
       white-space: nowrap
       &:hover
-        background: rgba($color_primary, 0.06)
+        background: primary-alpha(0.06)
 
 .currency-list
   &.active

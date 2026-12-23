@@ -32,7 +32,7 @@ const { id, avatar, name: title } = props
   border-radius: 14px
   transition: background-color 0.16s ease
   &:hover
-    background: rgba($color_primary, 0.06)
+    background: primary-alpha(0.06)
   & a
     width: 100%
     display: flex

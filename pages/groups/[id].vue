@@ -5,6 +5,7 @@
 
 <template lang="pug">
 .page.groups-page
+  SeasonSnow(ledger)
   .container
     Header(:title="group?.name || ''" :summary="partialSummary" editable)
     .members(v-if="group")

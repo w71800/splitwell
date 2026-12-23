@@ -43,7 +43,7 @@ defineProps<{
 
 .spinner
   +block_size(20px)
-  border: 2px solid rgba($color_primary, 0.25)
+  border: 2px solid primary-alpha(0.25)
   border-top-color: $color_primary
   border-radius: 50%
   animation: spin 0.8s linear infinite

@@ -139,7 +139,7 @@ watch(isEditorShowing, () => {
       padding: 10px 14px
       cursor: pointer
       &:hover
-        background: rgba($color_primary, 0.06)
+        background: primary-alpha(0.06)
     .avatar
       border: none
     span
