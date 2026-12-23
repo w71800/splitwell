@@ -2,27 +2,28 @@
 section.appearance(aria-label="外觀設定")
   h2 外觀主題
   .modes(role="group" aria-label="切換方式")
-    button(type="button" :aria-pressed="automatic" @click="themeChoice = 'auto'") 自動
-    button(type="button" :aria-pressed="!automatic" @click="themeChoice = active") 隨心所欲
-  p {{ automatic ? '每年 12 月 1 日至 26 日自動套用聖誕主題。' : '點選配色圈，即可切換主題。' }}
+    button(type="button" :aria-pressed="automatic" @click="chooseTheme('auto')") 自動
+    button(type="button" :aria-pressed="!automatic" @click="chooseTheme(active)") 隨心所欲
+  p {{ automatic ? '每年 12 月 1 日至 26 日自動套用聖誕主題。' : '點選主題圖示，即可切換主題。' }}
   .themes(role="group" aria-label="主題配色" :class="{ muted: automatic }")
-    button(v-for="theme in themes" :key="theme.id" type="button" :disabled="automatic" :aria-pressed="active === theme.id" @click="themeChoice = theme.id")
+    button(v-for="theme in themes" :key="theme.id" type="button" :disabled="automatic" :aria-pressed="active === theme.id" @click="chooseTheme(theme.id)")
       span.swatch(:class="theme.id" aria-hidden="true")
+        img(:src="theme.icon" alt="")
         span.tick(v-if="active === theme.id") ✓
       | {{ theme.label }}
-  button.snow-toggle(v-if="christmas" type="button" role="switch" :aria-checked="snowEnabled" @click="snowEnabled = !snowEnabled")
-    | 飄雪效果
-    span.track(aria-hidden="true")
+  .snow-toggle(v-if="christmas")
+    UiSwitch(v-model="snowEnabled" label="飄雪效果")
 </template>
 <script setup lang="ts">
+import UiSwitch from './UiSwitch.vue'
 import { computed } from 'vue'
-import { themeChoice, snowEnabled, christmas } from '@/composables/season'
+import { chooseTheme, themeChoice, snowEnabled, christmas } from '@/composables/season'
 
 const automatic = computed(() => themeChoice.value === 'auto')
 const active = computed(() => christmas.value ? 'christmas' : 'classic')
 const themes = [
-  { id: 'classic', label: '經典尤加利綠' },
-  { id: 'christmas', label: '北歐森林聖誕' }
+  { id: 'classic', icon: '/brand/mark.svg', label: '經典尤加利綠' },
+  { id: 'christmas', icon: '/brand/christmas/holly.svg', label: '北歐森林聖誕' }
 ] as const
 </script>
 <style scoped lang="sass">
@@ -83,10 +84,17 @@ const themes = [
   height: 72px
   border-radius: 50%
   box-shadow: inset 0 0 0 1px #283d3614
+  display: grid
+  place-items: center
+  img
+    width: 100%
   &.classic
-    background: conic-gradient(from 215deg, #527D70 0% 35%, #3D6357 35% 53%, #C3D8C8 53% 76%, #E7EFE9 76% 89%, #F5F7F3 89% 100%)
+    background: #527D70
   &.christmas
-    background: conic-gradient(from 215deg, #2F604D 0% 35%, #214638 35% 53%, #BFD3BF 53% 67%, #FAF7EF 67% 79%, #C9A663 79% 88%, #A33E42 88% 100%)
+    background: #FAF7EF
+    box-shadow: inset 0 0 0 1px #C9A66388
+    img
+      width: 72%
   .tick
     position: absolute
     bottom: -4px
@@ -98,29 +106,8 @@ const themes = [
     border: 2px solid var(--sw-panel)
     color: var(--sw-on-action)
     background: var(--sw-action)
-.appearance .snow-toggle
-  display: flex
-  align-items: center
-  justify-content: space-between
-  width: 100%
+.snow-toggle
   margin-top: 18px
-  padding: 18px 0 0
+  padding-top: 10px
   border-top: 1px solid var(--sw-line)
-  .track
-    width: 46px
-    height: 28px
-    border-radius: 16px
-    background: var(--sw-muted)
-    &::after
-      content: ''
-      display: block
-      margin: 3px
-      width: 22px
-      height: 22px
-      border-radius: 50%
-      background: var(--sw-panel)
-  &[aria-checked=true] .track
-    background: var(--sw-action)
-    &::after
-      transform: translateX(18px)
 </style>
