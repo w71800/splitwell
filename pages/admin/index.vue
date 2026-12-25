@@ -1,51 +1,64 @@
 <template lang="pug">
 .admin
-  p.error(v-if="loadError") {{ loadError }}
-  .table-wrap(v-else)
-    table
-      thead
-        tr
-          th 識別名稱
-          th 信箱
-          th 角色
-          th 建立時間
-          th
-      tbody
-        tr(v-for="user in users" :key="user.id")
-          td
-            input.field(
-              v-if="editingId === user.id"
-              v-model="draft.displayName"
-              type="text"
-              aria-label="識別名稱"
-            )
-            span(v-else) {{ user.displayName }}
-          td
-            input.field(
-              v-if="editingId === user.id"
-              v-model="draft.email"
-              type="email"
-              aria-label="信箱"
-            )
-            span(v-else) {{ user.email }}
-          td {{ roleLabel(user.role) }}
-          td {{ formatTime(user.createdAt) }}
-          td.actions
-            template(v-if="editingId === user.id")
-              button(type="button" :disabled="saving" @click="saveEdit(user)") 儲存
-              button.ghost(type="button" :disabled="saving" @click="cancelEdit") 取消
-            template(v-else)
-              button(type="button" :disabled="editingId !== null" @click="startEdit(user)") 修改
-              button.ghost(
-                type="button"
-                :disabled="editingId !== null || issuingId !== null"
-                @click="issueResetCode(user)"
-              ) 重設碼
-              button.ghost(
-                type="button"
-                :disabled="editingId !== null || issuingId !== null || roleSavingId !== null"
-                @click="toggleRole(user)"
-              ) {{ user.role === 'admin' ? '取消管理員' : '設為管理員' }}
+  .tabs
+    button.tab(
+      type="button"
+      :class="{ active: tab === 'users' }"
+      @click="tab = 'users'"
+    ) 使用者管理
+    button.tab(
+      type="button"
+      :class="{ active: tab === 'ledger' }"
+      @click="tab = 'ledger'"
+    ) 總帳目
+  AdminLedger(v-if="tab === 'ledger'")
+  template(v-else)
+    p.error(v-if="loadError") {{ loadError }}
+    .table-wrap(v-else)
+      table
+        thead
+          tr
+            th 識別名稱
+            th 信箱
+            th 角色
+            th 建立時間
+            th
+        tbody
+          tr(v-for="user in users" :key="user.id")
+            td
+              input.field(
+                v-if="editingId === user.id"
+                v-model="draft.displayName"
+                type="text"
+                aria-label="識別名稱"
+              )
+              span(v-else) {{ user.displayName }}
+            td
+              input.field(
+                v-if="editingId === user.id"
+                v-model="draft.email"
+                type="email"
+                aria-label="信箱"
+              )
+              span(v-else) {{ user.email }}
+            td {{ roleLabel(user.role) }}
+            td {{ formatTime(user.createdAt) }}
+            td.actions
+              template(v-if="editingId === user.id")
+                button(type="button" :disabled="saving" @click="saveEdit(user)") 儲存
+                button.ghost(type="button" :disabled="saving" @click="cancelEdit") 取消
+              template(v-else)
+                button(type="button" :disabled="editingId !== null" @click="startEdit(user)") 修改
+                button.ghost(
+                  type="button"
+                  :disabled="editingId !== null || issuingId !== null"
+                  @click="issueResetCode(user)"
+                ) 重設碼
+                button.ghost(
+                  type="button"
+                  :disabled="editingId !== null || issuingId !== null || roleSavingId !== null"
+                  @click="toggleRole(user)"
+                ) {{ user.role === 'admin' ? '取消管理員' : '設為管理員' }}
     p.reset-issued(v-if="issuedReset")
       | 請把重設碼交給 {{ issuedReset.displayName }}：
       strong {{ issuedReset.code }}
@@ -65,6 +78,7 @@ import { createAdminResetCode, fetchAdminUsers, updateAdminUser, updateAdminUser
 const router = useRouter()
 const userDataStore = useUserDataStore()
 const { role } = storeToRefs(userDataStore)
+const tab = ref<'users' | 'ledger'>('users')
 const users = ref<AdminUser[]>([])
 const loadError = ref('')
 const rowError = ref('')
@@ -167,6 +181,26 @@ onMounted(async () => {
 <style scoped lang="sass">
 .admin
   padding: 16px 0 108px
+
+.tabs
+  display: flex
+  flex-wrap: wrap
+  gap: 8px
+  margin-bottom: 16px
+
+button.tab,
+button.tab:hover:not(:disabled),
+button.tab:active:not(:disabled)
+  background: $color_surface
+  color: $color_ink
+  border: 1px solid $color_line
+  box-shadow: none
+button.tab.active,
+button.tab.active:hover:not(:disabled),
+button.tab.active:active:not(:disabled)
+  background: $color_primary
+  color: $color_surface
+  border-color: $color_primary
 
 .table-wrap
   overflow-x: auto

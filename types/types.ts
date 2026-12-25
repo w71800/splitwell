@@ -61,6 +61,72 @@ export interface AdminUser {
   createdAt: number
 }
 
+export interface AdminGroupOption {
+  id: string
+  name: string
+}
+
+export type AdminRecordTypeFilter = 'all' | 'record' | 'settlement'
+
+export interface AdminRecordPayer {
+  id: string
+  displayName: string
+  paid: number
+}
+
+export interface AdminRecordDivision {
+  userId: string
+  displayName: string
+  value: number
+}
+
+export interface AdminRecordParticipantShare {
+  userId: string
+  displayName: string
+  paid: number
+  shouldPay: number
+  net: number
+  divisionValue: number | null
+  tags: string[]
+}
+
+export interface AdminLedgerRecord {
+  id: string
+  title: string
+  note: string | null
+  value: number
+  currency: string
+  splitor: Record['splitor']
+  fullDate: string
+  createdAt: number
+  isSettlement: boolean
+  group: AdminGroupOption | null
+  payer: AdminRecordPayer | null
+  payers: AdminRecordPayer[]
+  participantCount: number
+  participants: AdminRecordParticipantShare[]
+  divisions: AdminRecordDivision[]
+}
+
+export interface AdminLedgerQuery {
+  userId?: string
+  groupId?: string
+  type?: AdminRecordTypeFilter | string
+  q?: string
+  from?: string
+  to?: string
+  page?: number | string
+  pageSize?: number | string
+}
+
+export interface AdminLedgerPage {
+  items: AdminLedgerRecord[]
+  total: number
+  page: number
+  pageSize: number
+  totalPages: number
+}
+
 export interface Participant extends User {
   tags?: string[];
 }
