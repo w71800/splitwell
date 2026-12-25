@@ -77,6 +77,11 @@ export const getSplitError = (input: {
   }
 }
 
+// 結算方向由 debtor / creditor 表示，金額必須是正數，負數會讓結算變成加倍欠款。
+export const getSettlementError = (value: unknown): string | null => {
+  return moneyTotal(value) > 0 ? null : '結算金額必須大於 0'
+}
+
 export const splitors = {
   /**
    * 計算平均分攤的金額

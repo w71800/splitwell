@@ -34,6 +34,7 @@ import { celebrateSettlement } from '@/composables/season'
 import { useToast } from '@/utils/composable'
 import useLoading from '@/composables/loading'
 import { roundMoney } from '@/utils/money'
+import { getSettlementError } from '@/utils/utils'
 
 const settlementsStore = useSettlementsStore()
 const { settlements } = storeToRefs(settlementsStore)
@@ -51,6 +52,13 @@ const isUser = (id: string) => {
 }
 
 const handleClick = async () => {
+  const settlementError = settlements.value
+    .map(settlement => getSettlementError(settlement.value))
+    .find(Boolean)
+  if (settlementError) {
+    showToast('warning', settlementError)
+    return
+  }
   const records = settlements.value.map(settlement => transformSettlement({
     ...settlement,
     value: roundMoney(settlement.value)

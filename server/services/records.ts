@@ -2,7 +2,7 @@ import { and, desc, eq, inArray } from 'drizzle-orm'
 import { createError } from 'h3'
 import type { Group, Record as SplitRecord, User } from '@/types/types'
 import { normalizeRecordInputMoney, normalizeRecordMoney } from '@/utils/money'
-import { getSplitError } from '@/utils/utils'
+import { getSettlementError, getSplitError } from '@/utils/utils'
 import { db, ensureDb } from '../db/client'
 import { notifyNewRecord } from './inbox'
 import {
@@ -71,7 +71,10 @@ function assertInput(input: RecordInput) {
   if (!input.participants?.length || !input.payers?.length || !input.divisions?.length) {
     throw createError({ statusCode: 400, message: '參與者或分帳資料不完整' })
   }
-  if (!input.isSettlement) {
+  if (input.isSettlement) {
+    const settlementError = getSettlementError(input.value)
+    if (settlementError) throw createError({ statusCode: 400, message: settlementError })
+  } else {
     const splitError = getSplitError({
       value: input.value,
       splitor: input.splitor,

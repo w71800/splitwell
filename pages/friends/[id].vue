@@ -17,6 +17,7 @@ import { friendRelationship } from '@/utils/utils'
 import { sumMoney } from '@/utils/money'
 import { useSettlementsStore, createSettlement } from '@/store/settlements'
 import Button from '@/components/Button.vue'
+import { useToast } from '@/utils/composable'
 
 const route = useRoute()
 const { id: friendId } = route.params
@@ -24,6 +25,7 @@ const { id: friendId } = route.params
 const settlementsStore = useSettlementsStore()
 const userDataStore = useUserDataStore()
 const recordsStore = useRecordsStore()
+const showToast = useToast()
 const displayRecords = computed(() => recordsStore.getRecordsByFriend(friendId as string))
 
 
@@ -43,6 +45,10 @@ const relationship = computed(() => {
 
 
 const handleSettleUp = () => {
+  if (relationship.value.settled) {
+    showToast('info', '已結清')
+    return
+  }
   let settlement = null
   settlementsStore.toggleSettlementEditor()
   if(balance.value <= 0) { // 如果我欠對方錢，則我結算
