@@ -262,6 +262,12 @@ input[type='number']
 .groups
   padding-bottom: 108px
 
+// Leave enough scroll space to move the final row above the fixed snowman.
+:is(.friends, .groups):has(> .season-snowman)
+  padding-bottom: calc(176px + env(safe-area-inset-bottom))
+  @media screen and (min-width: $layout_desktop)
+    padding-bottom: 88px
+
 @media screen and (min-width: $layout_desktop)
   html, body
     overflow: hidden

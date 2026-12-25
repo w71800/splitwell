@@ -8,6 +8,7 @@
 
 <template lang="pug">
 nav.navbar
+  SeasonNavSnow.nav-snow(:snowman="route.name === 'friends' || route.name === 'groups'")
   NuxtLink.navbar__brand(to="/friends" @mouseenter="brandMark?.play()")
     BrandMark.navbar__mark(ref="brandMark" mode="nav")
     span 分得好
@@ -52,6 +53,7 @@ let sharedFromPath: string | null = null
 </script>
 
 <script setup lang="ts">
+import SeasonNavSnow from '@/components/SeasonNavSnow.vue'
 import { christmas } from '@/composables/season'
 import { inject } from 'vue'
 import { useEditorStore } from '@/store/editor';
@@ -381,6 +383,8 @@ $nav-shift: 0.42s cubic-bezier(0.22, 1, 0.36, 1)
     color: $color_dark
 
 @media screen and (min-width: $layout_desktop)
+  .nav-snow
+    display: none
   .navbar
     top: 0
     bottom: 0

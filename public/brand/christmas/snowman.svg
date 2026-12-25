@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 160" width="144" height="160">
+<title>分得好・冬日雪人｜簡約版</title>
+<style>
+@media (prefers-reduced-motion: no-preference){
+.wave{transform-origin:48px 110px;animation:wave 8s ease-in-out infinite}
+.eyes{transform-origin:64px 63px;animation:blink 8s ease-in-out infinite}
+}
+@keyframes wave{0%{transform:rotate(0deg)}2.5%{transform:rotate(-6deg)}6.25%{transform:rotate(25deg)}9.375%{transform:rotate(9deg)}12.5%{transform:rotate(26deg)}15.625%{transform:rotate(10deg)}18.75%{transform:rotate(20deg)}23.75%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+@keyframes blink{0%{transform:scaleY(1)}4.375%{transform:scaleY(1)}5.625%{transform:scaleY(0.09)}6.875%{transform:scaleY(1)}56.875%{transform:scaleY(1)}58.125%{transform:scaleY(0.09)}59.375%{transform:scaleY(1)}100%{transform:scaleY(1)}}
+</style>
+<g stroke-linecap="round" stroke-linejoin="round">
+<g fill="none" stroke="#527D70" stroke-width="5">
+<path class="wave" d="M48 110Q26 104 19 82M24 94L12 90"/>
+<path d="M105 112L131 96M122 102L123 92"/>
+</g>
+<path fill="#FFFEFA" stroke="#527D70" stroke-width="4.5" d="M73 79C50 79 34 101 34 123Q34 148 73 148T112 123C112 101 96 79 73 79Z"/>
+<g transform="rotate(-7 70 63)">
+<circle cx="70" cy="60" r="30" stroke="#527D70" stroke-width="4.5" fill="#FFFEFA"/>
+<path fill="#2F604D" d="M39 45a31 28 0 0 1 62 0Z"/>
+<rect x="34" y="40" width="72" height="12" rx="6" fill="#2F604D"/>
+<g class="eyes" fill="#214638"><circle cx="53" cy="63" r="3.1"/><circle cx="77" cy="63" r="3.1"/></g>
+<path d="M64 68L54 71L64 73Z" stroke="#C57544" stroke-width="2" fill="#C57544"/>
+</g>
+<g fill="none" stroke="#A33E42" stroke-width="12">
+<path d="M91 88Q91 103 101 110"/>
+<path d="M46 86Q70 94 98 84"/>
+</g>
+</g></svg>

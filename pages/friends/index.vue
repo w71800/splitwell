@@ -72,9 +72,11 @@
     SeasonSnow
     UiIcon(name="members")
     p 目前尚未有好友
+  SeasonSnowman
 </template>
 
 <script setup lang="ts">
+import SeasonSnowman from '@/components/SeasonSnowman.vue'
 import type { FriendRequestView, User, UserSearchHit } from '@/types/types'
 import { useUserDataStore } from '@/store/userData'
 import { useNotificationsStore } from '@/store/notifications'

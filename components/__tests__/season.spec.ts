@@ -6,6 +6,8 @@ import { toastKey, type ToastMessage } from '@/utils/composable'
 import UiIcon from '../UiIcon.vue'
 import BrandMark from '../BrandMark.vue'
 import SeasonSettings from '../SeasonSettings.vue'
+import SeasonNavSnow from '../SeasonNavSnow.vue'
+import SeasonSnowman from '../SeasonSnowman.vue'
 import SeasonSnow from '../SeasonSnow.vue'
 import Toast from '../Toast.vue'
 
@@ -17,6 +19,32 @@ afterEach(() => {
 })
 
 describe('北歐森林聖誕', () => {
+  it('導覽積雪跨頁保留，只有指定列表會出現雪人', async () => {
+    themeChoice.value = 'christmas'
+    snowEnabled.value = false
+    const view = mount(SeasonNavSnow, { props: { snowman: false } })
+    expect(view.findAll('svg')).toHaveLength(2)
+    expect(view.find('img').exists()).toBe(false)
+    await view.setProps({ snowman: true })
+    expect(view.find('img.docked').exists()).toBe(true)
+    themeChoice.value = 'classic'
+    await nextTick()
+    expect(view.find('.snow-bank').exists()).toBe(false)
+    view.unmount()
+  })
+
+  it('雪人只在聖誕主題顯示，關閉飄雪仍保留裝飾', async () => {
+    themeChoice.value = 'christmas'
+    snowEnabled.value = false
+    const view = mount(SeasonSnowman)
+    expect(view.get('img').attributes('src')).toBe('/brand/christmas/snowman.svg')
+    expect(view.get('img').attributes('aria-hidden')).toBe('true')
+    themeChoice.value = 'classic'
+    await nextTick()
+    expect(view.find('img').exists()).toBe(false)
+    view.unmount()
+  })
+
   it('自動鎖定配色，手動選聖誕才可切換列表飄雪', async () => {
     const view = mount(SeasonSettings)
     const list = mount(SeasonSnow, { props: { ledger: true } })

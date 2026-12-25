@@ -21,9 +21,11 @@
       :name="group.name"
     )
   GroupCreator(v-if="isCreating" @close="isCreating = false")
+  SeasonSnowman
 </template>
 
 <script setup lang="ts">
+import SeasonSnowman from '@/components/SeasonSnowman.vue'
 import { useUserDataStore } from '@/store/userData'
 import { storeToRefs } from 'pinia'
 import GroupCreator from '@/components/GroupCreator.vue'
