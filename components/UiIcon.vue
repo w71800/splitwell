@@ -76,7 +76,8 @@ const props = defineProps<{
 const decoration = computed(() => {
   if (!props.festive || !christmas.value) return undefined
   switch (props.name) {
-    case 'members': return { file: 'hat', x: 3, y: -3, w: 14, h: 9, transform: 'rotate(9 4 -3)' }
+    case 'members': return { file: 'antlers', x: -1, y: -3, w: 18, h: 9, transform: undefined }
+    case 'group': return { file: 'hat', x: 14, y: -4.2, w: 12, h: 8, transform: 'rotate(12 18 3)' }
     case 'receipt': return { file: 'holly', x: 10.5, y: -3.4, w: 17, h: 13 }
     case 'bell': return { file: 'bow', x: 4, y: -3, w: 16, h: 11 }
   }

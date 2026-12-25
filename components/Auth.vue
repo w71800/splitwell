@@ -1,7 +1,7 @@
 <template lang="pug">
 #auth
   .logo(aria-label="分得好")
-    BrandMark.festive-logo(v-if="christmas" mode="nav")
+    BrandMark.festive-logo(v-if="christmas" mode="static")
     img(v-else src="/brand/mark-on-light.svg?v=a3-2" alt="分得好")
     p.tagline {{ brandTagline }}
     p.login-hint(v-if="loginHint && mode === 'login'" role="status") 請先登入以繼續。

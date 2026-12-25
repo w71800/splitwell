@@ -1,13 +1,15 @@
 <template lang="pug">
 .page
   section.panel
-    img.mark(src="/brand/mark-on-light.svg?v=a3-2" alt="")
+    BrandMark.mark(v-if="christmas" mode="static")
+    img.mark(v-else src="/brand/mark-on-light.svg?v=a3-2" alt="")
     h1 {{ brandName }}
     p.tagline {{ brandTagline }}
     p.version 版本 {{ appVersion }}
 </template>
 
 <script setup lang="ts">
+import { christmas } from '@/composables/season'
 import { brandName, brandTagline } from '@/utils/brand'
 
 const { appVersion } = useRuntimeConfig().public

@@ -71,10 +71,16 @@ describe('北歐森林聖誕', () => {
   it('三顆星在旋轉群組外，帳本維持原樣', async () => {
     themeChoice.value = 'christmas'
     const logo = mount(BrandMark, { props: { mode: 'loading' } })
+    expect(logo.get('image.hat').attributes('href')).toContain('hat.svg')
+    expect(logo.find('.contact').exists()).toBe(true)
     expect(logo.findAll('image.star')).toHaveLength(3)
     expect(logo.findAll('g image')).toHaveLength(0)
     const icon = mount(UiIcon, { props: { name: 'wallet', festive: true } })
     expect(icon.find('image').exists()).toBe(false)
+    await icon.setProps({ name: 'members' })
+    expect(icon.get('image').attributes('href')).toContain('antlers.svg')
+    await icon.setProps({ name: 'group' })
+    expect(icon.get('image').attributes('href')).toContain('hat.svg')
     await icon.setProps({ name: 'receipt' })
     expect(icon.get('image').attributes('href')).toContain('holly.svg')
     themeChoice.value = 'classic'

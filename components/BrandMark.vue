@@ -1,7 +1,7 @@
 <template lang="pug">
 svg.brand-mark(
   ref="mark"
-  :class="{ rotating: mode === 'loading' }"
+  :class="{ rotating: mode === 'loading', winter: christmas }"
   viewBox="0 0 160 160"
   aria-hidden="true"
   focusable="false"
@@ -9,7 +9,8 @@ svg.brand-mark(
   g.halves
     path.left(d="M74 29 A44 44 0 0 0 74 117 Z")
     path.right(d="M86 43 A44 44 0 0 1 86 131 Z")
-  image.hat(v-if="christmas && mode === 'nav'" href="/brand/christmas/hat.svg" x="0" y="0" width="86" height="57" transform="translate(87 0) rotate(22)")
+  ellipse.contact(v-if="christmas && mode === 'loading'" cx="116" cy="46" rx="21" ry="4" transform="rotate(22 116 46)")
+  image.hat(v-if="christmas" href="/brand/christmas/hat.svg" x="85" y="-5" width="86" height="57")
   template(v-if="christmas && mode === 'loading'")
     image.star(v-for="(star, i) in stars" :key="i" href="/brand/christmas/star.svg" :x="star.x" :y="star.y" :width="star.w" :height="star.w * 1.25" :style="{ animationDelay: -i * 0.65 + 's' }")
 </template>
@@ -19,7 +20,7 @@ import { onMounted, ref } from 'vue'
 import { christmas } from '@/composables/season'
 
 const stars = [{ x: 20, y: 21, w: 16 }, { x: 125, y: 112, w: 16 }, { x: 130, y: 41, w: 10 }]
-const props = defineProps<{ mode: 'nav' | 'loading' }>()
+const props = defineProps<{ mode: 'nav' | 'loading' | 'static' }>()
 const mark = ref<SVGSVGElement | null>(null)
 
 function play() {
@@ -53,7 +54,13 @@ defineExpose({ play })
   overflow: visible
 .hat
   transform-box: fill-box
-  transform-origin: center bottom
+  transform-origin: 36% 85%
+  transform: rotate(22deg)
+.contact
+  pointer-events: none
+  fill: #14231f55
+  filter: blur(2px)
+  opacity: .6
 .hat, .star
   pointer-events: none
 
@@ -74,6 +81,16 @@ defineExpose({ play })
 
 @media (prefers-reduced-motion: no-preference)
   .rotating
+    &.winter
+      --cycle: 1.85s
+      .halves
+        animation: winter-turn var(--cycle) infinite
+      path
+        animation: none
+      .hat
+        animation: jump var(--cycle) infinite
+      .contact
+        animation: contact var(--cycle) infinite
     .star
       animation: twinkle 1.9s ease-in-out infinite
     .halves
@@ -103,4 +120,57 @@ defineExpose({ play })
     transform: translateX(0)
   46%
     transform: translateX(var(--shift))
+
+@keyframes winter-turn
+  0%
+    transform: rotate(0)
+    animation-timing-function: ease-in
+  16%
+    transform: rotate(14deg)
+    animation-timing-function: cubic-bezier(.32,.08,.54,1)
+  73%, 100%
+    transform: rotate(360deg)
+
+@keyframes jump
+  0%, 96%, 100%
+    transform: translateY(0) rotate(22deg) scale(1)
+  5%
+    transform: rotate(20deg)
+    animation-timing-function: ease-in-out
+  14%
+    transform: translateY(6%) rotate(28deg) scale(1.15,.66)
+    animation-timing-function: ease-in
+  18%
+    transform: translateY(-9%) rotate(15deg) scale(.84,1.27)
+    animation-timing-function: cubic-bezier(.32,.66,.64,1)
+  45%
+    transform: translateY(-198%) rotate(-6deg) scale(1.04,.97)
+    animation-timing-function: cubic-bezier(.36,0,.68,.34)
+  73%
+    transform: translateY(0) rotate(22deg) scale(.91,1.14)
+    animation-timing-function: ease-out
+  76%
+    transform: translateY(6%) rotate(26deg) scale(1.16,.68)
+    animation-timing-function: ease-in
+  79%
+    transform: translateY(-3%) rotate(20deg) scale(.94,1.12)
+    animation-timing-function: ease-out
+  84%
+    transform: translateY(-23%) rotate(16deg) scale(1)
+    animation-timing-function: ease-in
+  89%
+    transform: rotate(22deg) scale(1)
+    animation-timing-function: ease-out
+  91%
+    transform: rotate(23deg) scale(1.06,.91)
+  94%
+    transform: rotate(21deg) scale(.99,1.03)
+
+@keyframes contact
+  0%, 14%, 73%, 78%, 90%, 100%
+    opacity: .6
+  23%, 64%
+    opacity: 0
+  84%
+    opacity: .18
 </style>

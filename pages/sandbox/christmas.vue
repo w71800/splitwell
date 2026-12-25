@@ -29,7 +29,7 @@ import { useToast } from '@/utils/composable'
 
 definePageMeta({ layout: false })
 
-const icons = [['wallet', '帳本'], ['members', '朋友'], ['receipt', '帳目總表'], ['bell', '通知'], ['settings', '設定']] as const
+const icons = [['wallet', '帳本'], ['members', '朋友'], ['group', '群組'], ['receipt', '帳目總表'], ['bell', '通知'], ['settings', '設定']] as const
 const showToast = useToast()
 function settle() {
   showToast('success', '已完成結算')
@@ -79,7 +79,7 @@ p
   background: var(--sw-selected)
   display: grid
   justify-items: center
-  padding: 24px 0
+  padding: 86px 0 24px
   overflow: hidden
   img
     position: absolute

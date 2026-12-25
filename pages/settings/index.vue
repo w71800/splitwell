@@ -5,6 +5,7 @@
       .avatar
         .img__wrapper
           img(:src="avatar ?? '/avatars/default.png'" alt="")
+        img.avatar-hat(v-if="christmas" src="/brand/christmas/hat.svg" alt="" draggable="false")
         button.icon-button.avatar-edit(type="button" aria-label="更換頭貼" @click="pickAvatar")
           UiIcon(name="camera")
       input.file(
@@ -79,6 +80,7 @@
 </template>
 
 <script setup lang="ts">
+import { christmas } from '@/composables/season'
 import { askUser, showNotice } from '@/utils/feedback'
 import { useRouter } from 'vue-router'
 import { useUserDataStore } from '@/store/userData'
@@ -269,6 +271,15 @@ h1
   position: relative
   width: 112px
   margin: 0 auto
+
+.avatar-hat
+  position: absolute
+  width: 70%
+  left: 45%
+  top: -36%
+  transform-origin: 36% 85%
+  transform: rotate(24deg)
+  pointer-events: none
 
 .img__wrapper
   +block_size(112px)
