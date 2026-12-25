@@ -1,5 +1,6 @@
 <template lang="pug">
 .groups(:class="{ 'groups--empty': !groups?.length }")
+  SeasonSnow(ledger)
   .groups__header
     button.add(
       type="button"
@@ -9,7 +10,6 @@
     )
       UiIcon(name="group-add")
   .empty(v-if="!groups?.length")
-    SeasonSnow
     UiIcon(name="group")
     p 目前尚未有群組
   .groups__list(v-if="groups?.length")
@@ -25,6 +25,7 @@
 </template>
 
 <script setup lang="ts">
+import SeasonSnow from '@/components/SeasonSnow.vue'
 import SeasonSnowman from '@/components/SeasonSnowman.vue'
 import { useUserDataStore } from '@/store/userData'
 import { storeToRefs } from 'pinia'

@@ -262,8 +262,15 @@ input[type='number']
 .groups
   padding-bottom: 108px
 
+// Keep the snow field tall enough even when the list has only one row.
+main > :is(.friends, .groups, .page):has(> .snow.ledger):has(> .season-snowman)
+  min-height: 100vh
+  min-height: 100dvh
+  @media screen and (min-width: $layout_desktop)
+    min-height: 100%
+
 // Leave enough scroll space to move the final row above the fixed snowman.
-:is(.friends, .groups):has(> .season-snowman)
+main > :is(.friends, .groups, .page):has(> .season-snowman)
   padding-bottom: calc(176px + env(safe-area-inset-bottom))
   @media screen and (min-width: $layout_desktop)
     padding-bottom: 88px

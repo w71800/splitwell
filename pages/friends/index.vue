@@ -1,5 +1,6 @@
 <template lang="pug">
 .friends(:class="{ 'friends--empty': !people.length }")
+  SeasonSnow(ledger)
   .friends__panel
     .search(ref="searchRef")
       .search-row
@@ -69,13 +70,13 @@
           strong {{ person.name }}
           span.status 等待同意
   .empty(v-if="!people.length")
-    SeasonSnow
     UiIcon(name="members")
     p 目前尚未有好友
   SeasonSnowman
 </template>
 
 <script setup lang="ts">
+import SeasonSnow from '@/components/SeasonSnow.vue'
 import SeasonSnowman from '@/components/SeasonSnowman.vue'
 import type { FriendRequestView, User, UserSearchHit } from '@/types/types'
 import { useUserDataStore } from '@/store/userData'

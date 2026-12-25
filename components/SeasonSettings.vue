@@ -8,6 +8,9 @@ section.appearance(aria-label="外觀設定")
   .themes(role="group" aria-label="主題配色" :class="{ muted: automatic }")
     button(v-for="theme in themes" :key="theme.id" type="button" :disabled="automatic" :aria-pressed="active === theme.id" @click="chooseTheme(theme.id)")
       span.swatch(:class="theme.id" aria-hidden="true")
+        svg.snowdrift(v-if="theme.id === 'christmas'" viewBox="0 -3 70 70" focusable="false")
+          path(d="M-1 51Q9 43 22 51T46 50Q59 43 71 50V71H-1Z" fill="#E4EEE9" stroke="#BFD3BF")
+          path(d="M-1 57Q14 50 30 56T54 55Q63 51 71 55V71H-1Z" fill="#FFFFFF" stroke="#CDDFD7")
         img(:src="theme.icon" alt="")
         span.tick(v-if="active === theme.id") ✓
       | {{ theme.label }}
@@ -95,6 +98,14 @@ const themes = [
     box-shadow: inset 0 0 0 1px #C9A66388
     img
       width: 72%
+      transform: translateY(-4px)
+  .snowdrift
+    position: absolute
+    inset: 1px
+    width: 70px
+    height: 70px
+    clip-path: circle(50%)
+    pointer-events: none
   .tick
     position: absolute
     bottom: -4px

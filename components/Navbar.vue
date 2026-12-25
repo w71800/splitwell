@@ -8,7 +8,7 @@
 
 <template lang="pug">
 nav.navbar
-  SeasonNavSnow.nav-snow(:snowman="route.name === 'friends' || route.name === 'groups'")
+  SeasonNavSnow.nav-snow(:snowman="isMainTab")
   NuxtLink.navbar__brand(to="/friends" @mouseenter="brandMark?.play()")
     BrandMark.navbar__mark(ref="brandMark" mode="nav")
     span 分得好
@@ -86,6 +86,10 @@ const navItems = computed<NavItem[]>(() => [
   { name: '帳目總表', path: '/records', icon: 'receipt' },
   { name: '設定', path: '/settings', icon: 'settings' },
 ])
+
+const isMainTab = computed(() => navItems.value.some(item =>
+  !item.spacer && item.path === route.path.replace(/\/$/, '')
+))
 
 const isActive = (pathString?: string) => !!pathString && route.path.includes(pathString)
 

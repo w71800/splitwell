@@ -8,9 +8,12 @@
     Record(v-for="record in displayRecords" :key="record.id" :record="record")
   .no-records(v-else)
     .text 目前無帳目紀錄
+  SeasonSnowman
 </template>
 
 <script setup lang="ts">
+import SeasonSnow from '@/components/SeasonSnow.vue'
+import SeasonSnowman from '@/components/SeasonSnowman.vue'
 import { useRecordsStore } from '@/store/records'
 import { filterRecords } from '@/utils/utils'
 import { ref, provide, inject } from 'vue'

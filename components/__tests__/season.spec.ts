@@ -19,7 +19,7 @@ afterEach(() => {
 })
 
 describe('北歐森林聖誕', () => {
-  it('導覽積雪跨頁保留，只有指定列表會出現雪人', async () => {
+  it('導覽積雪跨頁保留，只有主分頁會出現雪人', async () => {
     themeChoice.value = 'christmas'
     snowEnabled.value = false
     const view = mount(SeasonNavSnow, { props: { snowman: false } })
@@ -117,6 +117,22 @@ describe('北歐森林聖誕', () => {
     expect(logo.find('image').exists()).toBe(false)
     icon.unmount()
     logo.unmount()
+  })
+
+  it('主分頁整欄飄雪隨主題與飄雪偏好即時切換', async () => {
+    themeChoice.value = 'classic'
+    const view = mount(SeasonSnow, { props: { ledger: true } })
+    expect(view.find('.snow').exists()).toBe(false)
+    themeChoice.value = 'christmas'
+    await nextTick()
+    expect(view.get('.snow.ledger').attributes('aria-hidden')).toBe('true')
+    snowEnabled.value = false
+    await nextTick()
+    expect(view.find('.snow').exists()).toBe(false)
+    snowEnabled.value = true
+    await nextTick()
+    expect(view.findAll('.field')).toHaveLength(1)
+    view.unmount()
   })
 
   it('雪可關閉，經典模式不發射彩紙', async () => {

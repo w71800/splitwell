@@ -1,5 +1,6 @@
 <template lang="pug">
 .page
+  SeasonSnow(ledger)
   .settings
     .profile
       .avatar
@@ -77,9 +78,12 @@
     @cancel="closeCrop"
     @confirm="saveAvatar"
   )
+  SeasonSnowman
 </template>
 
 <script setup lang="ts">
+import SeasonSnow from '@/components/SeasonSnow.vue'
+import SeasonSnowman from '@/components/SeasonSnowman.vue'
 import { christmas } from '@/composables/season'
 import { askUser, showNotice } from '@/utils/feedback'
 import { useRouter } from 'vue-router'
