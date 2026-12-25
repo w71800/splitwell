@@ -1,4 +1,4 @@
-import type { AdminUser, AppNotification, FriendRequestView, Group, Record, User, UserSearchHit } from '@/types/types'
+import type { AdminGroupOption, AdminLedgerPage, AdminLedgerQuery, AdminUser, AppNotification, FriendRequestView, Group, Record, User, UserSearchHit } from '@/types/types'
 import { normalizeRecordInputMoney, normalizeRecordMoney } from '@/utils/money'
 import useAuth from '@/composables/auth'
 import { finishDialog, loginHint, showNotice } from '@/utils/feedback'
@@ -247,6 +247,22 @@ const dismissPrompt = (promptId: string) => {
 
 const fetchAdminUsers = () => request<AdminUser[]>('/api/admin/users')
 
+const fetchAdminGroups = () => request<AdminGroupOption[]>('/api/admin/groups')
+
+const fetchAdminRecords = (query: AdminLedgerQuery = {}) => {
+  const params = new URLSearchParams()
+  if (query.userId) params.set('userId', query.userId)
+  if (query.groupId) params.set('groupId', query.groupId)
+  if (query.type && query.type !== 'all') params.set('type', String(query.type))
+  if (query.q) params.set('q', query.q)
+  if (query.from) params.set('from', query.from)
+  if (query.to) params.set('to', query.to)
+  if (query.page) params.set('page', String(query.page))
+  if (query.pageSize) params.set('pageSize', String(query.pageSize))
+  const suffix = params.toString()
+  return request<AdminLedgerPage>(`/api/admin/records${suffix ? `?${suffix}` : ''}`)
+}
+
 const updateAdminUser = (id: string, input: { email: string, displayName: string }) => {
   return request<AdminUser>(`/api/admin/users/${id}`, {
     method: 'PATCH',
@@ -322,6 +338,8 @@ export {
   fetchDismissedPrompts,
   dismissPrompt,
   fetchAdminUsers,
+  fetchAdminGroups,
+  fetchAdminRecords,
   updateAdminUser,
   updateAdminUserRole,
   createAdminResetCode,

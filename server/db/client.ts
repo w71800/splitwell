@@ -77,12 +77,17 @@ export async function ensureDb() {
     await migrateD1(database)
     return
   }
+  if (localDb) return
   if (import.meta.preset !== 'cloudflare-pages') {
     const { getFileDb } = await import('./sqlite-file')
     localDb ??= await getFileDb()
     return
   }
   throw new Error('找不到 D1 binding DB')
+}
+
+export function setLocalDatabaseForTests(database: AppDatabase | undefined) {
+  localDb = database
 }
 
 export const db = new Proxy({} as AppDatabase, {
