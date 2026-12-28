@@ -77,7 +77,9 @@ export const useEditorStore = defineStore('editor', {
   actions: {
     // 編輯器一律改副本，取消或送出失敗時，帳目列表不會被改到
     setRecord(record: Record | null = null) {
-      this.record = record ? deepClone(record) : createEmptyRecord()
+      this.record = record
+        ? normalizeRecordMoney(deepClone(record))
+        : createEmptyRecord()
     },
     saveDivisions() {
       this.record.divisions = this.divisionsMapper[this.currentSplitor.toLowerCase() as keyof DivisionMapper]
@@ -97,6 +99,7 @@ export const useEditorStore = defineStore('editor', {
     prepareRecordForSubmit() {
       this.record = normalizeRecordMoney({
         ...this.record,
+        currency: this.record.currency,
         value: this.record.value == null ? this.record.value : roundMoney(Number(this.record.value)),
         payers: {
           ...this.record.payers,

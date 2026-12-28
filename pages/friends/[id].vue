@@ -13,9 +13,9 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useRecordsStore } from '@/store/records'
 import { useUserDataStore } from '@/store/userData'
-import { friendRelationship } from '@/utils/utils'
-import { sumMoney } from '@/utils/money'
-import { useSettlementsStore, createSettlement } from '@/store/settlements'
+import { friendRelationshipByCurrency } from '@/utils/utils'
+import { collectSubjectBalances } from '@/utils/DebtsTracker'
+import { useSettlementsStore, settlementFromBalance, unsettledBalances } from '@/store/settlements'
 import Button from '@/components/Button.vue'
 import { useToast } from '@/utils/composable'
 
@@ -31,32 +31,25 @@ const displayRecords = computed(() => recordsStore.getRecordsByFriend(friendId a
 
 const { id: userId, friends } = storeToRefs(userDataStore)
 const friend = computed(() => friends.value?.find(item => item.id === friendId))
-const balance = computed(() => sumMoney(displayRecords.value.map(record => {
-  return recordsStore.createDebtTracker(record.id).getBalance(friendId as string)
-})))
+const balances = computed(() => collectSubjectBalances(userId.value, displayRecords.value, friendId as string))
 const relationship = computed(() => {
-  const summary = friendRelationship(balance.value, friend.value?.displayName ?? '對方')
-  return {
-    text: summary.text,
-    amount: summary.amount,
-    settled: summary.settled
-  }
+  return friendRelationshipByCurrency(balances.value, friend.value?.displayName ?? '對方')
 })
 
 
 const handleSettleUp = () => {
-  if (relationship.value.settled) {
+  const pending = unsettledBalances(balances.value)
+  if (!pending.length) {
     showToast('info', '已結清')
     return
   }
-  let settlement = null
   settlementsStore.toggleSettlementEditor()
-  if(balance.value <= 0) { // 如果我欠對方錢，則我結算
-    settlement = createSettlement(userId.value, friendId as string, balance.value)
-  } else { // 如果對方欠我錢，則對方結算
-    settlement = createSettlement(friendId as string, userId.value, balance.value)
-  }
-  settlementsStore.addSettlement(settlement)
+  const first = pending[0]
+  const draft = settlementFromBalance(userId.value, friendId as string, first)
+  settlementsStore.addSettlement({
+    ...draft,
+    balances: pending
+  })
 }
 
 // 可以考慮添加一個緩存機制

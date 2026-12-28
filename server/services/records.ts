@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray } from 'drizzle-orm'
 import { createError } from 'h3'
 import type { Group, Record as SplitRecord, User } from '@/types/types'
+import { isCurrencyCode, isSupportedCurrencyInput, normalizeCurrency } from '@/utils/currency'
 import { normalizeRecordInputMoney, normalizeRecordMoney } from '@/utils/money'
 import { getSettlementError, getSplitError } from '@/utils/utils'
 import { db, ensureDb } from '../db/client'
@@ -48,8 +49,18 @@ function toUser(row: UserRow): User {
   }
 }
 
+function assertCurrency(currency: unknown) {
+  if (currency == null || (typeof currency === 'string' && currency.trim() === '')) return
+  if (typeof currency !== 'string' || !isCurrencyCode(currency.trim().toUpperCase())) {
+    throw createError({ statusCode: 400, message: '幣別不正確' })
+  }
+}
+
 function normalizeInput(input: RecordInput): RecordInput {
-  return normalizeRecordInputMoney(input)
+  const currency = input?.currency == null || String(input.currency).trim() === ''
+    ? 'TWD'
+    : String(input.currency).trim().toUpperCase()
+  return normalizeRecordInputMoney({ ...input, currency })
 }
 
 function assertInput(input: RecordInput) {
@@ -59,9 +70,10 @@ function assertInput(input: RecordInput) {
   if (typeof input.value !== 'number' || Number.isNaN(input.value)) {
     throw createError({ statusCode: 400, message: '金額不正確' })
   }
-  if (!CURRENCIES.includes(input.currency as typeof CURRENCIES[number])) {
+  if (!isSupportedCurrencyInput(input.currency) || !CURRENCIES.includes(normalizeCurrency(input.currency) as typeof CURRENCIES[number])) {
     throw createError({ statusCode: 400, message: '幣別不正確' })
   }
+  input.currency = normalizeCurrency(input.currency)
   if (!SPLITORS.includes(input.splitor as typeof SPLITORS[number])) {
     throw createError({ statusCode: 400, message: '分帳方式不正確' })
   }
@@ -145,6 +157,7 @@ async function replaceRecordChildren(executor: Pick<typeof db, 'insert' | 'delet
 
 export async function createRecord(userId: string, rawInput: RecordInput) {
   await ensureDb()
+  assertCurrency(rawInput?.currency)
   const input = normalizeInput(rawInput)
   assertInput(input)
   if (!input.participants.some(participant => participant.userId === userId)) {
@@ -189,6 +202,7 @@ export async function createRecord(userId: string, rawInput: RecordInput) {
 
 export async function updateRecord(userId: string, recordId: string, rawInput: RecordInput) {
   await ensureDb()
+  assertCurrency(rawInput?.currency)
   const input = normalizeInput(rawInput)
   assertInput(input)
   await assertParticipant(userId, recordId)
@@ -322,7 +336,7 @@ export async function listRecords(userId: string): Promise<Array<Omit<SplitRecor
       id: record.id,
       title: record.title,
       value: record.value,
-      currency: record.currency,
+      currency: normalizeCurrency(record.currency),
       fullDate: record.fullDate,
       createdAt: record.createdAt,
       splitor: record.splitor as SplitRecord['splitor'],

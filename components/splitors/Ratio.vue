@@ -6,7 +6,7 @@
         .avatar
           img(:src="division.avatar ? division.avatar : '/avatars/default.png'")
         .name {{ division.displayName }}
-          .value-hinter ${{ hinterValue(division.id) }}
+          .value-hinter {{ hinterValue(division.id) }}
         .input_wrapper
           input(type='number' name='division' placeholder='1' v-model="divisions[index].value")
           label(for="division") 份
@@ -21,7 +21,7 @@ import { ref, watch, computed } from 'vue'
 import { useEditorStore } from '@/store/editor'
 import { storeToRefs } from 'pinia'
 import type { Division } from '@/types/types'
-import { formatTwd } from '@/utils/money'
+import { formatMoney } from '@/utils/currency'
 import { splitors } from '@/utils/utils'
 
 const editorStore = useEditorStore()
@@ -46,7 +46,7 @@ const previewShares = computed(() => {
   })
   return Object.fromEntries(shares.map(share => [share.id, share.shouldPay]))
 })
-const hinterValue = (id: string) => formatTwd(previewShares.value[id] ?? 0)
+const hinterValue = (id: string) => formatMoney(previewShares.value[id] ?? 0, record.value.currency)
 
 watch(
   () => [ record.value.participants, record.value.value ], 

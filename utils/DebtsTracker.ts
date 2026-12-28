@@ -1,4 +1,5 @@
-import type { Record } from '@/types/types'
+import type { CurrencyBalance, CurrencyCode, Record } from '@/types/types'
+import { addCurrencyValue, currencyMapToBalances, emptyCurrencyMap, normalizeCurrency } from './currency'
 import { roundMoney } from './money'
 import { getDebts } from './utils'
 
@@ -6,9 +7,11 @@ import { getDebts } from './utils'
 class DebtsTracker {
   debts: Map<string, number>
   userId: string
+  currency: CurrencyCode
 
   constructor(userId: string, record: Record) {
     this.userId = userId
+    this.currency = normalizeCurrency(record.currency)
     this.debts = new Map()
     getDebts(record).forEach( item => {
       const { 
@@ -40,6 +43,26 @@ class DebtsTracker {
     const shouldPay = this.getDebt(this.userId, subjectId)
     return roundMoney(shouldGet + shouldPay)
   }
+
+  public getCurrencyBalance(subjectId: string): CurrencyBalance {
+    return {
+      currency: this.currency,
+      value: this.getBalance(subjectId)
+    }
+  }
+}
+
+export function collectSubjectBalances(
+  userId: string,
+  records: Record[],
+  subjectId: string
+): CurrencyBalance[] {
+  const totals = emptyCurrencyMap()
+  for (const record of records) {
+    const tracker = new DebtsTracker(userId, record)
+    addCurrencyValue(totals, tracker.currency, tracker.getBalance(subjectId))
+  }
+  return currencyMapToBalances(totals, { includeSettled: true })
 }
 
 export default DebtsTracker

@@ -7,6 +7,7 @@ import type {
   AdminRecordParticipantShare,
   Record as SplitRecord
 } from '@/types/types'
+import { normalizeCurrency } from '@/utils/currency'
 import { roundMoney } from '@/utils/money'
 import { getDebts } from '@/utils/utils'
 import { db, ensureDb } from '../db/client'
@@ -225,7 +226,7 @@ async function hydrateRecords(recordRows: Array<typeof records.$inferSelect>): P
       title: record.title,
       note: null,
       value: Number(record.value),
-      currency: record.currency,
+      currency: normalizeCurrency(record.currency),
       splitor: record.splitor as SplitRecord['splitor'],
       fullDate: record.fullDate,
       createdAt: record.createdAt,
@@ -262,7 +263,7 @@ function toSplitRecord(
     id: record.id,
     title: record.title,
     value: Number(record.value),
-    currency: record.currency,
+    currency: normalizeCurrency(record.currency),
     fullDate: new Date(record.fullDate),
     createdAt: record.createdAt,
     splitor: record.splitor as SplitRecord['splitor'],

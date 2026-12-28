@@ -4,6 +4,13 @@ export const SETTLED_THRESHOLD = 0.05
 
 const REMAINDER_EPSILON = 1e-8
 
+function normalizeRecordCurrency(value: unknown): 'TWD' | 'JPY' | 'USD' {
+  if (typeof value !== 'string') return 'TWD'
+  const trimmed = value.trim().toUpperCase()
+  if (trimmed === 'JPY' || trimmed === 'USD' || trimmed === 'TWD') return trimmed
+  return 'TWD'
+}
+
 export function roundMoney(amount: number): number {
   if (!Number.isFinite(amount)) return 0
   const sign = amount < 0 ? -1 : 1
@@ -90,12 +97,17 @@ export function normalizeRecordMoney<T extends {
   value: number | null
   splitor: string
   isSettlement?: boolean
+  currency?: string
   payers: MoneyPayer
   divisions: MoneyDivision[]
 }>(record: T): T {
   const roundDivisions = shouldRoundDivisionValues(record.splitor, record.isSettlement)
+  const currency = 'currency' in record
+    ? normalizeRecordCurrency((record as { currency?: unknown }).currency)
+    : undefined
   return {
     ...record,
+    ...(currency ? { currency } : {}),
     value: record.value == null ? record.value : roundMoney(Number(record.value)),
     payers: {
       ...record.payers,
@@ -112,12 +124,17 @@ export function normalizeRecordInputMoney<T extends {
   value: number
   splitor: string
   isSettlement?: boolean
+  currency?: string
   payers: { paid: number }[]
   divisions: { value: number }[]
 }>(input: T): T {
   const roundDivisions = shouldRoundDivisionValues(input.splitor, input.isSettlement)
+  const currency = 'currency' in input
+    ? normalizeRecordCurrency((input as { currency?: unknown }).currency)
+    : undefined
   return {
     ...input,
+    ...(currency ? { currency } : {}),
     value: roundMoney(Number(input.value)),
     payers: input.payers.map(payer => ({
       ...payer,

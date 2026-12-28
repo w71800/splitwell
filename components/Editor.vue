@@ -54,6 +54,7 @@ onUnmounted(() => {
   top: 0
   background-color: #fff
   pointer-events: none
+  overflow: hidden
 .scroll-container
   height: 100%
 .scroll-contents

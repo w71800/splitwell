@@ -6,7 +6,7 @@
  * - 摘要的內容值，跟個別 Record 的值總和對不起來。應該是因為 Record 所顯示的債務為在該項可以取回或欠款的數值，並非針對該朋友
  */
 
-import type { Record, Division, Debt, Summary } from '@/types/types'
+import type { CurrencyBalance, CurrencyCode, Record, Division, Debt, Summary, SummaryItem } from '@/types/types'
 import {
   amountsMatch,
   normalizeRecordMoney,
@@ -14,6 +14,12 @@ import {
   SETTLED_THRESHOLD,
   splitByLargestRemainder
 } from '@/utils/money'
+import {
+  formatDirectedBalances,
+  isSettledAmount,
+  mergeCurrencyBalances,
+  normalizeCurrency
+} from '@/utils/currency'
 
 
 /**
@@ -220,7 +226,7 @@ export const getDebts = (record: Record, userId?: string): Debt[] => {
 
   
   // 先計算每一個參與者的 shouldPay
-  const owes: Omit<Debt, 'creditor' | 'debt'>[] = splitors[splitor](normalized)
+  const owes = splitors[splitor](normalized)
 
   // 計算每一個參與者的債務狀態。正值為可以得到（債權人），負值為需要支付（債務人）
   debts = owes.map(owe => {
@@ -232,6 +238,7 @@ export const getDebts = (record: Record, userId?: string): Debt[] => {
     return {
       ...owe,
       debt: debtValue,
+      currency: normalizeCurrency(normalized.currency),
       creditor: {
         id: payers.id,
         displayName: payers.displayName,
@@ -285,105 +292,69 @@ export const getSummary = (records: Record[], userId: string): Summary => {
   }
 }
 
-
-function getTotalSummary(debts: Debt[], userId: string): {
-  id: string,
-  displayName: string, 
-  status: DebtStatus, 
-  value: number
-}[]{
-  const temp = debts.reduce((acc, debt) => {
-    const { displayName, debt: debtValue, id } = debt
-    const isExist = acc.find(item => item.displayName === displayName)
-    if (isExist) {
-      isExist.value = roundMoney(isExist.value + debtValue)
-    } else {
-      acc.push({
-        id: id,
-        displayName,
-        value: roundMoney(debtValue)
-      })
-    }
-    return acc
-  }, [] as { id: string, displayName: string, value: number }[])
-
-  const summary = temp.map(obj => {
-    let status: DebtStatus
-    const value = roundMoney(obj.value)
-
-    if (value > SETTLED_THRESHOLD) {
-      status = DebtStatus.Receivable
-    } else if (value < -SETTLED_THRESHOLD) {
-      status = DebtStatus.Payable
-    } else {
-      status = DebtStatus.Settled
-    }
-    return { ...obj, value: roundMoney(obj.value), status }
-  })
-  
-  return summary
+function debtStatusOf(value: number): DebtStatus {
+  if (value > SETTLED_THRESHOLD) return DebtStatus.Receivable
+  if (value < -SETTLED_THRESHOLD) return DebtStatus.Payable
+  return DebtStatus.Settled
 }
 
-function getPartialSummary(debts: Debt[], userId: string): {
-  id: string
-  displayName: string
-  status: DebtStatus
-  value: number
-}[]{
-  let summary: {
-    id: string
-    displayName: string
-    value: number
-  }[] = []
-  
-  // 使用者為 creditor 的 debts
+function summarizePersonBalances(
+  id: string,
+  displayName: string,
+  balances: CurrencyBalance[]
+): SummaryItem {
+  const merged = mergeCurrencyBalances(balances)
+  const directed = formatDirectedBalances(merged)
+  const primary = merged.find(item => !isSettledAmount(item.value)) ?? merged[0]
+  const value = primary ? roundMoney(primary.value) : 0
+  let status = DebtStatus.Settled
+  if (!directed.settled) {
+    if (directed.receivableText && !directed.payableText) status = DebtStatus.Receivable
+    else if (directed.payableText && !directed.receivableText) status = DebtStatus.Payable
+    else status = debtStatusOf(value)
+  }
+  return {
+    id,
+    displayName,
+    status,
+    value,
+    currency: primary?.currency ?? 'TWD',
+    balances: merged
+  }
+}
+
+function getTotalSummary(debts: Debt[], userId: string): SummaryItem[] {
+  const people = new Map<string, { id: string, displayName: string, balances: CurrencyBalance[] }>()
+
+  for (const debt of debts) {
+    const current = people.get(debt.id) ?? { id: debt.id, displayName: debt.displayName, balances: [] }
+    current.balances.push({ currency: debt.currency, value: debt.debt })
+    people.set(debt.id, current)
+  }
+
+  return [...people.values()].map(person => summarizePersonBalances(person.id, person.displayName, person.balances))
+}
+
+function getPartialSummary(debts: Debt[], userId: string): SummaryItem[] {
+  const people = new Map<string, { id: string, displayName: string, balances: CurrencyBalance[] }>()
+
+  const add = (id: string, displayName: string, currency: CurrencyCode, value: number) => {
+    const current = people.get(id) ?? { id, displayName, balances: [] }
+    current.balances.push({ currency, value })
+    people.set(id, current)
+  }
+
   const creditorDebts = debts.filter(debt => debt.creditor.id === userId && debt.id !== userId)
   creditorDebts.forEach(debt => {
-    const { displayName, debt: debtValue, id } = debt
-    
-    const isExist = summary.find(item => item.displayName === displayName)
-    if(isExist) {
-      isExist.value = roundMoney(isExist.value + (-1 * debtValue))
-    } else {
-      summary.push({
-        id,
-        displayName,
-        value: roundMoney(-1 * debtValue)
-      })
-    }
+    add(debt.id, debt.displayName, debt.currency, roundMoney(-1 * debt.debt))
   })
-  // 使用者為 debtor 的 debts
+
   const debtorDebts = debts.filter(debt => debt.id === userId && debt.creditor.id !== userId)
   debtorDebts.forEach(debt => {
-    const { displayName, debt: debtValue, id, creditor } = debt
-    const isExist = summary.find(item => item.displayName === creditor.displayName)
-    if(isExist) {
-      isExist.value = roundMoney(isExist.value + debtValue)
-    } else {
-      summary.push({
-        id,
-        displayName,
-        value: roundMoney(debtValue)
-      })
-    }
+    add(debt.creditor.id, debt.creditor.displayName, debt.currency, roundMoney(debt.debt))
   })
 
-  const partialSummary = summary.map(obj => {
-    let status: DebtStatus
-
-    const value = roundMoney(obj.value)
-    if (value > SETTLED_THRESHOLD) {
-      status = DebtStatus.Receivable
-    } else if (value < -SETTLED_THRESHOLD) {
-      status = DebtStatus.Payable
-    } else {
-      status = DebtStatus.Settled
-    }
-
-    return { ...obj, value, status }
-  })
-
-  return partialSummary
+  return [...people.values()].map(person => summarizePersonBalances(person.id, person.displayName, person.balances))
 }
 
 export function getComplement(source: any[], target: any[]): any[] {
@@ -394,6 +365,14 @@ export enum DebtStatus {
   Receivable = '應收',
   Payable = '應付',
   Settled = '無欠款'
+}
+
+export interface FriendRelationshipView {
+  text: string
+  amount: number | null
+  amountText: string | null
+  settled: boolean
+  lines: { text: string, amountText: string }[]
 }
 
 // 好友頁的總摘要。正值是對方欠我，負值是我欠對方。
@@ -411,6 +390,42 @@ export function friendRelationship(balance: number, friendName: string): {
     return { text: `你應付${name}`, amount: roundMoney(-rounded), settled: false }
   }
   return { text: DebtStatus.Settled, amount: null, settled: true }
+}
+
+export function friendRelationshipByCurrency(
+  balances: CurrencyBalance[],
+  friendName: string
+): FriendRelationshipView {
+  const name = friendName.trim() || '對方'
+  const directed = formatDirectedBalances(balances)
+  if (directed.settled) {
+    return {
+      text: DebtStatus.Settled,
+      amount: null,
+      amountText: null,
+      settled: true,
+      lines: []
+    }
+  }
+
+  const lines: { text: string, amountText: string }[] = []
+  if (directed.receivableText) {
+    lines.push({ text: `你應收${name}`, amountText: directed.receivableText })
+  }
+  if (directed.payableText) {
+    lines.push({ text: `你應付${name}`, amountText: directed.payableText })
+  }
+
+  const unsettled = mergeCurrencyBalances(balances).filter(item => !isSettledAmount(item.value))
+  const single = unsettled.length === 1 ? unsettled[0] : null
+
+  return {
+    text: lines.length === 1 ? lines[0].text : '',
+    amount: single ? Math.abs(single.value) : null,
+    amountText: lines.length === 1 ? lines[0].amountText : directed.text,
+    settled: false,
+    lines
+  }
 }
 
 export const splitorList = [

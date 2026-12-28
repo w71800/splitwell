@@ -43,6 +43,15 @@ describe('settlements', () => {
     expect(settlement.value).toBe(450)
     expect(settlement.debtor.id).toBe(chun.id)
     expect(settlement.creditor.id).toBe(pang.id)
+    expect(settlement.currency).toBe('TWD')
+  })
+
+  it('可以建立指定幣別的結算', () => {
+    loginAs(chun, pang)
+    const settlement = createSettlement(chun.id, pang.id, -3000, 'JPY')
+    expect(settlement.currency).toBe('JPY')
+    expect(settlement.value).toBe(3000)
+    expect(transformSettlement(settlement).currency).toBe('JPY')
   })
 
   it('欠款方結算後，雙方餘額都歸零', () => {

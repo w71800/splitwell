@@ -8,6 +8,7 @@
   SeasonSnow(ledger)
   .container
     Header(:title="group?.name || ''" :summary="partialSummary" editable)
+    Button.settleup-button(@click="handleSettleUp" themeColor="primary") 結算
     .members(v-if="group")
       .members__list
         .member(v-for="member in group.members" :key="member.id")
@@ -36,6 +37,9 @@ import { useUserDataStore } from '@/store/userData'
 import { getSummary } from '@/utils/utils'
 import Button from '@/components/Button.vue'
 import GroupMemberPicker from '@/components/GroupMemberPicker.vue'
+import { collectSubjectBalances } from '@/utils/DebtsTracker'
+import { settlementFromBalance, unsettledBalances, useSettlementsStore } from '@/store/settlements'
+import { useToast } from '@/utils/composable'
 
 const { id: groupId } = useRoute().params
 const userDataStore = useUserDataStore()
@@ -43,22 +47,32 @@ const recordsStore = useRecordsStore()
 const { id: userId, groups } = storeToRefs(userDataStore)
 
 const records = computed(() => recordsStore.getRecordsByGroup(groupId as string))
-const { partial: partialSummary } = getSummary(records.value, userId.value)
+const partialSummary = computed(() => getSummary(records.value, userId.value).partial)
 const group = computed(() => groups.value?.find(item => item.id === groupId) ?? null)
 const isAddingMembers = ref(false)
-const debtTrackers = computed(() => records.value.map(record => recordsStore.createDebtTracker(record.id)))
-// const balance = computed(() => debtTrackers.value.reduce((acc, debtTracker) => acc + debtTracker.getBalance(groupId as string), 0))
+const settlementsStore = useSettlementsStore()
+const showToast = useToast()
 
-// const handleSettleUp = () => {
-//   let settlement = null
-//   settlementsStore.toggleSettlementEditor()
-//   if(balance.value <= 0) { // 如果我欠對方錢，則我結算
-//     settlement = createSettlement(userId.value, friendId as string, balance.value)
-//   } else { // 如果對方欠我錢，則對方結算
-//     settlement = createSettlement(friendId as string, userId.value, balance.value)
-//   }
-//   settlementsStore.addSettlement(settlement)
-// }
+const handleSettleUp = () => {
+  const drafts = (group.value?.members ?? [])
+    .filter(member => member.id !== userId.value)
+    .map(member => {
+      const pending = unsettledBalances(collectSubjectBalances(userId.value, records.value, member.id))
+      if (!pending.length) return null
+      return {
+        ...settlementFromBalance(userId.value, member.id, pending[0]),
+        balances: pending
+      }
+    })
+    .filter((item): item is NonNullable<typeof item> => Boolean(item))
+
+  if (!drafts.length) {
+    showToast('info', '已結清')
+    return
+  }
+  settlementsStore.toggleSettlementEditor()
+  drafts.forEach(draft => settlementsStore.addSettlement(draft))
+}
 </script>
 
 <style scoped lang="sass">

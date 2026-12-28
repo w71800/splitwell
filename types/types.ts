@@ -154,12 +154,20 @@ export interface Record {
   isSettlement?: boolean;
 }
 
+export type CurrencyCode = 'TWD' | 'JPY' | 'USD'
+
+export interface CurrencyBalance {
+  currency: CurrencyCode
+  value: number
+}
+
 export interface Debt {
   id: string;
   displayName: string;
   shouldPay: number;
   debt: number;
   avatar: string | null;
+  currency: CurrencyCode;
   creditor: {
     id: string;
     displayName: string;
@@ -167,19 +175,18 @@ export interface Debt {
   };
 }
 
+export interface SummaryItem {
+  id: string
+  displayName: string
+  status: '應收' | '應付' | '無欠款'
+  value: number
+  currency: CurrencyCode
+  balances: CurrencyBalance[]
+}
+
 export interface Summary {
-  partial: {
-    id: string
-    displayName: string
-    status: DebtStatus
-    value: number
-  }[]
-  total: {
-    id: string
-    displayName: string
-    status: DebtStatus
-    value: number
-  }[]
+  partial: SummaryItem[]
+  total: SummaryItem[]
 }
 
 export interface Settlement {
