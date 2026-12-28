@@ -101,18 +101,33 @@ header.header
     p.form-error(v-if="nameError") {{ nameError }}
     p.form-error(v-if="avatarError && !cropFile") {{ avatarError }}
     p.form-error(v-if="coverError") {{ coverError }}
-    .summary(v-if="relationship || summary?.length")
-      p.summary__relation(v-if="relationship")
-        span.summary__status(:class="{ isSettled: relationship.settled }") {{ relationship.text }}
-        span.summary__value(v-if="relationship.amount !== null") {{ formatTwd(relationship.amount) }} 元
-      ul.summary__list(v-else)
-        li.summary__item(
-          v-for="item in summary" 
-          :key="item.displayName"
-        )
-          span.summary__label {{ displayLabel(item) }}
-          span.summary__status(:class="statusClass(item)") {{ `${item.status} ` }} 
-          span.summary__value {{ formatTwd(Math.abs(item.value)) }} 元
+    .summary-row(v-if="relationship || summary?.length || $slots['summary-action']")
+      .summary(v-if="relationship || summary?.length")
+        template(v-if="relationship")
+          p.summary__relation(
+            v-for="(line, index) in relationshipLines"
+            :key="`${line.text}-${index}`"
+            :class="{ isPayable: line.payable }"
+          )
+            span.summary__status(:class="{ isSettled: relationship.settled }") {{ line.text }}
+            span.summary__value(v-if="line.amountText") {{ line.amountText }}
+        ul.summary__list(v-else)
+          li.summary__item(
+            v-for="item in summary" 
+            :key="item.id"
+          )
+            span.summary__label {{ displayLabel(item) }}
+            template(v-if="item.status === '無欠款' || directedOf(item).settled")
+              span.summary__status.isSettled 無欠款
+            template(v-else-if="directedOf(item).receivableText && directedOf(item).payableText")
+              .summary__split
+                span.summary__status.isPayer 應收 {{ directedOf(item).receivableText }}
+                span.summary__status.isPayable 應付 {{ directedOf(item).payableText }}
+            template(v-else)
+              span.summary__status(:class="statusClass(item)") {{ `${item.status} ` }} 
+              span.summary__value(:class="{ isPayable: item.status === DebtStatus.Payable }") {{ directedOf(item).receivableText || directedOf(item).payableText }}
+      .summary-row__action(v-if="$slots['summary-action']")
+        slot(name="summary-action")
   AvatarCropper(
     v-if="cropFile"
     :file="cropFile"
@@ -125,9 +140,9 @@ header.header
   
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Group, Summary } from '@/types/types'
-import { DebtStatus } from '@/utils/utils'
-import { formatTwd } from '@/utils/money'
+import type { Group, SummaryItem } from '@/types/types'
+import { DebtStatus, type FriendRelationshipLine } from '@/utils/utils'
+import { formatDirectedBalances, formatMoney } from '@/utils/currency'
 import { useUserDataStore } from '@/store/userData'
 import { useRecordsStore } from '@/store/records'
 import { useRoute } from 'vue-router'
@@ -141,11 +156,13 @@ const { id: paramsId } = useRoute().params
 
 const props = defineProps<{
   title: string
-  summary?: Summary[]
+  summary?: SummaryItem[]
   relationship?: {
     text: string
     amount: number | null
+    amountText?: string | null
     settled: boolean
+    lines?: FriendRelationshipLine[]
   }
   editable?: boolean
 }>()
@@ -371,15 +388,31 @@ const endCoverDrag = () => {
 }
 
 const displayLabel = computed(() => {
-  return (item: Summary['partial'][number]) => `${item.id === userId ? '我' : item.displayName}：`
+  return (item: SummaryItem) => `${item.id === userId ? '我' : item.displayName}：`
 })
 
 const statusClass = computed(() => {
-  return (item: Summary['partial'][number]) => {
+  return (item: SummaryItem) => {
     if (item.status === DebtStatus.Receivable) return 'isPayer'
+    if (item.status === DebtStatus.Payable) return 'isPayable'
     if (item.status === DebtStatus.Settled) return 'isSettled'
     return ''
   }
+})
+
+const directedOf = (item: SummaryItem) => formatDirectedBalances(item.balances ?? [])
+
+const relationshipLines = computed<FriendRelationshipLine[]>(() => {
+  const relationship = props.relationship
+  if (!relationship) return []
+  if (relationship.lines?.length) return relationship.lines
+  return [{
+    text: relationship.text,
+    payable: !relationship.settled && relationship.text.startsWith(`你${DebtStatus.Payable}`),
+    amountText: relationship.settled
+      ? ''
+      : (relationship.amountText || (relationship.amount !== null ? formatMoney(relationship.amount, 'TWD') : ''))
+  }]
 })
 </script>
 
@@ -579,8 +612,18 @@ const statusClass = computed(() => {
   font-size: 0.85rem
   +status_error
   
-.summary
+.summary-row
+  display: flex
+  align-items: center
+  gap: 10px
   margin: 14px 20px 0
+  &__action
+    flex-shrink: 0
+    white-space: nowrap
+
+.summary
+  flex: 1
+  min-width: 0
   padding: 14px 16px
   font-size: 14px
   color: $color_dark
@@ -590,8 +633,11 @@ const statusClass = computed(() => {
   &__relation
     display: flex
     align-items: baseline
-    gap: 4px
-    margin: 0
+    flex-wrap: wrap
+    gap: 4px 8px
+    margin: 0 0 8px
+    &:last-child
+      margin-bottom: 0
   &__list
     margin: 0
     padding: 0
@@ -599,7 +645,8 @@ const statusClass = computed(() => {
     list-style: none
     display: flex
     align-items: baseline
-    gap: 4px
+    flex-wrap: wrap
+    gap: 4px 8px
     margin-bottom: 8px
     &:last-child
       margin-bottom: 0
@@ -608,15 +655,30 @@ const statusClass = computed(() => {
     color: $color_ink
   &__status
     font-weight: $font_weight_semibold
+    overflow-wrap: anywhere
     &.isPayer,
     &:not(.isPayer)
       color: $color_ink
     &.isSettled
       +status_success
       padding: 1px 8px
+  &__split
+    display: flex
+    flex-direction: column
+    gap: 4px
+    min-width: 0
+    flex: 1
   &__value
     margin-left: auto
     font-weight: $font_weight_semibold
     font-variant-numeric: tabular-nums
     color: $color_ink
+    text-align: right
+    overflow-wrap: anywhere
+    max-width: 100%
+  &__relation.isPayable &__status,
+  &__relation.isPayable &__value,
+  &__status.isPayable,
+  &__value.isPayable
+    color: var(--sw-attention)
 </style>

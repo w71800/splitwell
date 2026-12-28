@@ -5,7 +5,8 @@
     span.label 個人花費
     span.meta 依月份查看
   .records(v-if="displayRecords.length > 0")
-    Record(v-for="record in displayRecords" :key="record.id" :record="record")
+    section.month(v-for="group in monthlyGroups" :key="group.key")
+      Record(v-for="record in group.records" :key="record.id" :record="record")
   .no-records(v-else)
     .text 目前無帳目紀錄
   SeasonSnowman
@@ -16,6 +17,7 @@ import SeasonSnow from '@/components/SeasonSnow.vue'
 import SeasonSnowman from '@/components/SeasonSnowman.vue'
 import { useRecordsStore } from '@/store/records'
 import { filterRecords } from '@/utils/utils'
+import { selectMonthlyRecordTotals } from '@/utils/monthlyTotals'
 import { ref, provide, inject } from 'vue'
 
 definePageMeta({
@@ -28,6 +30,7 @@ const activeTags = inject<Ref<string[]>>('activeTags')
 const searchText = inject<Ref<string>>('searchText')
 
 const displayRecords = computed(() => filterRecords(records.value, { tags: activeTags.value, searchText: searchText.value }))
+const monthlyGroups = computed(() => selectMonthlyRecordTotals(displayRecords.value))
 
 </script>
 <style scoped lang="sass">
@@ -49,6 +52,8 @@ const displayRecords = computed(() => filterRecords(records.value, { tags: activ
     font-size: .8rem
     font-weight: $font_weight_medium
     color: $color_dark
+.month
+  margin-bottom: 16px
 .no-records
   min-height: var(--empty-snow-height, auto)
   text-align: center

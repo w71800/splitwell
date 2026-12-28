@@ -7,18 +7,18 @@
           img(:src="division.avatar ?? '/avatars/default.png'")
         .name {{ division.displayName }}
         .input_wrapper.value_is_exist
-          label(for="participant") $
+          label(for="participant") {{ currencySymbol(record.currency) }}
           input(type='number' name='participant' placeholder='30' v-model="divisions[index].value")
   .splitor__hinter
     .title 
       span 已分配 
-      span ${{ formatTwd(Number(totalValue) || 0) }}
+      span {{ formatMoney(Number(totalValue) || 0, record.currency) }}
       span &nbsp;中的&nbsp;
-      span ${{ formatTwd(tempTotalValue) }}
+      span {{ formatMoney(tempTotalValue, record.currency) }}
     .settled(v-if="settled") 全部分配完了！
     .subtitle(v-else) 
       span 剩餘 
-      span ${{ formatTwd(remainingValue) }}
+      span {{ formatMoney(remainingValue, record.currency) }}
       span &nbsp;未分配
 </template>
   
@@ -27,7 +27,8 @@ import { ref, computed, watch } from 'vue'
 import { useEditorStore } from '@/store/editor'
 import { storeToRefs } from 'pinia'
 import type { Division } from '@/types/types'
-import { amountsMatch, formatTwd, sumMoney } from '@/utils/money'
+import { currencySymbol, formatMoney } from '@/utils/currency'
+import { amountsMatch, roundMoney, sumMoney } from '@/utils/money'
 
 const editorStore = useEditorStore()
 const { record, divisionsMapper } = storeToRefs(editorStore)

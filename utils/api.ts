@@ -44,7 +44,7 @@ const toDateRecord = (record: RecordResponse): Record => normalizeRecordMoney({
 const toRecordInput = (record: Omit<Record, 'id'>) => normalizeRecordInputMoney({
   title: record.title,
   value: Number(record.value),
-  currency: record.currency,
+  currency: record.currency || 'TWD',
   fullDate: new Date(record.fullDate).toISOString(),
   splitor: record.splitor,
   isSettlement: record.isSettlement ?? false,

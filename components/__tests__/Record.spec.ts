@@ -58,7 +58,7 @@ it('spending mode shows the personal share with a local date', () => {
   })
 
   expect(wrapper.text()).toContain('花費')
-  expect(wrapper.text()).toContain('50 元')
+  expect(wrapper.text()).toContain('NT$50')
   expect(wrapper.text()).toContain('3月')
   expect(wrapper.text()).toContain('15')
   expect(wrapper.text()).not.toContain('應收')
@@ -120,8 +120,8 @@ it('shows one-decimal shares and payer receivable for a three-way split', () => 
     }
   })
 
-  expect(wrapper.text()).toContain('Alice 付了 200 元')
-  expect(wrapper.text()).toContain('133.4 元')
+  expect(wrapper.text()).toContain('Alice 付了 NT$200')
+  expect(wrapper.text()).toContain('NT$133.4')
   expect(wrapper.text()).not.toContain('133.333')
   expect(wrapper.vm.displayDebt).toBe(133.4)
 })

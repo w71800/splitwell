@@ -7,7 +7,7 @@ import {
   localMonthKey,
   selectPersonalSpending
 } from '@/store/personalSpending'
-import { formatTwd } from '@/utils/money'
+import { formatCurrencyAmounts } from '@/utils/currency'
 
 const you = { id: 'you', displayName: '你', avatar: null, email: 'you@example.com' }
 const hua = { id: 'hua', displayName: '小華', avatar: null, email: 'hua@example.com' }
@@ -109,9 +109,10 @@ describe('個人花費', () => {
     expect(result.months).toHaveLength(1)
     expect(result.months[0].items.map(item => item.record.id)).toEqual(['dinner'])
     expect(result.months[0].total).toBe(150)
+    expect(result.months[0].totals).toEqual([{ currency: 'TWD', amount: 150 }])
   })
 
-  it('只保留 TWD，並以本地月份分組', () => {
+  it('依幣別分開加總，並以本地月份分組', () => {
     const march = record({
       id: 'march',
       value: 100,
@@ -144,7 +145,16 @@ describe('個人花費', () => {
     expect(localMonthKey(march.fullDate)).toBe('2026-03')
     expect(result.months.map(month => month.key)).toEqual(['2026-04', '2026-03'])
     expect(result.months[0].items.map(item => item.record.id)).toEqual(['april'])
-    expect(result.total).toBe(120)
+    expect(result.months[1].items.map(item => item.record.id)).toEqual(['usd', 'march'])
+    expect(result.months[1].totals).toEqual([
+      { currency: 'TWD', amount: 40 },
+      { currency: 'USD', amount: 20 }
+    ])
+    expect(result.totals).toEqual([
+      { currency: 'TWD', amount: 120 },
+      { currency: 'USD', amount: 20 }
+    ])
+    expect(formatCurrencyAmounts(result.totals)).toBe('NT$120 + US$20')
   })
 
   it('區間外的帳目不出現', () => {
@@ -158,6 +168,7 @@ describe('個人花費', () => {
     const result = selectPersonalSpending([bill], you.id, { from: '2026-02', to: '2026-02' })
     expect(result.months).toEqual([])
     expect(result.total).toBe(0)
+    expect(result.totals).toEqual([])
   })
 
   it('getter 使用目前使用者與 store 裡的月份區間', () => {
@@ -186,6 +197,6 @@ describe('個人花費', () => {
 
     expect(records.personalSpending.months.map(month => month.items[0].record.id)).toEqual(['mine'])
     expect(records.personalSpending.months[0].items[0].share).toBe(30)
-    expect(formatTwd(records.personalSpending.total)).toBe('30')
+    expect(formatCurrencyAmounts(records.personalSpending.totals)).toBe('NT$30')
   })
 })

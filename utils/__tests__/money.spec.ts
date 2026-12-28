@@ -75,6 +75,30 @@ describe('normalize money fields', () => {
     expect(normalized.createdAt).toBe(1_700_000_000_000)
   })
 
+  it('缺值或異常幣別會正規化成 TWD', () => {
+    expect(normalizeRecordMoney({
+      value: 10,
+      splitor: 'equal',
+      currency: '',
+      payers: { paid: 10 },
+      divisions: [{ value: 10 }]
+    }).currency).toBe('TWD')
+    expect(normalizeRecordMoney({
+      value: 10,
+      splitor: 'equal',
+      currency: 'EUR',
+      payers: { paid: 10 },
+      divisions: [{ value: 10 }]
+    }).currency).toBe('TWD')
+    expect(normalizeRecordInputMoney({
+      value: 10,
+      splitor: 'equal',
+      currency: 'jpy',
+      payers: [{ paid: 10 }],
+      divisions: [{ value: 10 }]
+    }).currency).toBe('JPY')
+  })
+
   it('存檔時四捨五入總額、付款與固定分攤', () => {
     const normalized = normalizeRecordInputMoney({
       value: 200.16,

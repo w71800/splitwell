@@ -16,12 +16,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Debt, Payer } from '@/types/types'
-import { formatTwd } from '@/utils/money'
+import { formatMoney } from '@/utils/currency'
 
 const props = defineProps<{
   isPayer?: boolean
   debt?: Debt
   payer?: Payer
+  currency?: string
 }>()
 
 const avatarSrc = computed(() => {
@@ -46,7 +47,7 @@ const owes = computed(() => {
 
 const amountText = computed(() => {
   const value = props.isPayer ? props.payer?.paid : props.debt?.shouldPay
-  return `$${formatTwd(Math.abs(value || 0))}`
+  return formatMoney(Math.abs(value || 0), props.currency ?? props.debt?.currency)
 })
 </script>
 
@@ -84,10 +85,13 @@ const amountText = computed(() => {
 
 .amount
   flex-shrink: 0
+  max-width: 46%
   font-size: 1rem
   font-weight: $font_weight_semibold
   font-variant-numeric: tabular-nums
   color: $color_ink
+  text-align: right
+  overflow-wrap: anywhere
   &--owe
     color: $color_ink
 

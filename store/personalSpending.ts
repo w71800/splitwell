@@ -1,8 +1,14 @@
 import type { Record } from '@/types/types'
-import { formatTwd, roundMoney, sumMoney } from '@/utils/money'
+import {
+  formatCurrencyAmounts,
+  normalizeCurrency,
+  sumAmountsByCurrency,
+  type CurrencyAmount
+} from '@/utils/currency'
+import { formatTwd, roundMoney } from '@/utils/money'
 import { splitors } from '@/utils/utils'
 
-export { formatTwd }
+export { formatTwd, formatCurrencyAmounts }
 
 export interface MonthRange {
   from: string
@@ -19,11 +25,13 @@ export interface PersonalSpendingMonth {
   year: number
   month: number
   total: number
+  totals: CurrencyAmount[]
   items: PersonalSpendingItem[]
 }
 
 export interface PersonalSpending {
   total: number
+  totals: CurrencyAmount[]
   months: PersonalSpendingMonth[]
 }
 
@@ -56,10 +64,9 @@ export function currentMonthRange(date = new Date()): MonthRange {
   return { from: key, to: key }
 }
 
-// 自己的花費是分攤後的 shouldPay。代墊但分攤為 0、結算單、非 TWD 都不算。
+// 自己的花費是分攤後的 shouldPay。代墊但分攤為 0、結算單不算。
 export function getPersonalShare(record: Record, userId: string): number {
   if (record.isSettlement === true) return 0
-  if (record.currency !== 'TWD') return 0
   if (typeof record.value !== 'number' || !Number.isFinite(record.value)) return 0
   const calculate = splitors[record.splitor]
   if (!calculate) return 0
@@ -92,12 +99,22 @@ export function selectPersonalSpending(records: Record[], userId: string, range:
     .sort((left, right) => right[0].localeCompare(left[0]))
     .map(([key, monthItems]) => {
       const [year, month] = key.split('-').map(Number)
-      const total = sumMoney(monthItems.map(item => item.share))
-      return { key, year, month, total, items: monthItems }
+      const totals = sumAmountsByCurrency(monthItems.map(item => ({
+        currency: normalizeCurrency(item.record.currency),
+        amount: item.share
+      })))
+      const total = totals.length === 1 ? totals[0].amount : 0
+      return { key, year, month, total, totals, items: monthItems }
     })
 
+  const totals = sumAmountsByCurrency(months.flatMap(month => month.totals.map(item => ({
+    currency: item.currency,
+    amount: item.amount
+  }))))
+
   return {
-    total: sumMoney(months.map(month => month.total)),
+    total: totals.length === 1 ? totals[0].amount : 0,
+    totals,
     months
   }
 }

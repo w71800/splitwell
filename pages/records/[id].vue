@@ -9,7 +9,7 @@
 .page(v-if="record")
   .page__header
     .header__title {{ title }}
-    .header__value ${{ formatTwd(value) }}
+    .header__value {{ formatMoney(value, record?.currency) }}
     .header__date {{ displayDate }}
     .bottom
       .left
@@ -28,8 +28,8 @@
           UiIcon(name="trash")
   .page__body
     .body__content
-      Detail(isPayer :payer="record.payers")
-      Detail(v-for="debt in debts" :key="debt.id" :debt="debt")
+      Detail(isPayer :payer="record.payers" :currency="record.currency")
+      Detail(v-for="debt in debts" :key="debt.id" :debt="debt" :currency="record.currency")
 .page(v-else)
   h1 找不到紀錄
   p 抱歉，無法找到 ID 為 {{ recordId }} 的紀錄。
@@ -42,7 +42,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useRecordsStore } from '@/store/records'
 import { getDebts, getSingleDigitMonth } from '@/utils/utils'
-import { formatTwd } from '@/utils/money'
+import { formatMoney } from '@/utils/currency'
 import { useUserDataStore } from '@/store/userData'
 import { useRouter } from 'vue-router'
 import * as api from '@/utils/api'
@@ -78,7 +78,7 @@ const displayDate = computed(() => {
 const handleDeleteRecord = async () => {
   if (!record.value || !await askUser({
     title: '刪除這筆帳目？',
-    message: `${title.value} · $${formatTwd(value.value)}\n刪除後無法復原這筆紀錄。`,
+    message: `${title.value} · ${formatMoney(value.value, record.value?.currency)}\n刪除後無法復原這筆紀錄。`,
     icon: 'trash', tone: 'danger', action: '刪除帳目'
   })) return
   try {

@@ -79,7 +79,7 @@
                     dd {{ splitorLabel(record.splitor) }}
                   div
                     dt 原始總額
-                    dd {{ signedNumber(record.value) }} {{ record.currency }}
+                    dd {{ formatAmount(record.value, record.currency) }}
                   div
                     dt 備註
                     dd {{ record.note || '（無此欄位）' }}
@@ -89,7 +89,7 @@
                   div
                     dt 付款人
                     dd(v-if="record.payers.length")
-                      span(v-for="payer in record.payers" :key="payer.id") {{ payer.displayName }}（{{ payer.id }}） paid={{ signedNumber(payer.paid) }}
+                      span(v-for="payer in record.payers" :key="payer.id") {{ payer.displayName }}（{{ payer.id }}） paid={{ formatAmount(payer.paid, record.currency) }}
                     dd(v-else) —
                 .shares-wrap
                   table.shares
@@ -105,20 +105,20 @@
                       tr(v-for="share in record.participants" :key="share.userId")
                         td {{ share.displayName }}
                         td.mono {{ share.userId }}
-                        td.mono {{ signedNumber(share.paid) }}
-                        td.mono {{ signedNumber(share.shouldPay) }}
-                        td.mono {{ signedNumber(share.net) }}
-                        td.mono {{ share.divisionValue == null ? '—' : signedNumber(share.divisionValue) }}
+                        td.mono {{ formatAmount(share.paid, record.currency) }}
+                        td.mono {{ formatAmount(share.shouldPay, record.currency) }}
+                        td.mono {{ formatAmount(share.net, record.currency) }}
+                        td.mono {{ share.divisionValue == null ? '—' : formatAmount(share.divisionValue, record.currency) }}
                 .share-cards
                   article.share-card(v-for="share in record.participants" :key="`card-${share.userId}`")
                     strong {{ share.displayName }}
                     p.mono {{ share.userId }}
-                    p paid={{ signedNumber(share.paid) }} ／ shouldPay={{ signedNumber(share.shouldPay) }}
-                    p 淨額={{ signedNumber(share.net) }} ／ 分攤原始值={{ share.divisionValue == null ? '—' : signedNumber(share.divisionValue) }}
+                    p paid={{ formatAmount(share.paid, record.currency) }} ／ shouldPay={{ formatAmount(share.shouldPay, record.currency) }}
+                    p 淨額={{ formatAmount(share.net, record.currency) }} ／ 分攤原始值={{ share.divisionValue == null ? '—' : formatAmount(share.divisionValue, record.currency) }}
                 p.raw-title 分攤／結算原始 divisions
                 ul.raw-list
                   li(v-for="division in record.divisions" :key="division.userId")
-                    | {{ division.displayName }}（{{ division.userId }}） value={{ signedNumber(division.value) }}
+                    | {{ division.displayName }}（{{ division.userId }}） value={{ formatAmount(division.value, record.currency) }}
     p.empty(v-if="!loading && !items.length") 沒有符合條件的帳目
 
   .pager(v-if="!loadError")
@@ -130,6 +130,7 @@
 <script setup lang="ts">
 import type { AdminGroupOption, AdminLedgerRecord, AdminRecordTypeFilter, AdminUser, Record as SplitRecord } from '@/types/types'
 import { fetchAdminGroups, fetchAdminRecords, fetchAdminUsers } from '@/utils/api'
+import { formatMoney } from '@/utils/currency'
 
 const PAGE_SIZE = 20
 
@@ -153,11 +154,7 @@ const filters = reactive({
 
 const formatTime = (value: number) => new Date(value).toLocaleString('zh-TW', { hour12: false })
 const formatDate = (value: string) => value.slice(0, 10)
-const signedNumber = (value: number) => {
-  if (!Number.isFinite(value)) return '0'
-  return String(value)
-}
-const formatAmount = (value: number, currency: string) => `${signedNumber(value)} ${currency}`
+const formatAmount = (value: number, currency: string) => formatMoney(value, currency)
 const splitorLabel = (splitor: SplitRecord['splitor']) => {
   if (splitor === 'equal') return '平均'
   if (splitor === 'fixed') return '固定金額'

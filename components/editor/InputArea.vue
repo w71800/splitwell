@@ -13,21 +13,22 @@
       v-model.number="record.value"
       placeholder="金額"
     )
-    span.currency-label TWD
-    //- 幣值切換先停用，元件留著
-    button.currency(
-      v-if="false"
-      type="button"
-      :class="{ active: isCurrencyListActive }"
-      @click="isCurrencyListActive = !isCurrencyListActive"
-    )
-      span {{ record.currency }}
-      svg(viewBox="0 0 24 24" fill="none" aria-hidden="true")
-        path(d="M6 9.5l6 6 6-6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round")
+    .currency-picker(ref="currencyPickerRoot")
+      button.currency(
+        type="button"
+        :class="{ active: isCurrencyListActive }"
+        :aria-expanded="isCurrencyListActive"
+        aria-label="選擇幣別"
+        @click="isCurrencyListActive = !isCurrencyListActive"
+      )
+        span {{ record.currency }}
+        svg(viewBox="0 0 24 24" fill="none" aria-hidden="true")
+          path(d="M6 9.5l6 6 6-6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round")
       .currency-list(:class="{ active: isCurrencyListActive }")
-        .currency-item(
+        button.currency-item(
           v-for="currency in currencyList"
           :key="currency"
+          type="button"
           @click="setCurrency(currency)"
           :class="{ active: currency === record.currency }"
         ) {{ currency }}
@@ -50,17 +51,23 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { onClickOutside } from '@vueuse/core'
 import { useEditorStore } from '@/store/editor'
 import { storeToRefs } from 'pinia'
 import DatePicker from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css';
+import { SUPPORTED_CURRENCIES, normalizeCurrency, type CurrencyCode } from '@/utils/currency'
 
-const currencyList = ['TWD', 'USD', 'JPY']
+const currencyList = [...SUPPORTED_CURRENCIES]
 const editorStore = useEditorStore()
 
-const { record } = storeToRefs(editorStore)
+const { record, isEditorShowing } = storeToRefs(editorStore)
 const isCurrencyListActive = ref(false)
+const currencyPickerRoot = ref<HTMLElement | null>(null)
 
+onClickOutside(currencyPickerRoot, () => {
+  isCurrencyListActive.value = false
+})
 
 const displayDate = computed(() => {
   return (date: Date) => {
@@ -69,15 +76,19 @@ const displayDate = computed(() => {
   }
 })
 
-const setCurrency = (currency: string) => {
+const setCurrency = (currency: CurrencyCode) => {
   record.value.currency = currency
+  isCurrencyListActive.value = false
 }
 
-
-
 watch(record, (current) => {
-  if (current.currency !== 'TWD') current.currency = 'TWD'
+  const next = normalizeCurrency(current.currency)
+  if (current.currency !== next) current.currency = next
 }, { immediate: true })
+
+watch(isEditorShowing, () => {
+  isCurrencyListActive.value = false
+})
 </script>
 
 <style scoped lang="sass">
@@ -116,23 +127,20 @@ watch(record, (current) => {
         width: 100%
         text-align: left
     &.value
+      min-width: 0
       input
         flex: 1
         min-width: 0
         width: auto
-      .currency-label
+      .currency-picker
+        position: relative
         margin-left: 12px
         flex-shrink: 0
-        color: $color_muted
-        font-size: 0.95rem
-        font-weight: $font_weight_medium
       .currency
         position: relative
         display: inline-flex
         align-items: center
         gap: 2px
-        margin-left: 12px
-        flex-shrink: 0
         padding: 6px 8px 6px 12px
         border: 1px solid $color_line
         border-radius: 999px
@@ -160,36 +168,32 @@ watch(record, (current) => {
             transform: rotate(180deg)
   
   .currency-list
-    height: 0px
-    overflow: hidden
+    display: none
     position: absolute
     border-radius: 12px
-    bottom: 0px
+    top: calc(100% + 8px)
     right: 0
     min-width: 100%
-    transform: translateY(calc(100% + 8px))
     font-size: 0.95rem
     flex-direction: column
     background-color: #fff
     z-index: 100
     border: 1px solid $color_line
     box-shadow: $shadow_float
-    opacity: 0
-    transition: height 0.2s, opacity 0.2s
     .currency-item
       padding: 8px 16px
       cursor: pointer
       text-align: left
       color: $color_ink
       white-space: nowrap
+      border: none
+      background: transparent
       &:hover
         background: primary-alpha(0.06)
 
 .currency-list
   &.active
     display: flex !important
-    height: auto
-    opacity: 1
   .currency-item
     &:not(.active)
       color: $color_muted

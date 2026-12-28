@@ -22,7 +22,15 @@
             :value="Math.abs(settlements[index].value)"
             @input="settlements[index].value = Math.abs(Number($event.target.value))"
           )
-          span.currency {{ settlement.currency }}
+          .currency-switch(v-if="currencyOptions(settlement).length > 1")
+            button.currency-option(
+              v-for="currency in currencyOptions(settlement)"
+              :key="currency"
+              type="button"
+              :class="{ active: currency === settlement.currency }"
+              @click="switchCurrency(index, currency)"
+            ) {{ currency }}
+          span.currency(v-else) {{ settlement.currency }}
 </template>
 
 <script setup lang="ts">
@@ -35,6 +43,8 @@ import { useToast } from '@/utils/composable'
 import useLoading from '@/composables/loading'
 import { roundMoney } from '@/utils/money'
 import { getSettlementError } from '@/utils/utils'
+import { unsettledBalances } from '@/store/settlements'
+import type { SettlementDraft } from '@/store/settlements'
 
 const settlementsStore = useSettlementsStore()
 const { settlements } = storeToRefs(settlementsStore)
@@ -49,6 +59,14 @@ const userDataStore = useUserDataStore()
 
 const isUser = (id: string) => {
   return id === userDataStore.id
+}
+
+const currencyOptions = (settlement: SettlementDraft) => {
+  return unsettledBalances(settlement.balances ?? []).map(item => item.currency)
+}
+
+const switchCurrency = (index: number, currency: string) => {
+  settlementsStore.switchSettlementCurrency(index, currency, userDataStore.id)
 }
 
 const handleClick = async () => {
@@ -140,7 +158,8 @@ const handleClick = async () => {
   display: flex
   align-items: center
   justify-content: space-between
-  gap: 16px
+  flex-wrap: wrap
+  gap: 12px 16px
   padding: 14px 0
   border-bottom: 1px solid $color_line
   &:last-child
@@ -167,8 +186,10 @@ const handleClick = async () => {
 .amount
   display: flex
   align-items: center
+  justify-content: flex-end
+  flex-wrap: wrap
   gap: 10px
-  flex-shrink: 0
+  margin-left: auto
   input
     width: 88px
     padding: 6px 0
@@ -184,4 +205,23 @@ const handleClick = async () => {
     color: $color_muted
     font-size: 0.95rem
     font-weight: $font_weight_medium
+
+.currency-switch
+  display: flex
+  flex-wrap: wrap
+  gap: 6px
+
+.currency-option
+  padding: 4px 8px
+  border: 1px solid $color_line
+  border-radius: 999px
+  background: #fff
+  color: $color_muted
+  font-size: 0.82rem
+  font-weight: $font_weight_semibold
+  cursor: pointer
+  &.active
+    border-color: $color_primary
+    background: $color_soft
+    color: $color_ink
 </style>

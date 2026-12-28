@@ -124,6 +124,17 @@ html, body
   +max_width
   margin: 0 auto
 
+.editor .scroll-contents__left,
+.editor .scroll-contents__right
+  flex: 0 0 50%
+  width: 50%
+  max-width: none
+  min-width: 0
+  margin: 0
+  overflow-x: hidden
+  box-shadow: none
+  background: $color_surface
+
 .topbar, .navbar, .searchInput
   +max_width
 
