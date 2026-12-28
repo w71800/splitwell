@@ -367,12 +367,18 @@ export enum DebtStatus {
   Settled = '無欠款'
 }
 
+export interface FriendRelationshipLine {
+  text: string
+  amountText: string
+  payable: boolean
+}
+
 export interface FriendRelationshipView {
   text: string
   amount: number | null
   amountText: string | null
   settled: boolean
-  lines: { text: string, amountText: string }[]
+  lines: FriendRelationshipLine[]
 }
 
 // 好友頁的總摘要。正值是對方欠我，負值是我欠對方。
@@ -408,12 +414,12 @@ export function friendRelationshipByCurrency(
     }
   }
 
-  const lines: { text: string, amountText: string }[] = []
+  const lines: FriendRelationshipLine[] = []
   if (directed.receivableText) {
-    lines.push({ text: `你應收${name}`, amountText: directed.receivableText })
+    lines.push({ text: `你應收${name}`, amountText: directed.receivableText, payable: false })
   }
   if (directed.payableText) {
-    lines.push({ text: `你應付${name}`, amountText: directed.payableText })
+    lines.push({ text: `你應付${name}`, amountText: directed.payableText, payable: true })
   }
 
   const unsettled = mergeCurrencyBalances(balances).filter(item => !isSettledAmount(item.value))

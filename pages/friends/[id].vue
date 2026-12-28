@@ -3,7 +3,8 @@
   SeasonSnow(ledger)
   .container
     Header(:title="friend?.displayName || ''" :relationship="relationship")
-    Button.settleup-button(@click="handleSettleUp" themeColor="primary") 結算
+      template(#summary-action)
+        Button.settleup-button(@click="handleSettleUp" themeColor="primary") 結算
   .records
     Record(v-for="record in displayRecords" :key="record.id" :record="record")
 </template>
@@ -63,7 +64,4 @@ const handleSettleUp = () => {
 .records
   padding: 0 20px
   padding-bottom: 80px
-
-.settleup-button
-  margin: 4px 20px 0
 </style>

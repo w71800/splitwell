@@ -101,29 +101,33 @@ header.header
     p.form-error(v-if="nameError") {{ nameError }}
     p.form-error(v-if="avatarError && !cropFile") {{ avatarError }}
     p.form-error(v-if="coverError") {{ coverError }}
-    .summary(v-if="relationship || summary?.length")
-      template(v-if="relationship")
-        p.summary__relation(
-          v-for="(line, index) in relationshipLines"
-          :key="`${line.text}-${index}`"
-        )
-          span.summary__status(:class="{ isSettled: relationship.settled }") {{ line.text }}
-          span.summary__value(v-if="line.amountText") {{ line.amountText }}
-      ul.summary__list(v-else)
-        li.summary__item(
-          v-for="item in summary" 
-          :key="item.id"
-        )
-          span.summary__label {{ displayLabel(item) }}
-          template(v-if="item.status === '無欠款' || directedOf(item).settled")
-            span.summary__status.isSettled 無欠款
-          template(v-else-if="directedOf(item).receivableText && directedOf(item).payableText")
-            .summary__split
-              span.summary__status.isPayer 應收 {{ directedOf(item).receivableText }}
-              span.summary__status 應付 {{ directedOf(item).payableText }}
-          template(v-else)
-            span.summary__status(:class="statusClass(item)") {{ `${item.status} ` }} 
-            span.summary__value {{ directedOf(item).receivableText || directedOf(item).payableText }}
+    .summary-row(v-if="relationship || summary?.length || $slots['summary-action']")
+      .summary(v-if="relationship || summary?.length")
+        template(v-if="relationship")
+          p.summary__relation(
+            v-for="(line, index) in relationshipLines"
+            :key="`${line.text}-${index}`"
+            :class="{ isPayable: line.payable }"
+          )
+            span.summary__status(:class="{ isSettled: relationship.settled }") {{ line.text }}
+            span.summary__value(v-if="line.amountText") {{ line.amountText }}
+        ul.summary__list(v-else)
+          li.summary__item(
+            v-for="item in summary" 
+            :key="item.id"
+          )
+            span.summary__label {{ displayLabel(item) }}
+            template(v-if="item.status === '無欠款' || directedOf(item).settled")
+              span.summary__status.isSettled 無欠款
+            template(v-else-if="directedOf(item).receivableText && directedOf(item).payableText")
+              .summary__split
+                span.summary__status.isPayer 應收 {{ directedOf(item).receivableText }}
+                span.summary__status.isPayable 應付 {{ directedOf(item).payableText }}
+            template(v-else)
+              span.summary__status(:class="statusClass(item)") {{ `${item.status} ` }} 
+              span.summary__value(:class="{ isPayable: item.status === DebtStatus.Payable }") {{ directedOf(item).receivableText || directedOf(item).payableText }}
+      .summary-row__action(v-if="$slots['summary-action']")
+        slot(name="summary-action")
   AvatarCropper(
     v-if="cropFile"
     :file="cropFile"
@@ -137,7 +141,7 @@ header.header
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Group, SummaryItem } from '@/types/types'
-import { DebtStatus } from '@/utils/utils'
+import { DebtStatus, type FriendRelationshipLine } from '@/utils/utils'
 import { formatDirectedBalances, formatMoney } from '@/utils/currency'
 import { useUserDataStore } from '@/store/userData'
 import { useRecordsStore } from '@/store/records'
@@ -158,7 +162,7 @@ const props = defineProps<{
     amount: number | null
     amountText?: string | null
     settled: boolean
-    lines?: { text: string, amountText: string }[]
+    lines?: FriendRelationshipLine[]
   }
   editable?: boolean
 }>()
@@ -390,6 +394,7 @@ const displayLabel = computed(() => {
 const statusClass = computed(() => {
   return (item: SummaryItem) => {
     if (item.status === DebtStatus.Receivable) return 'isPayer'
+    if (item.status === DebtStatus.Payable) return 'isPayable'
     if (item.status === DebtStatus.Settled) return 'isSettled'
     return ''
   }
@@ -397,12 +402,13 @@ const statusClass = computed(() => {
 
 const directedOf = (item: SummaryItem) => formatDirectedBalances(item.balances ?? [])
 
-const relationshipLines = computed(() => {
+const relationshipLines = computed<FriendRelationshipLine[]>(() => {
   const relationship = props.relationship
   if (!relationship) return []
   if (relationship.lines?.length) return relationship.lines
   return [{
     text: relationship.text,
+    payable: !relationship.settled && relationship.text.startsWith(`你${DebtStatus.Payable}`),
     amountText: relationship.settled
       ? ''
       : (relationship.amountText || (relationship.amount !== null ? formatMoney(relationship.amount, 'TWD') : ''))
@@ -606,8 +612,18 @@ const relationshipLines = computed(() => {
   font-size: 0.85rem
   +status_error
   
-.summary
+.summary-row
+  display: flex
+  align-items: center
+  gap: 10px
   margin: 14px 20px 0
+  &__action
+    flex-shrink: 0
+    white-space: nowrap
+
+.summary
+  flex: 1
+  min-width: 0
   padding: 14px 16px
   font-size: 14px
   color: $color_dark
@@ -660,4 +676,9 @@ const relationshipLines = computed(() => {
     text-align: right
     overflow-wrap: anywhere
     max-width: 100%
+  &__relation.isPayable &__status,
+  &__relation.isPayable &__value,
+  &__status.isPayable,
+  &__value.isPayable
+    color: var(--sw-attention)
 </style>

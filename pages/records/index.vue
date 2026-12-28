@@ -6,9 +6,6 @@
     span.meta 依月份查看
   .records(v-if="displayRecords.length > 0")
     section.month(v-for="group in monthlyGroups" :key="group.key")
-      .month__header
-        h2 {{ group.year }}年{{ group.month }}月
-        p {{ formatCurrencyAmounts(group.totals) }}
       Record(v-for="record in group.records" :key="record.id" :record="record")
   .no-records(v-else)
     .text 目前無帳目紀錄
@@ -20,7 +17,6 @@ import SeasonSnow from '@/components/SeasonSnow.vue'
 import SeasonSnowman from '@/components/SeasonSnowman.vue'
 import { useRecordsStore } from '@/store/records'
 import { filterRecords } from '@/utils/utils'
-import { formatCurrencyAmounts } from '@/utils/currency'
 import { selectMonthlyRecordTotals } from '@/utils/monthlyTotals'
 import { ref, provide, inject } from 'vue'
 
@@ -58,27 +54,6 @@ const monthlyGroups = computed(() => selectMonthlyRecordTotals(displayRecords.va
     color: $color_dark
 .month
   margin-bottom: 16px
-  &__header
-    display: flex
-    align-items: baseline
-    justify-content: space-between
-    flex-wrap: wrap
-    gap: 4px 12px
-    padding: 4px 8px 6px
-    h2
-      font-size: .95rem
-      font-weight: $font_weight_semibold
-      color: $color_ink
-    p
-      margin: 0
-      margin-left: auto
-      max-width: 100%
-      font-size: .85rem
-      font-weight: $font_weight_medium
-      color: $color_ink
-      font-variant-numeric: tabular-nums
-      text-align: right
-      overflow-wrap: anywhere
 .no-records
   min-height: var(--empty-snow-height, auto)
   text-align: center

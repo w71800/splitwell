@@ -8,7 +8,8 @@
   SeasonSnow(ledger)
   .container
     Header(:title="group?.name || ''" :summary="partialSummary" editable)
-    Button.settleup-button(@click="handleSettleUp" themeColor="primary") 結算
+      template(#summary-action)
+        Button.settleup-button(@click="handleSettleUp" themeColor="primary") 結算
     .members(v-if="group")
       .members__list
         .member(v-for="member in group.members" :key="member.id")
@@ -128,7 +129,4 @@ const handleSettleUp = () => {
     display: block
     width: 20px
     height: 20px
-
-.settleup-button
-  margin: 4px 20px 0
 </style>

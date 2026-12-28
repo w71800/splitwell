@@ -72,8 +72,8 @@ describe('多幣別計算', () => {
       { currency: 'JPY', value: -3000 }
     ])
     expect(friendRelationshipByCurrency(partial?.balances ?? [], '潘威利').lines).toEqual([
-      { text: '你應收潘威利', amountText: 'NT$500' },
-      { text: '你應付潘威利', amountText: '¥3,000' }
+      { text: '你應收潘威利', amountText: 'NT$500', payable: false },
+      { text: '你應付潘威利', amountText: '¥3,000', payable: true }
     ])
   })
 
