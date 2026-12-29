@@ -59,6 +59,9 @@ svg.ui-icon(
       circle(cx="12.8" cy="6.6" r="1.35")
       circle(cx="17" cy="9.6" r="1.35")
   path(v-else-if="name === 'alert-circle'" d="M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18ZM12 7.5v5M12 16v.1")
+  template(v-else-if="name === 'search'")
+    circle(cx="11" cy="11" r="6.5")
+    path(d="m20 20-3.8-3.8")
   image(v-if="decoration" :href="'/brand/christmas/' + decoration.file + '.svg'" :x="decoration.x" :y="decoration.y" :width="decoration.w" :height="decoration.h" :transform="decoration.transform" pointer-events="none")
 </template>
 
@@ -66,7 +69,7 @@ svg.ui-icon(
 import { computed } from 'vue'
 import { christmas } from '@/composables/season'
 
-export type UiIconName = 'wallet' | 'receipt' | 'members' | 'settings' | 'trash' | 'group' | 'member-add' | 'group-add' | 'bell' | 'lock' | 'chevron-right' | 'share' | 'copy' | 'check' | 'info' | 'camera' | 'edit' | 'close' | 'alert-triangle' | 'alert-circle' | 'palette'
+export type UiIconName = 'wallet' | 'receipt' | 'members' | 'settings' | 'trash' | 'group' | 'member-add' | 'group-add' | 'bell' | 'lock' | 'chevron-right' | 'share' | 'copy' | 'check' | 'info' | 'camera' | 'edit' | 'close' | 'alert-triangle' | 'alert-circle' | 'palette' | 'search'
 
 const props = defineProps<{
   name: UiIconName

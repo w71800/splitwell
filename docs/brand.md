@@ -185,6 +185,7 @@ primary、secondary 是標誌配色，不要拿來寫一般文字。白字配 pr
 | 提醒 | `public/icons/ui/alert-triangle.svg` | 分帳資料待確認 |
 | 調色盤 | `public/icons/ui/palette.svg` | 外觀設定 |
 | 錯誤 | `public/icons/ui/alert-circle.svg` | 操作失敗 |
+| 搜尋 | `public/icons/ui/search.svg` | 帳目總表搜尋 |
 
 旁邊已經有文字時，圖示維持 `aria-hidden="true"`。純圖示按鈕要有具體的 `aria-label`。導覽用現有的選取狀態標出當前頁。加入好友和新增群組都保留名稱。點擊範圍建議至少 44×44 px。
 
