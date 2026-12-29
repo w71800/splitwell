@@ -9,6 +9,8 @@ export default defineNuxtConfig({
       title: brandName,
       htmlAttrs: { lang: 'zh-Hant' },
       meta: [
+        // Android 會遵守；iOS Safari 會忽略 user-scalable／maximum-scale，實際封鎖另靠 CSS 與手勢攔截。
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no' },
         { name: 'theme-color', content: '#527D70' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-title', content: brandName },
