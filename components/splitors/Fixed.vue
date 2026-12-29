@@ -8,7 +8,7 @@
         .name {{ division.displayName }}
         .input_wrapper.value_is_exist
           label(for="participant") {{ currencySymbol(record.currency) }}
-          input(type='number' name='participant' placeholder='30' v-model="divisions[index].value")
+          input(type='number' name='participant' v-model="divisions[index].value")
   .splitor__hinter
     .title 
       span 已分配 
@@ -26,7 +26,7 @@
 import { ref, computed, watch } from 'vue'
 import { useEditorStore } from '@/store/editor'
 import { storeToRefs } from 'pinia'
-import type { Division } from '@/types/types'
+import type { DivisionDraft } from '@/types/types'
 import { currencySymbol, formatMoney } from '@/utils/currency'
 import { amountsMatch, roundMoney, sumMoney } from '@/utils/money'
 
@@ -40,16 +40,16 @@ const divisions = computed({
 })
 
 const totalValue = computed(() => record.value.value)
-const tempTotalValue = computed(() => sumMoney(divisions.value.map(curr => Number(curr.value || 0))))
+const tempTotalValue = computed(() => sumMoney(divisions.value.map(curr => Number(curr.value) || 0)))
 const remainingValue = computed(() => roundMoney((Number(totalValue.value) || 0) - tempTotalValue.value))
 const settled = computed(() => amountsMatch(remainingValue.value, 0))
 
 watch(
   () => [ record.value.participants, record.value.value ], 
   () => {
-    divisions.value = record.value.participants.map((participant): Division => ({
+    divisions.value = record.value.participants.map((participant): DivisionDraft => ({
       ...participant,
-      value: 0
+      value: ''
     }))
   },
   { deep: true }

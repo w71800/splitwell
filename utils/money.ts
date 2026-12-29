@@ -86,8 +86,21 @@ export function splitByLargestRemainder(
   return shares
 }
 
-type MoneyDivision = { value: number }
+type MoneyDivision = { value: number | '' }
 type MoneyPayer = { paid: number }
+
+export function coerceDivisionAmount(value: unknown): number {
+  if (value === '' || value == null) return 0
+  const amount = Number(value)
+  return Number.isFinite(amount) ? amount : 0
+}
+
+export function toFixedEditorValue(value: unknown): number | '' {
+  if (value === '' || value == null) return ''
+  const amount = Number(value)
+  if (!Number.isFinite(amount) || amount === 0) return ''
+  return typeof value === 'number' ? value : amount
+}
 
 export function shouldRoundDivisionValues(splitor: string, isSettlement?: boolean): boolean {
   return splitor === 'fixed' || isSettlement === true
@@ -115,7 +128,7 @@ export function normalizeRecordMoney<T extends {
     },
     divisions: record.divisions.map(division => ({
       ...division,
-      value: roundDivisions ? roundMoney(Number(division.value)) : division.value
+      value: roundDivisions ? roundMoney(coerceDivisionAmount(division.value)) : division.value
     }))
   }
 }
@@ -126,7 +139,7 @@ export function normalizeRecordInputMoney<T extends {
   isSettlement?: boolean
   currency?: string
   payers: { paid: number }[]
-  divisions: { value: number }[]
+  divisions: { value: number | '' }[]
 }>(input: T): T {
   const roundDivisions = shouldRoundDivisionValues(input.splitor, input.isSettlement)
   const currency = 'currency' in input
@@ -142,7 +155,7 @@ export function normalizeRecordInputMoney<T extends {
     })),
     divisions: input.divisions.map(division => ({
       ...division,
-      value: roundDivisions ? roundMoney(Number(division.value)) : division.value
+      value: roundDivisions ? roundMoney(coerceDivisionAmount(division.value)) : division.value
     }))
   }
 }

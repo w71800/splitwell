@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
-import type { Record, Division, Group, Participant } from '@/types/types'
-import { normalizeRecordMoney, roundMoney } from '@/utils/money'
+import type { Record, Division, DivisionDraft, Group, Participant } from '@/types/types'
+import { coerceDivisionAmount, normalizeRecordMoney, roundMoney, toFixedEditorValue } from '@/utils/money'
 import { getSplitError } from '@/utils/utils'
 import { useUserDataStore } from '@/store/userData'
 import { v4 as uuidv4 } from 'uuid'
@@ -8,7 +8,7 @@ import { deepClone } from '@/utils/clone'
 
 interface DivisionMapper {
   equal: Division[];
-  fixed: Division[];
+  fixed: DivisionDraft[];
   percentage: Division[];
   ratio: Division[];
 }
@@ -32,19 +32,35 @@ const createEmptyRecord = (): Record => {
   }
 }
 
-// 根據 record 內的 divisions 初始化 divisionMapper。其餘都設置成 value 為 0 的 Division。這部分還要考慮擴充新的分擔方法
+const toFixedDraftDivisions = (divisions: Array<Division | DivisionDraft>): DivisionDraft[] => {
+  return divisions.map(division => ({ ...division, value: toFixedEditorValue(division.value) }))
+}
+
+const coerceFixedDivisions = (divisions: DivisionDraft[]): Division[] => {
+  return divisions.map(division => ({ ...division, value: coerceDivisionAmount(division.value) }))
+}
+
+// 根據 record 內的 divisions 初始化 divisionMapper。其餘分擔方式維持 value 0；定值分擔未使用或已存 0 時改為空白。這部分還要考慮擴充新的分擔方法
 const initializeDivisionMapper = (record: Record | null = null): DivisionMapper => {
   const userDataStore = useUserDataStore()
   const userData = userDataStore.$state
   const emptyDivisions = record?.divisions.map(division => ({ ...division, value: 0 })) || []
-  const splitors = [ 'equal', 'fixed', 'percentage', 'ratio' ]
+  const emptyFixedDivisions: DivisionDraft[] = record?.divisions.map(division => ({ ...division, value: '' })) || []
+  const splitors = [ 'equal', 'fixed', 'percentage', 'ratio' ] as const
   
   // 根據有的 splitors 生成 divisionMapper
-  const generateDivisionMapper = (splitor: string | null) => {
+  const generateDivisionMapper = (splitor: string | null): DivisionMapper => {
     return splitors.reduce((acc, curr) => {
-      acc[curr] = curr === splitor ? record.divisions : emptyDivisions
+      if (curr === splitor) {
+        if (curr === 'fixed') acc.fixed = toFixedDraftDivisions(record!.divisions)
+        else acc[curr] = record!.divisions
+      } else if (curr === 'fixed') {
+        acc.fixed = emptyFixedDivisions
+      } else {
+        acc[curr] = emptyDivisions
+      }
       return acc
-    }, {})
+    }, {} as DivisionMapper)
   }
   switch (record?.splitor) {
     case 'equal':
@@ -82,8 +98,11 @@ export const useEditorStore = defineStore('editor', {
         : createEmptyRecord()
     },
     saveDivisions() {
-      this.record.divisions = this.divisionsMapper[this.currentSplitor.toLowerCase() as keyof DivisionMapper]
-      this.record.splitor = this.currentSplitor.toLowerCase() as 'equal' | 'fixed' | 'percentage' | 'ratio'
+      const splitor = this.currentSplitor.toLowerCase() as keyof DivisionMapper
+      this.record.divisions = splitor === 'fixed'
+        ? coerceFixedDivisions(this.divisionsMapper.fixed)
+        : this.divisionsMapper[splitor]
+      this.record.splitor = splitor
     },
     commitDivisions() {
       const splitor = this.currentSplitor.toLowerCase() as keyof DivisionMapper
@@ -107,7 +126,7 @@ export const useEditorStore = defineStore('editor', {
         }
       })
       if (this.record.isSettlement) return null
-      const hasShare = (divisions: { value: number }[]) => divisions.some(division => Number(division.value) > 0)
+      const hasShare = (divisions: { value: number | '' }[]) => divisions.some(division => Number(division.value) > 0)
       const equalDraft = this.divisionsMapper.equal ?? []
       if (this.record.splitor === 'equal' && !hasShare(this.record.divisions) && hasShare(equalDraft)) {
         this.record.divisions = equalDraft
@@ -121,7 +140,11 @@ export const useEditorStore = defineStore('editor', {
       })
       if (!error) return null
       const mode = this.record.splitor
-      this.divisionsMapper[mode] = this.record.divisions.map(division => ({ ...division }))
+      if (mode === 'fixed') {
+        this.divisionsMapper.fixed = toFixedDraftDivisions(this.record.divisions)
+      } else {
+        this.divisionsMapper[mode] = this.record.divisions.map(division => ({ ...division }))
+      }
       this.currentSplitor = mode.charAt(0).toUpperCase() + mode.slice(1)
       return error
     },

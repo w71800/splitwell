@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
+  coerceDivisionAmount,
   formatTwd,
   normalizeRecordInputMoney,
   normalizeRecordMoney,
   roundMoney,
   splitByLargestRemainder,
-  sumMoney
+  sumMoney,
+  toFixedEditorValue
 } from '@/utils/money'
 
 describe('roundMoney', () => {
@@ -110,5 +112,35 @@ describe('normalize money fields', () => {
     expect(normalized.value).toBe(200.2)
     expect(normalized.payers[0].paid).toBe(200.2)
     expect(normalized.divisions.map(division => division.value)).toEqual([66.7, 133.5])
+  })
+
+  it('定值空白欄位在正規化時視為 0', () => {
+    const normalized = normalizeRecordMoney({
+      value: 70,
+      splitor: 'fixed',
+      payers: { paid: 70 },
+      divisions: [{ value: 70 }, { value: '' }]
+    })
+    const input = normalizeRecordInputMoney({
+      value: 70,
+      splitor: 'fixed',
+      payers: [{ paid: 70 }],
+      divisions: [{ value: 70 }, { value: '' }]
+    })
+
+    expect(normalized.divisions.map(division => division.value)).toEqual([70, 0])
+    expect(input.divisions.map(division => division.value)).toEqual([70, 0])
+  })
+})
+
+describe('fixed editor amounts', () => {
+  it('空白與無效值視為 0，已存 0 在編輯時顯示空白', () => {
+    expect(coerceDivisionAmount('')).toBe(0)
+    expect(coerceDivisionAmount(null)).toBe(0)
+    expect(coerceDivisionAmount(30.5)).toBe(30.5)
+    expect(toFixedEditorValue(0)).toBe('')
+    expect(toFixedEditorValue('')).toBe('')
+    expect(toFixedEditorValue(70)).toBe(70)
+    expect(toFixedEditorValue(0.5)).toBe(0.5)
   })
 })

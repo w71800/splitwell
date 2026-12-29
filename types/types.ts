@@ -135,6 +135,11 @@ export interface Division extends Pick<User, 'id' | 'displayName' | 'avatar'> {
   value: number;
 }
 
+export interface DivisionDraft extends Pick<User, 'id' | 'displayName' | 'avatar'> {
+  // 定值分擔編輯中尚未輸入時用空字串，計算與存檔時視為 0
+  value: number | '';
+}
+
 export interface Payer extends User {
   paid: number;
 }

@@ -237,6 +237,7 @@ describe('分帳金額', () => {
   it('完整的分帳可以通過', () => {
     expect(getSplitError({ value: 200, splitor: 'equal', divisions: [share(you, 1), share(hua, 1)] })).toBeNull()
     expect(getSplitError({ value: 100, splitor: 'fixed', divisions: [share(you, 70), share(hua, 30)] })).toBeNull()
+    expect(getSplitError({ value: 70, splitor: 'fixed', divisions: [{ ...share(you, 70), value: 70 }, { ...share(hua, 0), value: '' }] })).toBeNull()
     expect(getSplitError({ value: 200, splitor: 'percentage', divisions: [share(you, 50), share(hua, 50)] })).toBeNull()
     expect(getSplitError({ value: 400, splitor: 'ratio', divisions: [share(you, 1), share(hua, 1)] })).toBeNull()
   })

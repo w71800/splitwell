@@ -63,7 +63,7 @@ const moneyTotal = (value: unknown) => roundMoney(splitAmount(value))
 export const getSplitError = (input: {
   value: number | null
   splitor: string
-  divisions: { value: number }[]
+  divisions: { value: number | '' }[]
 }): string | null => {
   const divisions = input.divisions ?? []
   const total = divisions.reduce((sum, division) => sum + splitAmount(division.value), 0)
