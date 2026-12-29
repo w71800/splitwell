@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import type { Record, Division, DivisionDraft, Group, Participant } from '@/types/types'
-import { coerceDivisionAmount, normalizeRecordMoney, roundMoney, toFixedEditorValue } from '@/utils/money'
+import { coerceDivisionAmount, normalizeRecordMoney, roundMoney, toBlankZeroEditorValue } from '@/utils/money'
 import { getSplitError } from '@/utils/utils'
 import { useUserDataStore } from '@/store/userData'
 import { v4 as uuidv4 } from 'uuid'
@@ -9,7 +9,7 @@ import { deepClone } from '@/utils/clone'
 interface DivisionMapper {
   equal: Division[];
   fixed: DivisionDraft[];
-  percentage: Division[];
+  percentage: DivisionDraft[];
   ratio: Division[];
 }
 
@@ -32,30 +32,33 @@ const createEmptyRecord = (): Record => {
   }
 }
 
-const toFixedDraftDivisions = (divisions: Array<Division | DivisionDraft>): DivisionDraft[] => {
-  return divisions.map(division => ({ ...division, value: toFixedEditorValue(division.value) }))
+const toBlankZeroDraftDivisions = (divisions: Array<Division | DivisionDraft>): DivisionDraft[] => {
+  return divisions.map(division => ({ ...division, value: toBlankZeroEditorValue(division.value) }))
 }
 
-const coerceFixedDivisions = (divisions: DivisionDraft[]): Division[] => {
+const coerceDraftDivisions = (divisions: DivisionDraft[]): Division[] => {
   return divisions.map(division => ({ ...division, value: coerceDivisionAmount(division.value) }))
 }
 
-// 根據 record 內的 divisions 初始化 divisionMapper。其餘分擔方式維持 value 0；定值分擔未使用或已存 0 時改為空白。這部分還要考慮擴充新的分擔方法
+// 根據 record 內的 divisions 初始化 divisionMapper。平均／比例維持 value 0；定值與百分比未使用或已存 0 時改為空白。這部分還要考慮擴充新的分擔方法
 const initializeDivisionMapper = (record: Record | null = null): DivisionMapper => {
   const userDataStore = useUserDataStore()
   const userData = userDataStore.$state
   const emptyDivisions = record?.divisions.map(division => ({ ...division, value: 0 })) || []
-  const emptyFixedDivisions: DivisionDraft[] = record?.divisions.map(division => ({ ...division, value: '' })) || []
+  const emptyDraftDivisions: DivisionDraft[] = record?.divisions.map(division => ({ ...division, value: '' })) || []
   const splitors = [ 'equal', 'fixed', 'percentage', 'ratio' ] as const
   
   // 根據有的 splitors 生成 divisionMapper
   const generateDivisionMapper = (splitor: string | null): DivisionMapper => {
     return splitors.reduce((acc, curr) => {
       if (curr === splitor) {
-        if (curr === 'fixed') acc.fixed = toFixedDraftDivisions(record!.divisions)
+        if (curr === 'fixed') acc.fixed = toBlankZeroDraftDivisions(record!.divisions)
+        else if (curr === 'percentage') acc.percentage = toBlankZeroDraftDivisions(record!.divisions)
         else acc[curr] = record!.divisions
       } else if (curr === 'fixed') {
-        acc.fixed = emptyFixedDivisions
+        acc.fixed = emptyDraftDivisions
+      } else if (curr === 'percentage') {
+        acc.percentage = emptyDraftDivisions
       } else {
         acc[curr] = emptyDivisions
       }
@@ -99,9 +102,9 @@ export const useEditorStore = defineStore('editor', {
     },
     saveDivisions() {
       const splitor = this.currentSplitor.toLowerCase() as keyof DivisionMapper
-      this.record.divisions = splitor === 'fixed'
-        ? coerceFixedDivisions(this.divisionsMapper.fixed)
-        : this.divisionsMapper[splitor]
+      if (splitor === 'fixed') this.record.divisions = coerceDraftDivisions(this.divisionsMapper.fixed)
+      else if (splitor === 'percentage') this.record.divisions = coerceDraftDivisions(this.divisionsMapper.percentage)
+      else this.record.divisions = this.divisionsMapper[splitor]
       this.record.splitor = splitor
     },
     commitDivisions() {
@@ -141,7 +144,9 @@ export const useEditorStore = defineStore('editor', {
       if (!error) return null
       const mode = this.record.splitor
       if (mode === 'fixed') {
-        this.divisionsMapper.fixed = toFixedDraftDivisions(this.record.divisions)
+        this.divisionsMapper.fixed = toBlankZeroDraftDivisions(this.record.divisions)
+      } else if (mode === 'percentage') {
+        this.divisionsMapper.percentage = toBlankZeroDraftDivisions(this.record.divisions)
       } else {
         this.divisionsMapper[mode] = this.record.divisions.map(division => ({ ...division }))
       }

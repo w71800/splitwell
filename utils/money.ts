@@ -95,7 +95,7 @@ export function coerceDivisionAmount(value: unknown): number {
   return Number.isFinite(amount) ? amount : 0
 }
 
-export function toFixedEditorValue(value: unknown): number | '' {
+export function toBlankZeroEditorValue(value: unknown): number | '' {
   if (value === '' || value == null) return ''
   const amount = Number(value)
   if (!Number.isFinite(amount) || amount === 0) return ''
@@ -128,7 +128,9 @@ export function normalizeRecordMoney<T extends {
     },
     divisions: record.divisions.map(division => ({
       ...division,
-      value: roundDivisions ? roundMoney(coerceDivisionAmount(division.value)) : division.value
+      value: roundDivisions
+        ? roundMoney(coerceDivisionAmount(division.value))
+        : (division.value === '' ? 0 : division.value)
     }))
   }
 }
@@ -155,7 +157,9 @@ export function normalizeRecordInputMoney<T extends {
     })),
     divisions: input.divisions.map(division => ({
       ...division,
-      value: roundDivisions ? roundMoney(coerceDivisionAmount(division.value)) : division.value
+      value: roundDivisions
+        ? roundMoney(coerceDivisionAmount(division.value))
+        : (division.value === '' ? 0 : division.value)
     }))
   }
 }
