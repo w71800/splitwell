@@ -19,11 +19,12 @@
 <script setup lang="ts">
 import { ref, provide, computed } from 'vue'
 import SpendingRange from '@/components/SpendingRange.vue'
+import { recordsActiveTags, recordsSearchText } from '@/composables/recordsFilter'
 
 const route = useRoute()
-const activeTags = ref<string[]>([])
+const activeTags = recordsActiveTags
 const isPageScrolled = ref(false)
-const searchText = ref<string>('')
+const searchText = recordsSearchText
 const isSpending = computed(() => route.path === '/records/spending')
 
 provide('activeTags', activeTags)

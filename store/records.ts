@@ -5,6 +5,7 @@ import DebtsTracker from '@/utils/DebtsTracker'
 import { normalizeRecordMoney } from '@/utils/money'
 import { useUserDataStore } from './userData'
 import { currentMonthRange, isMonthKey, selectPersonalSpending, type PersonalSpending } from './personalSpending'
+import { resetRecordsFilter } from '@/composables/recordsFilter'
 
 function recordTimestamp(record: Record): number {
   const time = record.fullDate instanceof Date
@@ -60,6 +61,7 @@ export const useRecordsStore = defineStore('records', {
     },
     clearRecords() {
       this.$reset()
+      resetRecordsFilter()
     },
     setSpendingBound(bound: 'from' | 'to', value: string) {
       if (!isMonthKey(value)) return
