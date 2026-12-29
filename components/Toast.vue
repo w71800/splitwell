@@ -102,7 +102,7 @@ function release(event: PointerEvent) {
   line-height: 1.5
   overflow-wrap: anywhere
   pointer-events: auto
-  touch-action: pan-x pinch-zoom
+  touch-action: pan-x
   user-select: none
   .badge
     display: grid
