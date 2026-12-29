@@ -4,6 +4,7 @@
   "main": "dist/_worker.js/index.js",
   "compatibility_date": "2026-12-17",
   "compatibility_flags": ["nodejs_compat"],
+  "preview_urls": true,
   "observability": {
     "enabled": true
   },
@@ -23,5 +24,14 @@
       "database_name": "splitwell",
       "database_id": "9b13d529-4c2d-4b06-bf61-bf86467c8c42"
     }
-  ]
+  ],
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "splitwell-preview",
+        "database_id": "8d8a5866-4a64-4405-b02e-cb45ca0d4805"
+      }
+    ]
+  }
 }
