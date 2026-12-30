@@ -1,5 +1,6 @@
 <template lang="pug">
-.friends(:class="{ 'friends--empty': !people.length }")
+NotFound(v-if="showLoadError" kind="load-error" @retry="retryLoad")
+.friends(v-else :class="{ 'friends--empty': !people.length }")
   SeasonSnow(ledger)
   .friends__panel
     .search(ref="searchRef")
@@ -65,6 +66,12 @@
         nuxt-link.row(v-if="person.href" :to="person.href")
           img(:src="person.avatar" alt="")
           strong {{ person.name }}
+          .debt(v-if="person.debtLines.length")
+            span.debt__line(
+              v-for="(line, index) in person.debtLines"
+              :key="`${person.key}-${index}`"
+              :class="{ 'is-payable': line.payable, 'is-settled': line.settled }"
+            ) {{ line.text }}
         .row(v-else)
           img(:src="person.avatar" alt="")
           strong {{ person.name }}
@@ -78,18 +85,31 @@
 <script setup lang="ts">
 import SeasonSnow from '@/components/SeasonSnow.vue'
 import SeasonSnowman from '@/components/SeasonSnowman.vue'
+import NotFound from '@/components/NotFound.vue'
 import type { FriendRequestView, User, UserSearchHit } from '@/types/types'
 import { useUserDataStore } from '@/store/userData'
+import { useRecordsStore } from '@/store/records'
 import { useNotificationsStore } from '@/store/notifications'
 import { storeToRefs } from 'pinia'
 import { acceptFriendRequest, fetchFriendRequests, postFriendRequest, rejectFriendRequest, searchUsers } from '@/utils/api'
 import { onClickOutside } from '@vueuse/core'
 import useInviteShare from '@/composables/invite'
+import useAppDataStatus from '@/composables/appData'
+import { shouldShowLoadError } from '@/utils/notFound'
+import { collectFriendListBalances, friendListDebtLines } from '@/utils/friendListDebt'
+import { inject } from 'vue'
 
 const userDataStore = useUserDataStore()
+const recordsStore = useRecordsStore()
 const notificationsStore = useNotificationsStore()
-const { friends } = storeToRefs(userDataStore)
+const { id: userId, friends } = storeToRefs(userDataStore)
+const { records } = storeToRefs(recordsStore)
 const inviteFriends = useInviteShare()
+const dataStatus = useAppDataStatus()
+const initApp = inject('initApp') as (then?: () => unknown) => Promise<void>
+const showLoadError = computed(() => shouldShowLoadError(dataStatus.value))
+const retryLoad = () => initApp().catch((error) => console.error(error))
+const debtReady = computed(() => dataStatus.value === 'ready')
 
 const query = ref('')
 const adding = ref(false)
@@ -110,13 +130,17 @@ const people = computed(() => [
     key: `pending-${request.id}`,
     name: request.displayName,
     avatar: request.avatar || '/avatars/default.png',
-    href: ''
+    href: '',
+    debtLines: []
   })),
   ...(friends.value ?? []).map(friend => ({
     key: `friend-${friend.id}`,
     name: friend.displayName,
     avatar: displayAvatar(friend),
-    href: `/friends/${friend.id}`
+    href: `/friends/${friend.id}`,
+    debtLines: debtReady.value
+      ? friendListDebtLines(collectFriendListBalances(userId.value, records.value, friend.id))
+      : []
   }))
 ])
 const messageOf = (error: unknown) => error instanceof Error ? error.message : '請求失敗'
@@ -420,6 +444,31 @@ button
 
 a.row:hover
   background: primary-alpha(0.06)
+
+.debt
+  flex-shrink: 1
+  min-width: 0
+  max-width: 54%
+  display: flex
+  flex-direction: column
+  align-items: flex-end
+  gap: 2px
+  text-align: right
+
+.debt__line
+  max-width: 100%
+  color: $color_ink
+  font-size: 0.82rem
+  font-weight: $font_weight_semibold
+  font-variant-numeric: tabular-nums
+  line-height: 1.3
+  overflow-wrap: anywhere
+  &.is-payable
+    color: var(--sw-attention)
+  &.is-settled
+    color: $color_muted
+    opacity: 0.55
+    font-weight: $font_weight_medium
 
 .status
   flex-shrink: 0
