@@ -38,7 +38,7 @@ NotFound(v-else-if="showMissing" kind="record")
 import { askUser } from '@/utils/feedback'
 import Detail from './components/Detail.vue'
 import NotFound from '@/components/NotFound.vue'
-import { computed, inject, type Ref } from 'vue'
+import { computed, inject, ref, watch, type Ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useRecordsStore } from '@/store/records'
 import { getDebts } from '@/utils/utils'
@@ -65,12 +65,20 @@ const showToast = useToast()
 
 const { getRecordById, deleteRecord } = useRecordsStore()
 
-const record = computed(() => getRecordById(recordId.value))
+const liveRecord = computed(() => getRecordById(recordId.value))
+const heldRecord = ref(liveRecord.value)
+watch(liveRecord, (value) => {
+  if (value) heldRecord.value = value
+}, { immediate: true })
+watch(recordId, () => {
+  heldRecord.value = getRecordById(recordId.value)
+})
+const record = computed(() => liveRecord.value ?? heldRecord.value)
 const showLoadError = computed(() => shouldShowLoadError(dataStatus.value))
 const showMissing = computed(() => shouldShowMissing({
   dataStatus: dataStatus.value,
   loading: Boolean(isLoading?.value),
-  found: Boolean(record.value)
+  found: Boolean(liveRecord.value || heldRecord.value)
 }))
 const retryLoad = () => initApp().catch((error) => console.error(error))
 const title = computed(() => record.value?.title || '')
@@ -95,6 +103,7 @@ const handleDeleteRecord = async () => {
     await withLoading(async () => {
       await api.deleteRecord(recordId.value)
       await router.push('/records')
+      await nextTick()
       deleteRecord(recordId.value)
     })
     showToast('success', '已刪除帳目')
