@@ -70,8 +70,9 @@ const heldRecord = ref(liveRecord.value)
 watch(liveRecord, (value) => {
   if (value) heldRecord.value = value
 }, { immediate: true })
-watch(recordId, () => {
-  heldRecord.value = getRecordById(recordId.value)
+watch(recordId, (id) => {
+  if (!id) return
+  heldRecord.value = getRecordById(id)
 })
 const record = computed(() => liveRecord.value ?? heldRecord.value)
 const showLoadError = computed(() => shouldShowLoadError(dataStatus.value))
@@ -100,11 +101,11 @@ const handleDeleteRecord = async () => {
     icon: 'trash', tone: 'danger', action: '刪除帳目'
   })) return
   try {
+    const id = recordId.value
     await withLoading(async () => {
-      await api.deleteRecord(recordId.value)
+      await api.deleteRecord(id)
       await router.push('/records')
-      await nextTick()
-      deleteRecord(recordId.value)
+      deleteRecord(id)
     })
     showToast('success', '已刪除帳目')
   } catch (error) {
