@@ -83,7 +83,8 @@ const displayTitle = computed(() => {
 })
 
 const canUseRightAction = computed(() => {
-  if (config.value.right?.method !== 'edit') return true
+  const right = 'right' in config.value ? config.value.right : undefined
+  if (right?.method !== 'edit') return true
   const recordId = Array.isArray(route.params.id) ? route.params.id[0] : route.params.id
   return Boolean(recordId && getRecordById(String(recordId)))
 })

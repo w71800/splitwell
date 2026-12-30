@@ -8,10 +8,11 @@ NotFound(
 </template>
 
 <script setup lang="ts">
-import type { NuxtError } from '#app'
 import NotFound from '@/components/NotFound.vue'
 
 defineProps<{
-  error: NuxtError
+  error: {
+    statusCode?: number
+  }
 }>()
 </script>
