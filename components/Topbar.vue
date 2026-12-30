@@ -19,7 +19,7 @@
     @click="methodsMapper[config.right?.method]"
   )
     NavigationButton(
-      v-if="config.right"
+      v-if="config.right && canUseRightAction"
       :option="config.right"
       :busy="isSubmitting && config.right.method === 'submit'"
       class="right"
@@ -80,6 +80,13 @@ const displayTitle = computed(() => {
   : editorMode.value === 'add' 
     ? "新增"
     : "編輯"
+})
+
+const canUseRightAction = computed(() => {
+  const right = 'right' in config.value ? config.value.right : undefined
+  if (right?.method !== 'edit') return true
+  const recordId = Array.isArray(route.params.id) ? route.params.id[0] : route.params.id
+  return Boolean(recordId && getRecordById(String(recordId)))
 })
 
 

@@ -6,7 +6,9 @@
 -->
 
 <template lang="pug">
-.page(v-if="record")
+NotFound(v-if="showLoadError" kind="load-error" @retry="retryLoad")
+NotFound(v-else-if="showMissing" kind="record")
+.page(v-else-if="record")
   .page__header
     .header__title {{ title }}
     .header__value {{ formatMoney(value, record?.currency) }}
@@ -30,39 +32,56 @@
     .body__content
       Detail(isPayer :payer="record.payers" :currency="record.currency")
       Detail(v-for="debt in debts" :key="debt.id" :debt="debt" :currency="record.currency")
-.page(v-else)
-  h1 找不到紀錄
-  p 抱歉，無法找到 ID 為 {{ recordId }} 的紀錄。
 </template>
 
 <script setup lang="ts">
 import { askUser } from '@/utils/feedback'
 import Detail from './components/Detail.vue'
-import { computed } from 'vue'
+import NotFound from '@/components/NotFound.vue'
+import { computed, inject, ref, watch, type Ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useRecordsStore } from '@/store/records'
-import { getDebts, getSingleDigitMonth } from '@/utils/utils'
+import { getDebts } from '@/utils/utils'
 import { formatMoney } from '@/utils/currency'
 import { useUserDataStore } from '@/store/userData'
 import { useRouter } from 'vue-router'
 import * as api from '@/utils/api'
 import { useToast } from '@/utils/composable'
 import useLoading from '@/composables/loading'
+import useAppDataStatus from '@/composables/appData'
+import { routeParamId, shouldShowLoadError, shouldShowMissing } from '@/utils/notFound'
 
 
 const router = useRouter()
 const route = useRoute()
-const { id: recordId } = route.params as { id: string }
+const recordId = computed(() => routeParamId(route.params.id as string | string[] | undefined))
 const userDataStore = useUserDataStore()
 const { id: userId } = storeToRefs(userDataStore)
+const dataStatus = useAppDataStatus()
+const isLoading = inject('isLoading') as Ref<boolean>
+const initApp = inject('initApp') as (then?: () => unknown) => Promise<void>
 
 const showToast = useToast()
 
-const { getRecordById, deleteRecord, createDebtTracker } = useRecordsStore()
-const { records } = storeToRefs(useRecordsStore())
+const { getRecordById, deleteRecord } = useRecordsStore()
 
-const debtTracker = computed(() => createDebtTracker(recordId))
-const record = computed(() => getRecordById(recordId))
+const liveRecord = computed(() => getRecordById(recordId.value))
+const heldRecord = ref(liveRecord.value)
+watch(liveRecord, (value) => {
+  if (value) heldRecord.value = value
+}, { immediate: true })
+watch(recordId, (id) => {
+  if (!id) return
+  heldRecord.value = getRecordById(id)
+})
+const record = computed(() => liveRecord.value ?? heldRecord.value)
+const showLoadError = computed(() => shouldShowLoadError(dataStatus.value))
+const showMissing = computed(() => shouldShowMissing({
+  dataStatus: dataStatus.value,
+  loading: Boolean(isLoading?.value),
+  found: Boolean(liveRecord.value || heldRecord.value)
+}))
+const retryLoad = () => initApp().catch((error) => console.error(error))
 const title = computed(() => record.value?.title || '')
 const value = computed(() => Number(record.value?.value) || 0)
 const debts = computed(() => record.value ? getDebts(record.value) : [])
@@ -82,10 +101,11 @@ const handleDeleteRecord = async () => {
     icon: 'trash', tone: 'danger', action: '刪除帳目'
   })) return
   try {
+    const id = recordId.value
     await withLoading(async () => {
-      await api.deleteRecord(recordId)
-      await deleteRecord(recordId)
+      await api.deleteRecord(id)
       await router.push('/records')
+      deleteRecord(id)
     })
     showToast('success', '已刪除帳目')
   } catch (error) {
