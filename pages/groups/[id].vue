@@ -4,7 +4,9 @@
 -->
 
 <template lang="pug">
-.page.groups-page
+NotFound(v-if="showLoadError" kind="load-error" @retry="retryLoad")
+NotFound(v-else-if="showMissing" kind="group")
+.page.groups-page(v-else-if="group")
   SeasonSnow(ledger)
   .container
     Header(:title="group?.name || ''" :summary="partialSummary" editable)
@@ -33,23 +35,38 @@
 </template>
 
 <script setup lang="ts">
+import { computed, inject, type Ref } from 'vue'
 import { useRecordsStore } from '@/store/records'
 import { useUserDataStore } from '@/store/userData'
 import { getSummary } from '@/utils/utils'
 import Button from '@/components/Button.vue'
 import GroupMemberPicker from '@/components/GroupMemberPicker.vue'
+import NotFound from '@/components/NotFound.vue'
 import { collectSubjectBalances } from '@/utils/DebtsTracker'
 import { settlementFromBalance, unsettledBalances, useSettlementsStore } from '@/store/settlements'
 import { useToast } from '@/utils/composable'
+import useAppDataStatus from '@/composables/appData'
+import { routeParamId, shouldShowLoadError, shouldShowMissing } from '@/utils/notFound'
 
-const { id: groupId } = useRoute().params
+const route = useRoute()
+const groupId = computed(() => routeParamId(route.params.id as string | string[] | undefined))
 const userDataStore = useUserDataStore()
 const recordsStore = useRecordsStore()
 const { id: userId, groups } = storeToRefs(userDataStore)
+const dataStatus = useAppDataStatus()
+const isLoading = inject('isLoading') as Ref<boolean>
+const initApp = inject('initApp') as (then?: () => unknown) => Promise<void>
 
-const records = computed(() => recordsStore.getRecordsByGroup(groupId as string))
+const records = computed(() => recordsStore.getRecordsByGroup(groupId.value))
 const partialSummary = computed(() => getSummary(records.value, userId.value).partial)
-const group = computed(() => groups.value?.find(item => item.id === groupId) ?? null)
+const group = computed(() => groups.value?.find(item => item.id === groupId.value) ?? null)
+const showLoadError = computed(() => shouldShowLoadError(dataStatus.value))
+const showMissing = computed(() => shouldShowMissing({
+  dataStatus: dataStatus.value,
+  loading: Boolean(isLoading?.value),
+  found: Boolean(group.value)
+}))
+const retryLoad = () => initApp().catch((error) => console.error(error))
 const isAddingMembers = ref(false)
 const settlementsStore = useSettlementsStore()
 const showToast = useToast()

@@ -31,7 +31,9 @@ import FeatureGuide from '@/components/FeatureGuide.vue'
 import { toastKey, type ToastMessage } from '@/utils/composable'
 import { activeDialog, finishDialog } from '@/utils/feedback'
 import { runWithLoading } from '@/composables/loading'
+import { appDataStatusKey } from '@/composables/appData'
 import { christmas, useSeasonSettings } from '@/composables/season'
+import type { AppDataStatus } from '@/utils/notFound'
 
 useSeasonSettings()
 
@@ -53,11 +55,13 @@ const { isShow: isSettlementEditorShow } = storeToRefs(settlementsStore)
 provide(toastKey, ref<ToastMessage | null>(null))
 const isLoading = ref(true)
 const ready = ref(false)
+const dataStatus = ref<AppDataStatus>('idle')
 watch(isLoading, loading => {
   if (!loading) ready.value = true
 }, { once: true })
 
 provide('isLoading', isLoading)
+provide(appDataStatusKey, dataStatus)
 
 const handleAddNewRecord = (): void => {
   console.log('handleAddNewRecord')
@@ -70,11 +74,18 @@ const handleEditRecord = (record: Record): void => {
 
 // then 在載入畫面關掉前執行，例如登入後先換頁，避免閃回原本的頁面
 const initApp = (then?: () => unknown) => runWithLoading(isLoading, async () => {
-  await userDataStore.loadUserData()
-  await recordsStore.loadRecords()
-  await editorStore.initializeEditor()
-  await notificationsStore.load().catch((error) => console.error(error))
-  await then?.()
+  dataStatus.value = 'loading'
+  try {
+    await userDataStore.loadUserData()
+    await recordsStore.loadRecords()
+    await editorStore.initializeEditor()
+    await notificationsStore.load().catch((error) => console.error(error))
+    dataStatus.value = 'ready'
+    await then?.()
+  } catch (error) {
+    dataStatus.value = 'error'
+    throw error
+  }
 })
 
 provide('handleAddNewRecord', handleAddNewRecord)
